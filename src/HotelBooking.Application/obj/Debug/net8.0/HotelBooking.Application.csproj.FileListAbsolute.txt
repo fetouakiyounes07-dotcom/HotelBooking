@@ -1,0 +1,11 @@
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Application\bin\Debug\net8.0\HotelBooking.Application.deps.json
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Application\bin\Debug\net8.0\HotelBooking.Application.dll
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Application\bin\Debug\net8.0\HotelBooking.Application.pdb
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Application\obj\Debug\net8.0\HotelBooking.Application.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Application\obj\Debug\net8.0\HotelBooking.Application.AssemblyInfoInputs.cache
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Application\obj\Debug\net8.0\HotelBooking.Application.AssemblyInfo.cs
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Application\obj\Debug\net8.0\HotelBooking.Application.csproj.CoreCompileInputs.cache
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Application\obj\Debug\net8.0\HotelBooking.Application.dll
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Application\obj\Debug\net8.0\refint\HotelBooking.Application.dll
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Application\obj\Debug\net8.0\HotelBooking.Application.pdb
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Application\obj\Debug\net8.0\ref\HotelBooking.Application.dll

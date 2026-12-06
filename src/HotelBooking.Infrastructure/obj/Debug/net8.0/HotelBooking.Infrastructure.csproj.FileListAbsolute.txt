@@ -1,0 +1,11 @@
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Infrastructure\bin\Debug\net8.0\HotelBooking.Infrastructure.deps.json
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Infrastructure\bin\Debug\net8.0\HotelBooking.Infrastructure.dll
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Infrastructure\bin\Debug\net8.0\HotelBooking.Infrastructure.pdb
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Infrastructure\obj\Debug\net8.0\HotelBooking.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Infrastructure\obj\Debug\net8.0\HotelBooking.Infrastructure.AssemblyInfoInputs.cache
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Infrastructure\obj\Debug\net8.0\HotelBooking.Infrastructure.AssemblyInfo.cs
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Infrastructure\obj\Debug\net8.0\HotelBooking.Infrastructure.csproj.CoreCompileInputs.cache
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Infrastructure\obj\Debug\net8.0\HotelBooking.Infrastructure.dll
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Infrastructure\obj\Debug\net8.0\refint\HotelBooking.Infrastructure.dll
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Infrastructure\obj\Debug\net8.0\HotelBooking.Infrastructure.pdb
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Infrastructure\obj\Debug\net8.0\ref\HotelBooking.Infrastructure.dll

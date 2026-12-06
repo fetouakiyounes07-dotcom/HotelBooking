@@ -1,0 +1,5 @@
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Wpf\obj\Debug\net8.0-windows\HotelBooking.Wpf.csproj.AssemblyReference.cache
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Wpf\obj\Debug\net8.0-windows\MainWindow.g.cs
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Wpf\obj\Debug\net8.0-windows\App.g.cs
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Wpf\obj\Debug\net8.0-windows\HotelBooking.Wpf_MarkupCompile.cache
+C:\Users\Administrator\HotelBooking\src\HotelBooking.Wpf\obj\Debug\net8.0-windows\HotelBooking.Wpf_MarkupCompile.lref
