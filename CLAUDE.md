@@ -40,5 +40,4 @@
 
 \- Logs : Serilog structuré, jamais de données personnelles en clair dans les logs.
 
-\- Mots de passe :
-
+\- Mots de passe : PasswordHasher<User> uniquement, jamais en clair ni en base.

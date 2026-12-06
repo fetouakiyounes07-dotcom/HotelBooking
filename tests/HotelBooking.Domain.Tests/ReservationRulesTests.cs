@@ -1,0 +1,70 @@
+using FluentAssertions;
+using HotelBooking.Domain.Entities;
+using HotelBooking.Domain.Rules;
+
+namespace HotelBooking.Domain.Tests;
+
+public class ReservationRulesTests
+{
+    private static DateOnly D(int day) => new(2026, 1, day);
+
+    private static bool ReservationOverlaps(int resIn, int resOut, int start, int end)
+        => ReservationRules.OverlapsStay(D(start), D(end)).Compile()(
+            new Reservation { CheckIn = D(resIn), CheckOut = D(resOut) });
+
+    private static bool BlockOverlaps(int blockStart, int blockEnd, int start, int end)
+        => ReservationRules.BlockOverlapsStay(D(start), D(end)).Compile()(
+            new RoomBlock { StartDate = D(blockStart), EndDate = D(blockEnd) });
+
+    // Existant [10, 15)
+    [Theory]
+    [InlineData(8, 12)]   // chevauchement partiel au début
+    [InlineData(13, 18)]  // chevauchement partiel à la fin
+    [InlineData(11, 13)]  // séjour inclus
+    [InlineData(5, 20)]   // séjour englobant
+    [InlineData(10, 15)]  // dates identiques
+    public void OverlapsStay_returns_true_when_dates_overlap(int start, int end)
+        => ReservationOverlaps(10, 15, start, end).Should().BeTrue();
+
+    [Theory]
+    [InlineData(15, 18)]  // arrivée le jour du départ existant
+    [InlineData(7, 10)]   // départ le jour de l'arrivée existante
+    [InlineData(1, 5)]    // complètement avant
+    [InlineData(20, 25)]  // complètement après
+    public void OverlapsStay_returns_false_when_adjacent_or_disjoint(int start, int end)
+        => ReservationOverlaps(10, 15, start, end).Should().BeFalse();
+
+    [Theory]
+    [InlineData(8, 12)]
+    [InlineData(13, 18)]
+    [InlineData(11, 13)]
+    [InlineData(5, 20)]
+    [InlineData(10, 15)]
+    public void BlockOverlapsStay_returns_true_when_dates_overlap(int start, int end)
+        => BlockOverlaps(10, 15, start, end).Should().BeTrue();
+
+    [Theory]
+    [InlineData(15, 18)]
+    [InlineData(7, 10)]
+    [InlineData(1, 5)]
+    [InlineData(20, 25)]
+    public void BlockOverlapsStay_returns_false_when_adjacent_or_disjoint(int start, int end)
+        => BlockOverlaps(10, 15, start, end).Should().BeFalse();
+
+    [Theory]
+    [InlineData(10, 11, 1)]
+    [InlineData(10, 15, 5)]
+    public void CountNights_returns_number_of_nights(int checkIn, int checkOut, int expected)
+        => ReservationRules.CountNights(D(checkIn), D(checkOut)).Should().Be(expected);
+
+    [Fact]
+    public void CountNights_spans_month_boundary()
+        => ReservationRules.CountNights(new DateOnly(2026, 1, 30), new DateOnly(2026, 2, 2)).Should().Be(3);
+
+    [Theory]
+    [InlineData(10, 11, true)]   // une nuit
+    [InlineData(10, 10, false)]  // même jour
+    [InlineData(12, 10, false)]  // départ avant l'arrivée
+    public void IsValidStay_requires_checkout_after_checkin(int checkIn, int checkOut, bool expected)
+        => ReservationRules.IsValidStay(D(checkIn), D(checkOut)).Should().Be(expected);
+}
