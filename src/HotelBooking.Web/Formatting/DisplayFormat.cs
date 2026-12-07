@@ -42,13 +42,16 @@ public static class DisplayFormat
         _ => status.ToString()
     };
 
-    /// <summary>Classe de badge Bootstrap associée au statut.</summary>
+    /// <summary>
+    /// Classes de badge Bootstrap associées au statut. Le site embarque Bootstrap 5.1 : les classes
+    /// text-bg-* (5.2+) n'y existent pas et laisseraient le texte blanc du badge sur fond blanc.
+    /// </summary>
     public static string StatusBadge(ReservationStatus status) => status switch
     {
-        ReservationStatus.Pending => "text-bg-warning",
-        ReservationStatus.Confirmed => "text-bg-success",
-        ReservationStatus.CheckedIn => "text-bg-primary",
-        ReservationStatus.Cancelled or ReservationStatus.NoShow => "text-bg-secondary",
-        _ => "text-bg-light"
+        ReservationStatus.Pending => "bg-warning text-dark",
+        ReservationStatus.Confirmed => "bg-success",
+        ReservationStatus.CheckedIn => "bg-primary",
+        ReservationStatus.Cancelled or ReservationStatus.NoShow => "bg-secondary",
+        _ => "bg-light text-dark"
     };
 }

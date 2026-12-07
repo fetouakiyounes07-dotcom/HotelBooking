@@ -3,6 +3,7 @@ using HotelBooking.Domain.Entities;
 using HotelBooking.Infrastructure.Accounts;
 using HotelBooking.Infrastructure.Availability;
 using HotelBooking.Infrastructure.Customers;
+using HotelBooking.Infrastructure.Email;
 using HotelBooking.Infrastructure.Persistence;
 using HotelBooking.Infrastructure.Reservations;
 using HotelBooking.Infrastructure.Rooms;
@@ -39,6 +40,21 @@ public static class DependencyInjection
         services.AddScoped<IUserAccountService, UserAccountService>();
         services.AddScoped<IAdminBootstrapService, AdminBootstrapService>();
         services.AddScoped<IRegistrationService, RegistrationService>();
+
+        return services;
+    }
+
+    /// <summary>
+    /// Envoi SMTP et composition de l'e-mail de confirmation, dans la portée du DbContext.
+    /// Séparé d'AddInfrastructure : seul le front-office envoie des e-mails. L'appelant enregistre
+    /// et valide SmtpOptions (section « Smtp »).
+    /// </summary>
+    public static IServiceCollection AddReservationConfirmationEmail(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+
+        services.AddScoped<IEmailSender, SmtpEmailSender>();
+        services.AddScoped<ReservationConfirmationEmailProcessor>();
 
         return services;
     }

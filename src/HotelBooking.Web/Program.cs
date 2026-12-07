@@ -1,4 +1,7 @@
+using HotelBooking.Application.Abstractions;
 using HotelBooking.Infrastructure;
+using HotelBooking.Infrastructure.Email;
+using HotelBooking.Web.Email;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Serilog;
@@ -25,6 +28,18 @@ try
     }
 
     builder.Services.AddInfrastructure(connectionString);
+
+    // E-mail de confirmation : la requête ne fait que déposer l'identifiant de la réservation dans la file,
+    // l'envoi SMTP se fait en arrière-plan. Configuration validée dès le démarrage.
+    // Smtp:UserName et Smtp:Password viennent de dotnet user-secrets (ou de l'environnement), jamais d'appsettings.
+    builder.Services.AddOptions<SmtpOptions>()
+        .Bind(builder.Configuration.GetSection(SmtpOptions.SectionName))
+        .ValidateDataAnnotations()
+        .ValidateOnStart();
+    builder.Services.AddReservationConfirmationEmail();
+    builder.Services.AddSingleton<ReservationEmailQueue>();
+    builder.Services.AddSingleton<IReservationEmailQueue>(sp => sp.GetRequiredService<ReservationEmailQueue>());
+    builder.Services.AddHostedService<ReservationEmailWorker>();
 
     // Anti-forgery validé sur toutes les requêtes non sûres (POST...), même si un attribut manque sur une action.
     builder.Services.AddControllersWithViews(options =>
