@@ -41,3 +41,9 @@
 \- Logs : Serilog structuré, jamais de données personnelles en clair dans les logs.
 
 \- Mots de passe : PasswordHasher<User> uniquement, jamais en clair ni en base.
+
+
+## Développement
+
+- Le cookie d'authentification du front-office (HotelBooking.Web) est Secure : lancer le site en HTTPS (profil « https » de launchSettings.json).
+- Une fois par poste, faire confiance au certificat de développement HTTPS : `dotnet dev-certs https --trust`

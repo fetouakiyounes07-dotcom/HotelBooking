@@ -16,7 +16,6 @@ namespace HotelBooking.Infrastructure.Accounts;
 /// </summary>
 public sealed class UserAccountService : IUserAccountService
 {
-    private const int MaxNameLength = 100;
     private const int SqlUniqueIndexViolation = 2601;
     private const int SqlUniqueConstraintViolation = 2627;
 
@@ -154,8 +153,7 @@ public sealed class UserAccountService : IUserAccountService
             return UserAccountError.RoleRequired;
         }
 
-        if (firstName.Length == 0 || lastName.Length == 0
-            || firstName.Length > MaxNameLength || lastName.Length > MaxNameLength)
+        if (!CustomerRules.IsValidName(firstName) || !CustomerRules.IsValidName(lastName))
         {
             return UserAccountError.NameRequired;
         }
