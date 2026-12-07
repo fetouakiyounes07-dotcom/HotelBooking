@@ -21,5 +21,5 @@ internal static class SeedData
 
     /// <summary>Montant figé : tarif de nuit × nombre de nuits, via la règle unique du domaine.</summary>
     public static decimal Total(decimal nightlyPrice, DateOnly checkIn, DateOnly checkOut)
-        => nightlyPrice * ReservationRules.CountNights(checkIn, checkOut);
+        => ReservationRules.ComputeTotal(nightlyPrice, checkIn, checkOut);
 }

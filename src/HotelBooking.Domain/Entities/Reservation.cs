@@ -5,6 +5,9 @@ namespace HotelBooking.Domain.Entities;
 
 public class Reservation : BaseEntity
 {
+    /// <summary>Référence lisible et unique, au format HB-AAAA-NNNN (voir ReservationReference).</summary>
+    public string Reference { get; set; } = string.Empty;
+
     public int CustomerId { get; set; }
     public Customer Customer { get; set; } = null!;
 

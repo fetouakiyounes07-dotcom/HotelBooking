@@ -1,0 +1,33 @@
+using HotelBooking.Application.Abstractions;
+using HotelBooking.Infrastructure.Availability;
+using HotelBooking.Infrastructure.Persistence;
+using HotelBooking.Infrastructure.Reservations;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace HotelBooking.Infrastructure;
+
+public static class DependencyInjection
+{
+    /// <summary>
+    /// Enregistre la persistance et les services de réservation, tous dans la même portée
+    /// pour partager le DbContext (et donc la transaction) de la requête.
+    /// Pas d'EnableRetryOnFailure : il est incompatible avec les transactions ouvertes par le code,
+    /// les relances sont gérées par ReservationRepository.
+    /// </summary>
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
+
+        services.AddDbContext<HotelDbContext>(options => options.UseSqlServer(connectionString));
+
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddScoped<IAvailabilityService, AvailabilityService>();
+        services.AddScoped<IReferenceGenerator, SqlReferenceGenerator>();
+        services.AddScoped<IReservationRepository, ReservationRepository>();
+
+        return services;
+    }
+}

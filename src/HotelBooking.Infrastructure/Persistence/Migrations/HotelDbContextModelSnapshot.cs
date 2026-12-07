@@ -254,6 +254,13 @@ namespace HotelBooking.Infrastructure.Persistence.Migrations
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .IsUnicode(false)
+                        .HasColumnType("char(12)")
+                        .IsFixedLength();
+
                     b.Property<int>("RoomId")
                         .HasColumnType("int");
 
@@ -269,6 +276,9 @@ namespace HotelBooking.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CustomerId");
+
+                    b.HasIndex("Reference")
+                        .IsUnique();
 
                     b.HasIndex("Status");
 
@@ -298,6 +308,7 @@ namespace HotelBooking.Infrastructure.Persistence.Migrations
                             CreatedAtUtc = new DateTime(2026, 11, 1, 9, 0, 0, 0, DateTimeKind.Utc),
                             CustomerId = 1,
                             NightlyPrice = 110.00m,
+                            Reference = "HB-2026-0001",
                             RoomId = 3,
                             Status = "Confirmed",
                             TotalAmount = 330.00m
@@ -312,6 +323,7 @@ namespace HotelBooking.Infrastructure.Persistence.Migrations
                             CreatedAtUtc = new DateTime(2026, 11, 1, 9, 0, 0, 0, DateTimeKind.Utc),
                             CustomerId = 2,
                             NightlyPrice = 110.00m,
+                            Reference = "HB-2026-0002",
                             RoomId = 3,
                             Status = "Pending",
                             TotalAmount = 220.00m
@@ -326,6 +338,7 @@ namespace HotelBooking.Infrastructure.Persistence.Migrations
                             CreatedAtUtc = new DateTime(2026, 11, 1, 9, 0, 0, 0, DateTimeKind.Utc),
                             CustomerId = 3,
                             NightlyPrice = 220.00m,
+                            Reference = "HB-2026-0003",
                             RoomId = 7,
                             Status = "Confirmed",
                             TotalAmount = 880.00m

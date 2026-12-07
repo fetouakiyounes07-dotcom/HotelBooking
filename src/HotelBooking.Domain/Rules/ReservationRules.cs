@@ -32,4 +32,12 @@ public static class ReservationRules
     /// <summary>Séjour valide : au moins une nuit.</summary>
     public static bool IsValidStay(DateOnly checkIn, DateOnly checkOut)
         => checkOut > checkIn;
+
+    /// <summary>Montant figé à la création : tarif de nuit × nombre de nuits de [checkIn, checkOut).</summary>
+    public static decimal ComputeTotal(decimal nightlyPrice, DateOnly checkIn, DateOnly checkOut)
+        => nightlyPrice * CountNights(checkIn, checkOut);
+
+    /// <summary>Occupants valides : au moins un adulte, aucun nombre négatif, total dans la capacité de la chambre.</summary>
+    public static bool FitsCapacity(int adults, int children, int capacity)
+        => adults >= 1 && children >= 0 && adults + children <= capacity;
 }

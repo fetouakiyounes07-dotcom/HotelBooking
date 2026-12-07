@@ -1,5 +1,6 @@
 using HotelBooking.Domain.Entities;
 using HotelBooking.Domain.Enums;
+using HotelBooking.Domain.Rules;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -20,6 +21,12 @@ public class ReservationConfiguration : IEntityTypeConfiguration<Reservation>
         });
         builder.HasKey(r => r.Id);
 
+        // Largeur fixe, ASCII : MAX(Reference) sur un préfixe d'année donne le dernier numéro attribué.
+        builder.Property(r => r.Reference)
+            .HasMaxLength(ReservationReference.Length)
+            .IsUnicode(false)
+            .IsFixedLength()
+            .IsRequired();
         builder.Property(r => r.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
         builder.Property(r => r.NightlyPrice).HasPrecision(10, 2);
         builder.Property(r => r.TotalAmount).HasPrecision(12, 2);
@@ -37,6 +44,7 @@ public class ReservationConfiguration : IEntityTypeConfiguration<Reservation>
 
         // Index pour la vérification de disponibilité (chevauchement par chambre) et le filtrage par statut.
         builder.HasIndex(r => new { r.RoomId, r.CheckIn, r.CheckOut });
+        builder.HasIndex(r => r.Reference).IsUnique();
         builder.HasIndex(r => r.Status);
         builder.HasIndex(r => r.CustomerId);
 
@@ -52,7 +60,7 @@ public class ReservationConfiguration : IEntityTypeConfiguration<Reservation>
         builder.HasData(
             new Reservation
             {
-                Id = 1, CustomerId = 1, RoomId = 3,
+                Id = 1, Reference = ReservationReference.Format(SeedData.CreatedAtUtc.Year, 1), CustomerId = 1, RoomId = 3,
                 CheckIn = checkIn1, CheckOut = checkOut1, Adults = 2, Children = 0,
                 Status = ReservationStatus.Confirmed,
                 NightlyPrice = SeedData.DoublePrice,
@@ -61,7 +69,7 @@ public class ReservationConfiguration : IEntityTypeConfiguration<Reservation>
             },
             new Reservation
             {
-                Id = 2, CustomerId = 2, RoomId = 3,
+                Id = 2, Reference = ReservationReference.Format(SeedData.CreatedAtUtc.Year, 2), CustomerId = 2, RoomId = 3,
                 CheckIn = checkIn2, CheckOut = checkOut2, Adults = 1, Children = 0,
                 Status = ReservationStatus.Pending,
                 NightlyPrice = SeedData.DoublePrice,
@@ -70,7 +78,7 @@ public class ReservationConfiguration : IEntityTypeConfiguration<Reservation>
             },
             new Reservation
             {
-                Id = 3, CustomerId = 3, RoomId = 7,
+                Id = 3, Reference = ReservationReference.Format(SeedData.CreatedAtUtc.Year, 3), CustomerId = 3, RoomId = 7,
                 CheckIn = checkIn3, CheckOut = checkOut3, Adults = 2, Children = 2,
                 Status = ReservationStatus.Confirmed,
                 NightlyPrice = SeedData.SuitePrice,

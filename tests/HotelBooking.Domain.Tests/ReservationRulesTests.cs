@@ -67,4 +67,21 @@ public class ReservationRulesTests
     [InlineData(12, 10, false)]  // départ avant l'arrivée
     public void IsValidStay_requires_checkout_after_checkin(int checkIn, int checkOut, bool expected)
         => ReservationRules.IsValidStay(D(checkIn), D(checkOut)).Should().Be(expected);
+
+    [Theory]
+    [InlineData(110.00, 10, 13, 330.00)]  // 3 nuits
+    [InlineData(75.50, 10, 11, 75.50)]    // 1 nuit
+    [InlineData(0.00, 10, 15, 0.00)]      // tarif nul
+    public void ComputeTotal_multiplies_nightly_price_by_nights(decimal nightlyPrice, int checkIn, int checkOut, decimal expected)
+        => ReservationRules.ComputeTotal(nightlyPrice, D(checkIn), D(checkOut)).Should().Be(expected);
+
+    [Theory]
+    [InlineData(1, 0, 1, true)]
+    [InlineData(2, 2, 4, true)]   // capacité atteinte exactement
+    [InlineData(2, 1, 2, false)]  // capacité dépassée par un enfant
+    [InlineData(3, 0, 2, false)]  // capacité dépassée par un adulte
+    [InlineData(0, 1, 4, false)]  // aucun adulte
+    [InlineData(1, -1, 4, false)] // nombre d'enfants négatif
+    public void FitsCapacity_requires_one_adult_and_respects_capacity(int adults, int children, int capacity, bool expected)
+        => ReservationRules.FitsCapacity(adults, children, capacity).Should().Be(expected);
 }
