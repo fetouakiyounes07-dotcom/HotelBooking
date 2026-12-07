@@ -33,6 +33,7 @@ public static class DependencyInjection
 
         services.TryAddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
         services.AddScoped<IUserAccountService, UserAccountService>();
+        services.AddScoped<IAdminBootstrapService, AdminBootstrapService>();
 
         return services;
     }
