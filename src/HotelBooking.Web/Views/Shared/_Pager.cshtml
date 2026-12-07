@@ -1,0 +1,51 @@
+@model PagerViewModel
+
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Pagination">
+        <ul class="pagination">
+            <li class="page-item @(Model.HasPrevious ? null : "disabled")">
+                @if (Model.HasPrevious)
+                {
+                    <a class="page-link" asp-controller="@Model.Controller" asp-action="@Model.Action"
+                       asp-all-route-data="Model.RouteValuesFor(Model.Page - 1)" rel="prev">Précédent</a>
+                }
+                else
+                {
+                    <span class="page-link">Précédent</span>
+                }
+            </li>
+
+            @foreach (var number in Model.VisiblePages())
+            {
+                if (number is null)
+                {
+                    <li class="page-item disabled"><span class="page-link">…</span></li>
+                }
+                else if (number == Model.Page)
+                {
+                    <li class="page-item active" aria-current="page"><span class="page-link">@number</span></li>
+                }
+                else
+                {
+                    <li class="page-item">
+                        <a class="page-link" asp-controller="@Model.Controller" asp-action="@Model.Action"
+                           asp-all-route-data="Model.RouteValuesFor(number.Value)">@number</a>
+                    </li>
+                }
+            }
+
+            <li class="page-item @(Model.HasNext ? null : "disabled")">
+                @if (Model.HasNext)
+                {
+                    <a class="page-link" asp-controller="@Model.Controller" asp-action="@Model.Action"
+                       asp-all-route-data="Model.RouteValuesFor(Model.Page + 1)" rel="next">Suivant</a>
+                }
+                else
+                {
+                    <span class="page-link">Suivant</span>
+                }
+            </li>
+        </ul>
+    </nav>
+}

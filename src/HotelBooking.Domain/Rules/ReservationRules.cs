@@ -33,6 +33,13 @@ public static class ReservationRules
     public static bool IsValidStay(DateOnly checkIn, DateOnly checkOut)
         => checkOut > checkIn;
 
+    /// <summary>
+    /// Arrivée qui n'est pas dans le passé : le jour même est accepté. <paramref name="today"/> est fourni par
+    /// l'appelant (date locale de l'hôtel), le domaine ne lit jamais l'horloge.
+    /// </summary>
+    public static bool IsNotInPast(DateOnly checkIn, DateOnly today)
+        => checkIn >= today;
+
     /// <summary>Montant figé à la création : tarif de nuit × nombre de nuits de [checkIn, checkOut).</summary>
     public static decimal ComputeTotal(decimal nightlyPrice, DateOnly checkIn, DateOnly checkOut)
         => nightlyPrice * CountNights(checkIn, checkOut);

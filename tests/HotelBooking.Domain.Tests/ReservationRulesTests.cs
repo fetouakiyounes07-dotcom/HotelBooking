@@ -69,6 +69,17 @@ public class ReservationRulesTests
         => ReservationRules.IsValidStay(D(checkIn), D(checkOut)).Should().Be(expected);
 
     [Theory]
+    [InlineData(9, false)]   // hier
+    [InlineData(10, true)]   // aujourd'hui
+    [InlineData(11, true)]   // demain
+    public void IsNotInPast_accepts_today_and_later(int checkIn, bool expected)
+        => ReservationRules.IsNotInPast(D(checkIn), today: D(10)).Should().Be(expected);
+
+    [Fact]
+    public void IsNotInPast_compares_across_year_boundary()
+        => ReservationRules.IsNotInPast(new DateOnly(2026, 12, 31), today: new DateOnly(2027, 1, 1)).Should().BeFalse();
+
+    [Theory]
     [InlineData(110.00, 10, 13, 330.00)]  // 3 nuits
     [InlineData(75.50, 10, 11, 75.50)]    // 1 nuit
     [InlineData(0.00, 10, 15, 0.00)]      // tarif nul

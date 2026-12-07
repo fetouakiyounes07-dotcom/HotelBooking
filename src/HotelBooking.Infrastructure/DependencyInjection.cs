@@ -4,6 +4,7 @@ using HotelBooking.Infrastructure.Accounts;
 using HotelBooking.Infrastructure.Availability;
 using HotelBooking.Infrastructure.Persistence;
 using HotelBooking.Infrastructure.Reservations;
+using HotelBooking.Infrastructure.Rooms;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,6 +31,7 @@ public static class DependencyInjection
         services.AddScoped<IAvailabilityService, AvailabilityService>();
         services.AddScoped<IReferenceGenerator, SqlReferenceGenerator>();
         services.AddScoped<IReservationRepository, ReservationRepository>();
+        services.AddScoped<IRoomCatalog, RoomCatalog>();
 
         services.TryAddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
         services.AddScoped<IUserAccountService, UserAccountService>();

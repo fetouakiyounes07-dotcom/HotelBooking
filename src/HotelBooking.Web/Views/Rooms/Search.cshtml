@@ -1,0 +1,105 @@
+@using HotelBooking.Domain.Rules
+@using HotelBooking.Web.Formatting
+@using HotelBooking.Web.Models.Rooms
+@model RoomSearchViewModel
+@{
+    ViewData["Title"] = "Rechercher une chambre";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form asp-controller="Rooms" asp-action="Search" method="get" class="row g-3 align-items-end mb-4" novalidate>
+    <div asp-validation-summary="ModelOnly" class="text-danger col-12" role="alert"></div>
+
+    <div class="col-sm-6 col-lg-3">
+        <label asp-for="CheckIn" class="form-label"></label>
+        <input asp-for="CheckIn" type="date" class="form-control" />
+        <span asp-validation-for="CheckIn" class="text-danger"></span>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <label asp-for="CheckOut" class="form-label"></label>
+        <input asp-for="CheckOut" type="date" class="form-control" />
+        <span asp-validation-for="CheckOut" class="text-danger"></span>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <label asp-for="RoomTypeId" class="form-label"></label>
+        <select asp-for="RoomTypeId" class="form-select"
+                asp-items="@(new SelectList(Model.RoomTypes, "Id", "Name"))">
+            <option value="">Tous les types</option>
+        </select>
+        <span asp-validation-for="RoomTypeId" class="text-danger"></span>
+    </div>
+
+    <div class="col-sm-6 col-lg-2">
+        <label asp-for="Guests" class="form-label"></label>
+        <input asp-for="Guests" type="number" min="1" max="@RoomSearchViewModel.MaxGuests" class="form-control" />
+        <span asp-validation-for="Guests" class="text-danger"></span>
+    </div>
+
+    <div class="col-sm-12 col-lg-1">
+        <button type="submit" class="btn btn-primary w-100">Rechercher</button>
+    </div>
+</form>
+
+@if (Model.Results is { } results)
+{
+    <h2 class="h4">
+        @if (results.TotalCount == 0)
+        {
+            <text>Aucune chambre disponible</text>
+        }
+        else
+        {
+            @(results.TotalCount > 1 ? $"{results.TotalCount} chambres disponibles" : "1 chambre disponible")
+        }
+        <small class="text-muted">
+            du @DisplayFormat.Date(Model.CheckIn!.Value) au @DisplayFormat.Date(Model.CheckOut!.Value)
+            (@DisplayFormat.Nights(Model.Nights))
+        </small>
+    </h2>
+
+    @if (results.TotalCount == 0)
+    {
+        <p>Essayez d'autres dates, un autre type de chambre ou moins de personnes.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Chambre</th>
+                        <th scope="col">Étage</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Capacité</th>
+                        <th scope="col" class="text-end">Prix par nuit</th>
+                        <th scope="col" class="text-end">Total estimé</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var room in results.Items)
+                    {
+                        <tr>
+                            <td>@room.Number</td>
+                            <td>@room.Floor</td>
+                            <td>@room.RoomTypeName</td>
+                            <td>@room.Capacity pers.</td>
+                            <td class="text-end">@DisplayFormat.Euros(room.PricePerNight)</td>
+                            <td class="text-end">
+                                @DisplayFormat.Euros(ReservationRules.ComputeTotal(room.PricePerNight, Model.CheckIn!.Value, Model.CheckOut!.Value))
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <p class="text-muted small">
+            Tarifs indicatifs : le prix est figé au moment de la réservation.
+        </p>
+
+        <partial name="_Pager" model="@(new PagerViewModel(results.Page, results.TotalPages, "Rooms", "Search", Model.ToRouteValues(), nameof(RoomSearchViewModel.Page)))" />
+    }
+}

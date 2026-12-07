@@ -28,7 +28,17 @@ try
 
     // Anti-forgery validé sur toutes les requêtes non sûres (POST...), même si un attribut manque sur une action.
     builder.Services.AddControllersWithViews(options =>
-        options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+    {
+        options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+
+        // Messages de liaison en français (valeur illisible dans un formulaire ou une query string).
+        var messages = options.ModelBindingMessageProvider;
+        messages.SetAttemptedValueIsInvalidAccessor((value, field) => $"La valeur « {value} » n'est pas valide pour {field}.");
+        messages.SetValueIsInvalidAccessor(value => $"La valeur « {value} » n'est pas valide.");
+        messages.SetValueMustBeANumberAccessor(field => $"{field} doit être un nombre.");
+        messages.SetValueMustNotBeNullAccessor(field => $"{field} est obligatoire.");
+        messages.SetMissingBindRequiredValueAccessor(field => $"{field} est obligatoire.");
+    });
 
     builder.Services.AddAntiforgery(options =>
     {
