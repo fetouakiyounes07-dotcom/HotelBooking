@@ -2,6 +2,7 @@ using HotelBooking.Application.Abstractions;
 using HotelBooking.Application.Availability;
 using HotelBooking.Domain.Rules;
 using HotelBooking.Web.Models.Rooms;
+using HotelBooking.Web.Time;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -55,7 +56,7 @@ public sealed class RoomsController : Controller
                 ModelState.AddModelError(nameof(model.CheckOut), "La date de départ doit être postérieure à la date d'arrivée.");
             }
 
-            if (!ReservationRules.IsNotInPast(requestedCheckIn, Today()))
+            if (!ReservationRules.IsNotInPast(requestedCheckIn, _timeProvider.HotelToday()))
             {
                 ModelState.AddModelError(nameof(model.CheckIn), "La date d'arrivée ne peut pas être passée.");
             }
@@ -95,7 +96,4 @@ public sealed class RoomsController : Controller
         model.Nights = ReservationRules.CountNights(checkIn, checkOut);
         return View(model);
     }
-
-    /// <summary>Date du jour à l'hôtel : date locale du serveur.</summary>
-    private DateOnly Today() => DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime);
 }

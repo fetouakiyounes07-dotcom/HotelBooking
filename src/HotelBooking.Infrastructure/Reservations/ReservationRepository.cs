@@ -1,5 +1,6 @@
 using System.Data;
 using HotelBooking.Application.Abstractions;
+using HotelBooking.Application.Common;
 using HotelBooking.Application.Reservations;
 using HotelBooking.Domain.Entities;
 using HotelBooking.Domain.Enums;
@@ -85,6 +86,18 @@ public sealed class ReservationRepository : IReservationRepository
             .Select(ToDto)
             .SingleOrDefaultAsync(cancellationToken);
     }
+
+    public Task<PagedResult<ReservationDto>> GetByCustomerAsync(
+        int customerId,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default)
+        => _db.Reservations.AsNoTracking()
+            .Where(r => r.CustomerId == customerId)
+            .OrderByDescending(r => r.CheckIn)
+            .ThenByDescending(r => r.Id)
+            .Select(ToDto)
+            .ToPagedResultAsync(page, pageSize, cancellationToken);
 
     private async Task<CreateReservationResult> CreateInSerializableTransactionAsync(
         CreateReservationRequest request,

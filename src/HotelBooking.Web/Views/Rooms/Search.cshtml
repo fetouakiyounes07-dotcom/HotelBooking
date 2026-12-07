@@ -76,6 +76,7 @@
                         <th scope="col">Capacité</th>
                         <th scope="col" class="text-end">Prix par nuit</th>
                         <th scope="col" class="text-end">Total estimé</th>
+                        <th scope="col"><span class="visually-hidden">Action</span></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -89,6 +90,12 @@
                             <td class="text-end">@DisplayFormat.Euros(room.PricePerNight)</td>
                             <td class="text-end">
                                 @DisplayFormat.Euros(ReservationRules.ComputeTotal(room.PricePerNight, Model.CheckIn!.Value, Model.CheckOut!.Value))
+                            </td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-primary" asp-controller="Reservations" asp-action="Create"
+                                   asp-route-roomId="@room.RoomId"
+                                   asp-route-checkIn="@Model.CheckIn!.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)"
+                                   asp-route-checkOut="@Model.CheckOut!.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">Réserver</a>
                             </td>
                         </tr>
                     }

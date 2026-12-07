@@ -1,0 +1,51 @@
+@using HotelBooking.Web.Formatting
+@using HotelBooking.Web.Models.Reservations
+@model ReservationListViewModel
+@{
+    ViewData["Title"] = "Mes réservations";
+    var reservations = Model.Reservations;
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (reservations.TotalCount == 0)
+{
+    <p>Vous n'avez encore aucune réservation.</p>
+    <p><a class="btn btn-primary" asp-controller="Rooms" asp-action="Search">Rechercher une chambre</a></p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Référence</th>
+                    <th scope="col">Chambre</th>
+                    <th scope="col">Arrivée</th>
+                    <th scope="col">Départ</th>
+                    <th scope="col">Occupants</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col" class="text-end">Montant</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var reservation in reservations.Items)
+                {
+                    <tr>
+                        <td>
+                            <a asp-controller="Reservations" asp-action="Confirmation" asp-route-reference="@reservation.Reference">@reservation.Reference</a>
+                        </td>
+                        <td>@reservation.RoomNumber</td>
+                        <td>@DisplayFormat.Date(reservation.CheckIn)</td>
+                        <td>@DisplayFormat.Date(reservation.CheckOut)</td>
+                        <td>@DisplayFormat.Occupants(reservation.Adults, reservation.Children)</td>
+                        <td><span class="badge @DisplayFormat.StatusBadge(reservation.Status)">@DisplayFormat.Status(reservation.Status)</span></td>
+                        <td class="text-end">@DisplayFormat.Euros(reservation.TotalAmount)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <partial name="_Pager" model="@(new PagerViewModel(reservations.Page, reservations.TotalPages, "Reservations", "Index", new Dictionary<string, string>()))" />
+}

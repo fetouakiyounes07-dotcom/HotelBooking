@@ -1,6 +1,12 @@
 <ul class="navbar-nav">
     @if (User.Identity?.IsAuthenticated == true)
     {
+        if (User.IsInRole(nameof(HotelBooking.Domain.Enums.UserRole.Customer)))
+        {
+            <li class="nav-item">
+                <a class="nav-link text-dark" asp-controller="Reservations" asp-action="Index">Mes réservations</a>
+            </li>
+        }
         <li class="nav-item">
             <span class="nav-link text-dark">@User.Identity.Name</span>
         </li>

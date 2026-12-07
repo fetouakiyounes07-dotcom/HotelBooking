@@ -1,0 +1,52 @@
+@using HotelBooking.Application.Reservations
+@using HotelBooking.Domain.Rules
+@using HotelBooking.Web.Formatting
+@model ReservationDto
+@{
+    ViewData["Title"] = $"Réservation {Model.Reference}";
+    var justCreated = ViewData["JustCreated"] is true;
+}
+
+@if (justCreated)
+{
+    <div class="alert alert-success" role="status">
+        Votre réservation est enregistrée sous la référence <strong>@Model.Reference</strong>.
+        Conservez-la : elle vous sera demandée à l'accueil.
+    </div>
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<dl class="row" style="max-width: 40rem;">
+    <dt class="col-sm-5">Statut</dt>
+    <dd class="col-sm-7"><span class="badge @DisplayFormat.StatusBadge(Model.Status)">@DisplayFormat.Status(Model.Status)</span></dd>
+
+    <dt class="col-sm-5">Chambre</dt>
+    <dd class="col-sm-7">@Model.RoomNumber</dd>
+
+    <dt class="col-sm-5">Arrivée</dt>
+    <dd class="col-sm-7">@DisplayFormat.Date(Model.CheckIn)</dd>
+
+    <dt class="col-sm-5">Départ</dt>
+    <dd class="col-sm-7">@DisplayFormat.Date(Model.CheckOut)</dd>
+
+    <dt class="col-sm-5">Durée</dt>
+    <dd class="col-sm-7">@DisplayFormat.Nights(ReservationRules.CountNights(Model.CheckIn, Model.CheckOut))</dd>
+
+    <dt class="col-sm-5">Occupants</dt>
+    <dd class="col-sm-7">@DisplayFormat.Occupants(Model.Adults, Model.Children)</dd>
+
+    <dt class="col-sm-5">Prix par nuit</dt>
+    <dd class="col-sm-7">@DisplayFormat.Euros(Model.NightlyPrice)</dd>
+
+    <dt class="col-sm-5">Montant total</dt>
+    <dd class="col-sm-7 fw-bold">@DisplayFormat.Euros(Model.TotalAmount)</dd>
+
+    <dt class="col-sm-5">Réservée le</dt>
+    <dd class="col-sm-7">@DisplayFormat.DateTimeUtc(Model.CreatedAtUtc)</dd>
+</dl>
+
+<p>
+    <a class="btn btn-outline-primary" asp-controller="Reservations" asp-action="Index">Mes réservations</a>
+    <a class="btn btn-link" asp-controller="Rooms" asp-action="Search">Nouvelle recherche</a>
+</p>

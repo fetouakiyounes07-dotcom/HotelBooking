@@ -1,0 +1,91 @@
+@using HotelBooking.Web.Formatting
+@using HotelBooking.Web.Models.Reservations
+@model ReservationCreateViewModel
+@{
+    ViewData["Title"] = "Réserver une chambre";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+
+@if (Model.Room is { } room)
+{
+    <div class="card mb-4" style="max-width: 40rem;">
+        <div class="card-body">
+            <h2 class="h5 card-title">Chambre @room.Number : @room.RoomTypeName</h2>
+            @if (!string.IsNullOrWhiteSpace(room.Description))
+            {
+                <p class="card-text">@room.Description</p>
+            }
+            <dl class="row mb-0">
+                <dt class="col-sm-5">Étage</dt>
+                <dd class="col-sm-7">@room.Floor</dd>
+
+                <dt class="col-sm-5">Capacité</dt>
+                <dd class="col-sm-7">@room.Capacity pers.</dd>
+
+                @if (Model.HasValidStay)
+                {
+                    <dt class="col-sm-5">Séjour</dt>
+                    <dd class="col-sm-7">
+                        du @DisplayFormat.Date(Model.CheckIn!.Value) au @DisplayFormat.Date(Model.CheckOut!.Value)
+                        (@DisplayFormat.Nights(Model.Nights))
+                    </dd>
+                }
+
+                <dt class="col-sm-5">Prix par nuit</dt>
+                <dd class="col-sm-7">@DisplayFormat.Euros(room.PricePerNight)</dd>
+
+                @if (Model.EstimatedTotal is { } total)
+                {
+                    <dt class="col-sm-5">Total indicatif</dt>
+                    <dd class="col-sm-7 fw-bold">@DisplayFormat.Euros(total)</dd>
+                }
+            </dl>
+        </div>
+    </div>
+}
+
+@if (Model.CanSubmit)
+{
+    <div class="row">
+        <div class="col-md-5">
+            <form asp-controller="Reservations" asp-action="Create" method="post" asp-antiforgery="true" novalidate>
+                <input asp-for="RoomId" type="hidden" />
+                <input asp-for="CheckIn" type="hidden" />
+                <input asp-for="CheckOut" type="hidden" />
+
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label asp-for="Adults" class="form-label"></label>
+                        <input asp-for="Adults" type="number" min="1" max="@Model.Room!.Capacity" class="form-control" />
+                        <span asp-validation-for="Adults" class="text-danger"></span>
+                    </div>
+                    <div class="col-6">
+                        <label asp-for="Children" class="form-label"></label>
+                        <input asp-for="Children" type="number" min="0" max="@(Model.Room!.Capacity - 1)" class="form-control" />
+                        <span asp-validation-for="Children" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <p class="text-muted small">
+                    Le total affiché est indicatif : le tarif est figé au moment où vous confirmez la réservation.
+                </p>
+
+                <button type="submit" class="btn btn-primary">Confirmer la réservation</button>
+                <a class="btn btn-link" asp-controller="Rooms" asp-action="Search" asp-all-route-data="Model.SearchRouteValues()">Retour à la recherche</a>
+            </form>
+        </div>
+    </div>
+}
+else
+{
+    <p>
+        <a class="btn btn-outline-primary" asp-controller="Rooms" asp-action="Search" asp-all-route-data="Model.SearchRouteValues()">Retour à la recherche</a>
+    </p>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
