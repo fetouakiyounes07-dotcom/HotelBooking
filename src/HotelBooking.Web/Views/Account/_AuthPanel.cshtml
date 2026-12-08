@@ -1,0 +1,14 @@
+@* Panneau d'ambiance des pages Connexion et Inscription : composition SVG, aucune image externe. *@
+@model (string Kicker, string Quote, string Text)
+
+<aside class="hb-auth-panel hb-on-dark" aria-label="@Model.Kicker">
+    <svg viewBox="0 0 300 300" aria-hidden="true" focusable="false">
+        <circle cx="200" cy="96" r="44" fill="#b8733f" opacity=".75" />
+        <path d="M120 300V150a80 80 0 0 1 160 0v150" fill="none" stroke="#e2c35a" stroke-width="1.25" />
+        <path d="M100 300V148a100 100 0 0 1 200 0v152" fill="none" stroke="#e2c35a" stroke-width=".6" opacity=".55" />
+        <path d="M150 300V200h100v100" fill="none" stroke="#d9935c" stroke-width=".75" opacity=".7" />
+    </svg>
+    <p class="hb-kicker hb-kicker--light mb-0"><span class="hb-kicker-label">@Model.Kicker</span></p>
+    <p class="hb-auth-quote">@Model.Quote</p>
+    <p>@Model.Text</p>
+</aside>

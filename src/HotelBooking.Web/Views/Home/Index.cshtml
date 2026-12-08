@@ -1,116 +1,300 @@
-﻿@using HotelBooking.Web.Models.Rooms
+﻿@using HotelBooking.Application.Abstractions
+@using HotelBooking.Web.Formatting
+@using HotelBooking.Web.Models.Rooms
 @using HotelBooking.Web.Time
 @using System.Globalization
 @inject IWebHostEnvironment Environment
 @inject TimeProvider TimeProvider
+@inject IRoomCatalog RoomCatalog
 @{
     ViewData["Title"] = "Accueil";
+    ViewData["FullBleed"] = true;
 
-    // Photo de fond facultative : utilisée seulement si wwwroot/images/hero.jpg existe.
+    // Photo facultative : utilisée seulement si wwwroot/images/hero.jpg existe, jamais inventée.
     var hasHeroImage = Environment.WebRootFileProvider.GetFileInfo("images/hero.jpg").Exists;
     var today = TimeProvider.HotelToday();
     var minCheckIn = today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     var minCheckOut = today.AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    // Types réels lus en base : une seule requête pour la liste déroulante et les cartes.
+    var roomTypes = await RoomCatalog.GetRoomTypesAsync(Context.RequestAborted);
 }
 
-@section Hero {
-    <section class="hb-hero @(hasHeroImage ? "hb-hero--photo" : null)" aria-labelledby="hero-title">
-        <div class="container">
+<section class="hb-hero" aria-labelledby="hero-title">
+    <div class="container">
+        <div class="hb-hero-grid">
             <div class="hb-hero-content">
-                <p class="hb-eyebrow">Réservation en ligne</p>
-                <h1 id="hero-title" class="hb-hero-title">Votre séjour, en toute sérénité</h1>
+                <p class="hb-kicker hb-kicker--light">
+                    <span class="hb-num" aria-hidden="true">01</span>
+                    <span class="hb-kicker-label">Réservation en ligne</span>
+                </p>
+                <h1 id="hero-title" class="hb-hero-title">Des nuits calmes, pensées dans le détail</h1>
                 <p class="hb-hero-lead">
-                    Choisissez vos dates, découvrez les chambres libres et réservez en quelques instants.
+                    Choisissez vos dates, découvrez les chambres réellement libres et réservez en quelques instants.
                 </p>
             </div>
 
-            <form asp-controller="Rooms" asp-action="Search" method="get" class="hb-search" aria-label="Rechercher une chambre">
-                <div class="row g-3 align-items-end">
-                    <div class="col-12 col-md-6 col-lg">
-                        <label for="hero-checkin" class="form-label">Arrivée</label>
-                        <input id="hero-checkin" name="@nameof(RoomSearchViewModel.CheckIn)" type="date"
-                               class="form-control form-control-lg" min="@minCheckIn" required />
-                    </div>
-                    <div class="col-12 col-md-6 col-lg">
-                        <label for="hero-checkout" class="form-label">Départ</label>
-                        <input id="hero-checkout" name="@nameof(RoomSearchViewModel.CheckOut)" type="date"
-                               class="form-control form-control-lg" min="@minCheckOut" required />
-                    </div>
-                    <div class="col-12 col-md-4 col-lg-2">
-                        <label for="hero-guests" class="form-label">Personnes</label>
-                        <input id="hero-guests" name="@nameof(RoomSearchViewModel.Guests)" type="number"
-                               class="form-control form-control-lg" min="1" max="@RoomSearchViewModel.MaxGuests" value="1" required />
-                    </div>
-                    <div class="col-12 col-md-8 col-lg-auto hb-search-submit">
-                        <button type="submit" class="btn btn-accent btn-lg w-100">Rechercher une chambre</button>
-                    </div>
+            <div class="hb-hero-art" aria-hidden="true">
+                <div class="hb-art-frame">
+                    @if (hasHeroImage)
+                    {
+                        <img src="~/images/hero.jpg" alt="" asp-append-version="true" />
+                    }
+                    else
+                    {
+                        <svg viewBox="0 0 400 500" focusable="false" preserveAspectRatio="xMidYMid slice">
+                            <defs>
+                                <linearGradient id="hero-sky" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0" stop-color="#070f20" />
+                                    <stop offset=".65" stop-color="#1a3260" />
+                                    <stop offset="1" stop-color="#2c4a85" />
+                                </linearGradient>
+                                <radialGradient id="hero-moon" cx=".4" cy=".35" r=".75">
+                                    <stop offset="0" stop-color="#f6e7c2" />
+                                    <stop offset=".55" stop-color="#e2c35a" />
+                                    <stop offset="1" stop-color="#b8733f" />
+                                </radialGradient>
+                                <clipPath id="hero-arch">
+                                    <path d="M70 500V215a130 130 0 0 1 260 0v285z" />
+                                </clipPath>
+                            </defs>
+                            <rect width="400" height="500" fill="#0b1730" />
+                            <g clip-path="url(#hero-arch)">
+                                <rect width="400" height="500" fill="url(#hero-sky)" />
+                                <circle cx="200" cy="240" r="62" fill="url(#hero-moon)" />
+                                <g fill="#f6f1e7">
+                                    <circle cx="110" cy="160" r="1.4" opacity=".8" />
+                                    <circle cx="290" cy="140" r="1.2" opacity=".7" />
+                                    <circle cx="150" cy="120" r="1" opacity=".6" />
+                                    <circle cx="265" cy="200" r="1.4" opacity=".8" />
+                                    <circle cx="125" cy="230" r="1" opacity=".5" />
+                                </g>
+                                <path d="M70 370c45-28 85-30 128-12s88 18 132-10v152H70z" fill="#0f1f3d" />
+                                <path d="M70 405c55-20 105-18 150-2s75 12 110-4v101H70z" fill="#070f20" />
+                                <g stroke="#e2c35a" stroke-width="1" opacity=".55">
+                                    <path d="M150 430h100" />
+                                    <path d="M170 446h60" />
+                                    <path d="M185 460h30" />
+                                </g>
+                            </g>
+                            <g fill="none" stroke="#c9a227" stroke-width="1.5">
+                                <path d="M70 500V215a130 130 0 0 1 260 0v285" />
+                            </g>
+                            <g fill="none" stroke="#c9a227" stroke-width=".75" opacity=".6">
+                                <path d="M48 500V212a152 152 0 0 1 304 0v288" />
+                            </g>
+                        </svg>
+                    }
                 </div>
-            </form>
+                <p class="hb-hero-caption">N° 01 &mdash; Le calme</p>
+            </div>
         </div>
-    </section>
-}
 
-<div class="hb-sections">
-<section class="hb-section" aria-labelledby="rooms-title">
-    <div class="hb-section-header" data-reveal>
-        <div>
-            <p class="hb-kicker hb-kicker--numbered">Hébergement</p>
-            <h2 id="rooms-title" class="hb-section-title">Nos chambres</h2>
-        </div>
-        <a class="hb-section-link" asp-controller="Rooms" asp-action="Search">Toutes les disponibilités</a>
+        <form asp-controller="Rooms" asp-action="Search" method="get" class="hb-capsule" aria-label="Rechercher une chambre">
+            <div class="hb-capsule-fields">
+                <div class="hb-capsule-field">
+                    <label for="hero-checkin" class="form-label">Arrivée</label>
+                    <input id="hero-checkin" name="@nameof(RoomSearchViewModel.CheckIn)" type="date"
+                           class="form-control" min="@minCheckIn" required />
+                </div>
+                <div class="hb-capsule-field">
+                    <label for="hero-checkout" class="form-label">Départ</label>
+                    <input id="hero-checkout" name="@nameof(RoomSearchViewModel.CheckOut)" type="date"
+                           class="form-control" min="@minCheckOut" required />
+                </div>
+                <div class="hb-capsule-field">
+                    <label for="hero-guests" class="form-label">Personnes</label>
+                    <input id="hero-guests" name="@nameof(RoomSearchViewModel.Guests)" type="number"
+                           class="form-control" min="1" max="@RoomSearchViewModel.MaxGuests" value="1" required />
+                </div>
+                <div class="hb-capsule-field">
+                    <label for="hero-roomtype" class="form-label">Type de chambre</label>
+                    <select id="hero-roomtype" name="@nameof(RoomSearchViewModel.RoomTypeId)" class="form-select">
+                        <option value="">Tous les types</option>
+                        @foreach (var roomType in roomTypes)
+                        {
+                            <option value="@roomType.Id">@roomType.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="hb-capsule-submit">
+                    <button type="submit" class="btn btn-accent btn-lg hb-btn-arrow">Rechercher</button>
+                </div>
+            </div>
+        </form>
     </div>
-    @await Component.InvokeAsync("RoomTypesPreview")
 </section>
 
-<section class="hb-section" aria-labelledby="why-title">
-    <div class="hb-section-header" data-reveal>
-        <div>
-            <p class="hb-kicker hb-kicker--numbered">Nos engagements</p>
-            <h2 id="why-title" class="hb-section-title">Pourquoi réserver ici</h2>
+<section class="hb-band hb-band--sand" aria-labelledby="rooms-title">
+    <div class="container">
+        <div class="hb-section-header" data-reveal>
+            <div>
+                <p class="hb-kicker">
+                    <span class="hb-num" aria-hidden="true">02</span>
+                    <span class="hb-kicker-label">Hébergement</span>
+                </p>
+                <h2 id="rooms-title" class="hb-section-title">Nos chambres</h2>
+                <p class="hb-section-intro">Chaque type de chambre, sa capacité et son tarif courant par nuit.</p>
+            </div>
+            <a class="hb-link-arrow" asp-controller="Rooms" asp-action="Search">Toutes les disponibilités</a>
+        </div>
+
+        @if (roomTypes.Count == 0)
+        {
+            <p class="text-muted">Les types de chambre seront bientôt présentés ici.</p>
+        }
+        else
+        {
+            <ul class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 g-lg-5 list-unstyled hb-room-grid" data-reveal-group>
+                @for (var i = 0; i < roomTypes.Count; i++)
+                {
+                    var roomType = roomTypes[i];
+                    var headingId = $"room-type-{roomType.Id}";
+                    var number = (i + 1).ToString("00", CultureInfo.InvariantCulture);
+                    // Trois variantes de composition, en alternance.
+                    var variant = i % 3;
+                    <li class="col">
+                        <article class="hb-type-card" aria-labelledby="@headingId">
+                            <div class="hb-media" aria-hidden="true">
+                                <svg viewBox="0 0 320 200" focusable="false" preserveAspectRatio="xMidYMid slice">
+                                    <rect width="320" height="200" fill="@(variant == 1 ? "#1a3260" : "#0b1730")" />
+                                    @if (variant == 0)
+                                    {
+                                        <circle cx="230" cy="78" r="34" fill="#b8733f" opacity=".85" />
+                                        <path d="M0 150c60-22 120-24 180-8s100 14 140 0v58H0z" fill="#0f1f3d" />
+                                        <path d="M40 200V96a46 46 0 0 1 92 0v104" fill="none" stroke="#e2c35a" stroke-width="1.25" />
+                                    }
+                                    else if (variant == 1)
+                                    {
+                                        <circle cx="96" cy="92" r="40" fill="#e2c35a" opacity=".9" />
+                                        <g stroke="#f6f1e7" stroke-width="1" opacity=".35">
+                                            <path d="M0 150h320M0 162h320M0 174h320M0 186h320" />
+                                        </g>
+                                        <rect x="196" y="40" width="88" height="160" fill="none" stroke="#e2c35a" stroke-width="1.25" />
+                                        <rect x="208" y="52" width="88" height="160" fill="none" stroke="#d9935c" stroke-width=".75" opacity=".7" />
+                                    }
+                                    else
+                                    {
+                                        <path d="M60 200V110a100 100 0 0 1 200 0v90" fill="#1a3260" />
+                                        <circle cx="160" cy="120" r="28" fill="#d9935c" />
+                                        <path d="M60 200V110a100 100 0 0 1 200 0v90" fill="none" stroke="#e2c35a" stroke-width="1.25" />
+                                        <path d="M40 200V108a120 120 0 0 1 240 0v92" fill="none" stroke="#e2c35a" stroke-width=".6" opacity=".6" />
+                                    }
+                                </svg>
+                                <span class="hb-media-num">@number</span>
+                            </div>
+                            <div class="hb-type-card-body">
+                                <h3 id="@headingId" class="hb-type-name">@roomType.Name</h3>
+                                <div class="hb-type-meta">
+                                    <p class="hb-type-capacity">
+                                        <svg class="hb-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                            <circle cx="9" cy="8" r="3.25" />
+                                            <path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5" />
+                                            <path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.3c1.6.7 2.7 2.4 3 4.7" />
+                                        </svg>
+                                        @(roomType.Capacity > 1 ? $"Jusqu'à {roomType.Capacity} personnes" : "1 personne")
+                                    </p>
+                                    <p class="hb-price">
+                                        @DisplayFormat.Euros(roomType.PricePerNight)<span class="hb-price-unit"> / nuit</span>
+                                    </p>
+                                </div>
+                                <a class="hb-link-arrow hb-card-link" asp-controller="Rooms" asp-action="Search"
+                                   asp-route-roomTypeId="@roomType.Id">Voir les disponibilités<span class="visually-hidden"> : @roomType.Name</span></a>
+                            </div>
+                        </article>
+                    </li>
+                }
+            </ul>
+            <p class="hb-note">Tarif courant par nuit, indicatif : le prix est figé au moment de la réservation.</p>
+        }
+    </div>
+</section>
+
+<section class="hb-band hb-band--night hb-on-dark" aria-labelledby="story-title">
+    <div class="container">
+        <div class="hb-narrative">
+            <div class="hb-narrative-art" aria-hidden="true" data-reveal>
+                <div class="hb-art-frame">
+                    <svg viewBox="0 0 300 400" focusable="false" preserveAspectRatio="xMidYMid slice">
+                        <rect width="300" height="400" fill="#0f1f3d" />
+                        <rect x="0" y="250" width="300" height="150" fill="#070f20" />
+                        <rect x="58" y="70" width="150" height="210" fill="#1a3260" />
+                        <path d="M58 70h150v210H58zM133 70v210M58 175h150" fill="none" stroke="#e2c35a" stroke-width="1.25" />
+                        <circle cx="170" cy="118" r="20" fill="#f6e7c2" opacity=".9" />
+                        <path d="M30 300h240" stroke="#d9935c" stroke-width="1" />
+                        <path d="M60 330h180M90 352h120" stroke="#c9a227" stroke-width=".75" opacity=".6" />
+                    </svg>
+                </div>
+                <span class="hb-big-num">03</span>
+            </div>
+
+            <div>
+                <div data-reveal>
+                    <p class="hb-kicker">
+                        <span class="hb-num" aria-hidden="true">03</span>
+                        <span class="hb-kicker-label">L'esprit du lieu</span>
+                    </p>
+                    <h2 id="story-title" class="hb-section-title mb-4">Le calme se prépare</h2>
+                    <p class="hb-narrative-lead">
+                        Un séjour serein commence bien avant l'arrivée : des dates claires, une chambre choisie, un prix connu d'avance.
+                    </p>
+                </div>
+                <ol class="hb-pillars" data-reveal-group>
+                    <li>
+                        <span class="hb-num" aria-hidden="true">I</span>
+                        <div>
+                            <h3>Le calme</h3>
+                            <p>Seules les chambres réellement libres à vos dates sont proposées : rien ne vient troubler l'attente du séjour.</p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="hb-num" aria-hidden="true">II</span>
+                        <div>
+                            <h3>Le design</h3>
+                            <p>Des lignes sobres et des informations essentielles, présentées sans détour : le nom, la capacité, le tarif.</p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="hb-num" aria-hidden="true">III</span>
+                        <div>
+                            <h3>L'accueil</h3>
+                            <p>À l'arrivée, votre référence de réservation suffit : l'équipe de réception retrouve votre séjour.</p>
+                        </div>
+                    </li>
+                </ol>
+            </div>
         </div>
     </div>
-    <ul class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4 list-unstyled mb-0" data-reveal-group>
-        <li class="col">
-            <div class="hb-feature">
-                <svg class="hb-feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    <rect x="3" y="5" width="18" height="14" rx="2" />
-                    <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
-                </svg>
-                <h3 class="h6">Confirmation par e-mail</h3>
-                <p>Un récapitulatif de votre réservation vous est envoyé par e-mail.</p>
-            </div>
-        </li>
-        <li class="col">
-            <div class="hb-feature">
-                <svg class="hb-feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    <rect x="5" y="10.5" width="14" height="10" rx="2" />
-                    <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
-                </svg>
-                <h3 class="h6">Tarif figé à la réservation</h3>
-                <p>Le prix affiché au moment de réserver est celui de votre séjour.</p>
-            </div>
-        </li>
-        <li class="col">
-            <div class="hb-feature">
-                <svg class="hb-feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    <rect x="3" y="5" width="18" height="16" rx="2" />
-                    <path d="M3 10h18M8 3v4M16 3v4" />
-                    <path d="m9 15.5 2 2 4-4" />
-                </svg>
-                <h3 class="h6">Disponibilité vérifiée</h3>
-                <p>Chaque réservation est contrôlée en temps réel : pas de double réservation.</p>
-            </div>
-        </li>
-        <li class="col">
-            <div class="hb-feature">
-                <svg class="hb-feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    <circle cx="12" cy="8" r="4" />
-                    <path d="M4 21c.8-4 4-6.5 8-6.5s7.2 2.5 8 6.5" />
-                </svg>
-                <h3 class="h6">Compte client</h3>
-                <p>Retrouvez et suivez toutes vos réservations depuis votre espace.</p>
-            </div>
-        </li>
-    </ul>
 </section>
-</div>
+
+<section class="hb-band hb-band--sand-deep" aria-labelledby="steps-title">
+    <div class="container">
+        <div class="hb-section-header" data-reveal>
+            <div>
+                <p class="hb-kicker">
+                    <span class="hb-num" aria-hidden="true">04</span>
+                    <span class="hb-kicker-label">Mode d'emploi</span>
+                </p>
+                <h2 id="steps-title" class="hb-section-title">Réserver en trois temps</h2>
+            </div>
+            <a class="hb-link-arrow" asp-controller="Rooms" asp-action="Search">Commencer une recherche</a>
+        </div>
+        <ol class="hb-steps" data-reveal-group>
+            <li class="hb-step">
+                <span class="hb-num" aria-hidden="true">01</span>
+                <h3>Choisissez vos dates</h3>
+                <p>Indiquez l'arrivée, le départ et le nombre de personnes : seules les chambres disponibles s'affichent.</p>
+            </li>
+            <li class="hb-step">
+                <span class="hb-num" aria-hidden="true">02</span>
+                <h3>Réservez la chambre</h3>
+                <p>Le tarif par nuit et le montant total sont figés au moment de la réservation.</p>
+            </li>
+            <li class="hb-step">
+                <span class="hb-num" aria-hidden="true">03</span>
+                <h3>Recevez la confirmation</h3>
+                <p>Un récapitulatif vous est envoyé par e-mail, et la réservation apparaît dans votre espace client.</p>
+            </li>
+        </ol>
+    </div>
+</section>
