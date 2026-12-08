@@ -1,0 +1,109 @@
+<UserControl x:Class="HotelBooking.Wpf.Views.SpaRequestsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:HotelBooking.Wpf.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:SpaRequestsViewModel}"
+             d:DesignHeight="650" d:DesignWidth="1000">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- En-tête -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <Button DockPanel.Dock="Right" Content="_Actualiser" Command="{Binding RefreshCommand}"
+                    Padding="12,4" VerticalAlignment="Center" />
+            <StackPanel>
+                <TextBlock Text="Demandes de soins" FontSize="22" FontWeight="SemiBold" Foreground="#2F3A33" />
+                <TextBlock Text="{Binding CountLabel}" Foreground="#5C665F" Margin="0,2,0,0" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Messages -->
+        <StackPanel Grid.Row="1">
+            <Border Background="#E8F3EA" BorderBrush="#3D7A4C" BorderThickness="1" CornerRadius="4"
+                    Padding="10,8" Margin="0,0,0,12"
+                    Visibility="{Binding HasStatus, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Foreground="#1F4D2B"
+                           AutomationProperties.LiveSetting="Polite" />
+            </Border>
+            <Border Background="#FBEAEA" BorderBrush="#C9473F" BorderThickness="1" CornerRadius="4"
+                    Padding="10,8" Margin="0,0,0,12"
+                    Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" Foreground="#8A231D"
+                           AutomationProperties.LiveSetting="Assertive" />
+            </Border>
+        </StackPanel>
+
+        <!-- Liste -->
+        <Grid Grid.Row="2">
+            <DataGrid ItemsSource="{Binding Requests}" SelectedItem="{Binding SelectedRequest, Mode=TwoWay}"
+                      AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
+                      CanUserSortColumns="False" CanUserReorderColumns="False" HeadersVisibility="Column"
+                      GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E6E1D8"
+                      RowHeaderWidth="0" Background="White" BorderBrush="#D9D4CA"
+                      AutomationProperties.Name="Demandes de soins en attente">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Date" Binding="{Binding RequestedDate, StringFormat=dd/MM/yyyy}" Width="100" />
+                    <DataGridTextColumn Header="Heure" Binding="{Binding RequestedTime, StringFormat=HH\\:mm}" Width="70" />
+                    <DataGridTextColumn Header="Client" Binding="{Binding CustomerName}" Width="2*" />
+                    <DataGridTextColumn Header="Prestation" Binding="{Binding ServiceName}" Width="2*" />
+                    <DataGridTextColumn Header="Durée" Binding="{Binding DurationMinutes, StringFormat={}{0} min}" Width="70" />
+                    <DataGridTextColumn Header="Notes" Binding="{Binding Notes}" Width="3*">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="TextWrapping" Value="Wrap" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Text="Aucune demande en attente." HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Foreground="#5C665F"
+                       Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
+        </Grid>
+
+        <!-- Pagination -->
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button Content="‹ Précédente" Command="{Binding PreviousPageCommand}" Padding="10,2" />
+            <TextBlock Text="{Binding PageLabel}" VerticalAlignment="Center" Margin="12,0" />
+            <Button Content="Suivante ›" Command="{Binding NextPageCommand}" Padding="10,2" />
+        </StackPanel>
+
+        <!-- Décision -->
+        <Border Grid.Row="4" Margin="0,16,0,0" Padding="16" Background="White"
+                BorderBrush="#D9D4CA" BorderThickness="1" CornerRadius="6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                    <Label Content="_Motif du refus (facultatif, communiqué au client)" Target="{Binding ElementName=ReasonBox}"
+                           Padding="0,0,0,4" />
+                    <TextBox x:Name="ReasonBox" Text="{Binding DeclineReason, UpdateSourceTrigger=PropertyChanged}"
+                             MaxLength="{Binding DeclineReasonMaxLength, Mode=OneWay}"
+                             AcceptsReturn="True" TextWrapping="Wrap" Height="56" Padding="6,4"
+                             VerticalScrollBarVisibility="Auto" />
+                    <TextBlock Foreground="#5C665F" Margin="0,4,0,0">
+                        <Run Text="{Binding DeclineReasonLength, Mode=OneWay}" /><Run Text=" / " /><Run Text="{Binding DeclineReasonMaxLength, Mode=OneWay}" /><Run Text=" caractères" />
+                    </TextBlock>
+                    <TextBlock Text="{Binding DeclineReasonError}" Foreground="#8A231D" TextWrapping="Wrap" />
+                    <TextBlock Text="Sélectionnez une demande dans la liste pour la confirmer ou la refuser."
+                               Foreground="#5C665F" Margin="0,4,0,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <Button Content="_Confirmer" Command="{Binding ConfirmCommand}" Padding="16,6" Margin="0,0,0,8" MinWidth="120" />
+                    <Button Content="_Refuser" Command="{Binding DeclineCommand}" Padding="16,6" MinWidth="120" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

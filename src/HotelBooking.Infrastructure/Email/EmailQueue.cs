@@ -2,11 +2,11 @@ using System.Threading.Channels;
 using HotelBooking.Application.Abstractions;
 using HotelBooking.Application.Email;
 
-namespace HotelBooking.Web.Email;
+namespace HotelBooking.Infrastructure.Email;
 
 /// <summary>
 /// File bornée (singleton) des e-mails à envoyer : type de message et identifiant uniquement.
-/// L'écriture ne bloque jamais la requête HTTP : si la file est pleine, TryEnqueue renvoie false.
+/// L'écriture ne bloque jamais l'appelant (requête HTTP ou écran du back-office) : si la file est pleine, TryEnqueue renvoie false.
 /// </summary>
 public sealed class EmailQueue : IEmailQueue
 {

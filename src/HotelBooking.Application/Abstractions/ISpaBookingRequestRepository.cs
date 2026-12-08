@@ -25,4 +25,13 @@ public interface ISpaBookingRequestRepository
         int page,
         int pageSize,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Demandes en attente (Pending) de tous les clients, à traiter par le personnel : de la date et de l'heure
+    /// souhaitées les plus proches aux plus lointaines. Filtrage, tri et pagination côté serveur.
+    /// </summary>
+    Task<PagedResult<PendingSpaRequestDto>> GetPendingAsync(
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default);
 }

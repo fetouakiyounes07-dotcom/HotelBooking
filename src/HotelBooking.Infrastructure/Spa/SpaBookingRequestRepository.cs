@@ -129,4 +129,24 @@ public sealed class SpaBookingRequestRepository : ISpaBookingRequestRepository
                 r.CreatedAtUtc,
                 r.DecidedAtUtc))
             .ToPagedResultAsync(page, pageSize, cancellationToken);
+
+    public Task<PagedResult<PendingSpaRequestDto>> GetPendingAsync(
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default)
+        => _db.SpaBookingRequests.AsNoTracking()
+            .Where(r => r.Status == SpaRequestStatus.Pending)
+            .OrderBy(r => r.RequestedDate)
+            .ThenBy(r => r.RequestedTime)
+            .ThenBy(r => r.Id)
+            .Select(r => new PendingSpaRequestDto(
+                r.Id,
+                r.RequestedDate,
+                r.RequestedTime,
+                r.CustomerId,
+                r.Customer.FirstName + " " + r.Customer.LastName,
+                r.SpaService.Name,
+                r.SpaService.DurationMinutes,
+                r.Notes))
+            .ToPagedResultAsync(page, pageSize, cancellationToken);
 }

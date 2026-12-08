@@ -37,7 +37,7 @@ public static class DependencyInjection
         services.AddScoped<IRoomCatalog, RoomCatalog>();
         services.AddScoped<ISpaCatalog, SpaCatalog>();
         services.AddScoped<ISpaBookingRequestRepository, SpaBookingRequestRepository>();
-        // Dépend d'IEmailQueue, fournie par l'hôte (file en mémoire du front-office).
+        // Dépend d'IEmailQueue, enregistrée par AddEmailNotifications.
         services.AddScoped<ISpaRequestDecisionService, SpaRequestDecisionService>();
         services.AddScoped<ICustomerDirectory, CustomerDirectory>();
 
@@ -50,14 +50,17 @@ public static class DependencyInjection
     }
 
     /// <summary>
-    /// Envoi SMTP et composition des e-mails (confirmation de réservation, décision sur une demande de soin),
-    /// dans la portée du DbContext.
-    /// Séparé d'AddInfrastructure : seul le front-office envoie des e-mails. L'appelant enregistre
-    /// et valide SmtpOptions (section « Smtp »).
+    /// E-mails en arrière-plan (confirmation de réservation, décision sur une demande de soin) : file bornée
+    /// en mémoire (IEmailQueue), worker qui la vide, envoi SMTP et composition dans la portée du DbContext.
+    /// Utilisé par le front-office et le back-office. L'appelant enregistre et valide SmtpOptions (section « Smtp »).
     /// </summary>
     public static IServiceCollection AddEmailNotifications(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
+
+        services.TryAddSingleton<EmailQueue>();
+        services.TryAddSingleton<IEmailQueue>(sp => sp.GetRequiredService<EmailQueue>());
+        services.AddHostedService<EmailWorker>();
 
         services.AddScoped<IEmailSender, SmtpEmailSender>();
         services.AddScoped<ReservationConfirmationEmailProcessor>();

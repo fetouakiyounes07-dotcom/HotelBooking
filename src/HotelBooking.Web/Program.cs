@@ -1,7 +1,5 @@
-using HotelBooking.Application.Abstractions;
 using HotelBooking.Infrastructure;
 using HotelBooking.Infrastructure.Email;
-using HotelBooking.Web.Email;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Serilog;
@@ -37,9 +35,6 @@ try
         .ValidateDataAnnotations()
         .ValidateOnStart();
     builder.Services.AddEmailNotifications();
-    builder.Services.AddSingleton<EmailQueue>();
-    builder.Services.AddSingleton<IEmailQueue>(sp => sp.GetRequiredService<EmailQueue>());
-    builder.Services.AddHostedService<EmailWorker>();
 
     // Anti-forgery validé sur toutes les requêtes non sûres (POST...), même si un attribut manque sur une action.
     builder.Services.AddControllersWithViews(options =>

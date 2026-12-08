@@ -1,10 +1,12 @@
 using HotelBooking.Application.Email;
-using HotelBooking.Infrastructure.Email;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
-namespace HotelBooking.Web.Email;
+namespace HotelBooking.Infrastructure.Email;
 
 /// <summary>
-/// Lit la file des e-mails et les envoie un par un, chacun dans sa propre portée (DbContext neuf),
+/// Lit la file des e-mails (front-office et back-office) et les envoie un par un, chacun dans sa propre portée (DbContext neuf),
 /// avec le processeur correspondant à son type. Une erreur sur un e-mail n'arrête jamais la boucle.
 /// </summary>
 public sealed class EmailWorker : BackgroundService

@@ -1,0 +1,83 @@
+using FluentAssertions;
+using HotelBooking.Domain.Enums;
+using HotelBooking.Wpf.ViewModels;
+
+namespace HotelBooking.Wpf.Tests;
+
+public sealed class MainViewModelTests : IDisposable
+{
+    private const string Email = "camille.martin@hotel.example";
+    private const string Password = "MotDePasseSolide1";
+
+    private readonly TestHost _host = new();
+    private readonly MainViewModel _viewModel;
+
+    public MainViewModelTests()
+    {
+        _viewModel = new MainViewModel(
+            () => new LoginViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<LoginViewModel>()),
+            () => new SpaRequestsViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<SpaRequestsViewModel>()),
+            _host.Session,
+            new RecordingLogger<MainViewModel>());
+    }
+
+    public void Dispose() => _host.Dispose();
+
+    private async Task SignInAsync(UserRole role)
+    {
+        _host.Accounts.Add(Email, Password, role, id: 42);
+        var login = (LoginViewModel)_viewModel.CurrentView;
+        login.Email = Email;
+        login.Password = Password;
+        await login.LoginCommand.ExecuteAsync();
+        await _viewModel.SpaRequestsLoading;
+    }
+
+    [Fact]
+    public void Starts_on_the_login_screen()
+    {
+        _viewModel.CurrentView.Should().BeOfType<LoginViewModel>();
+        _viewModel.IsSignedIn.Should().BeFalse();
+        _viewModel.LogoutCommand.CanExecute(null).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Staff_sign_in_opens_the_spa_requests_screen_and_loads_the_first_page()
+    {
+        _host.SpaBackOffice.AddPending(1, new DateOnly(2026, 12, 15), new TimeOnly(10, 0));
+
+        await SignInAsync(UserRole.Employee);
+
+        var screen = _viewModel.CurrentView.Should().BeOfType<SpaRequestsViewModel>().Subject;
+        screen.Requests.Should().ContainSingle();
+        _viewModel.IsSignedIn.Should().BeTrue();
+        _viewModel.StaffDisplayName.Should().Be("Camille Martin");
+        _viewModel.LogoutCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Customer_stays_on_the_login_screen_and_sees_nothing_else()
+    {
+        await SignInAsync(UserRole.Customer);
+
+        var login = _viewModel.CurrentView.Should().BeOfType<LoginViewModel>().Subject;
+        login.ErrorMessage.Should().Be(LoginViewModel.CustomerAccountMessage);
+        _viewModel.IsSignedIn.Should().BeFalse();
+        _host.SpaBackOffice.PageRequests.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Logout_returns_to_a_fresh_login_screen()
+    {
+        await SignInAsync(UserRole.Admin);
+
+        _viewModel.LogoutCommand.Execute(null);
+
+        _host.Session.Current.Should().BeNull();
+        _viewModel.IsSignedIn.Should().BeFalse();
+        _viewModel.StaffDisplayName.Should().BeNull();
+        var login = _viewModel.CurrentView.Should().BeOfType<LoginViewModel>().Subject;
+        login.Email.Should().BeEmpty();
+        login.ErrorMessage.Should().BeNull();
+    }
+}
