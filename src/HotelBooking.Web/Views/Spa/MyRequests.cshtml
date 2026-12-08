@@ -1,0 +1,58 @@
+@using HotelBooking.Web.Formatting
+@using HotelBooking.Web.Models.Spa
+@model SpaRequestListViewModel
+@{
+    ViewData["Title"] = "Mes demandes de soins";
+    var requests = Model.Requests;
+}
+
+@if (Model.JustSent)
+{
+    <div class="alert alert-success" role="status">
+        Demande envoyée, en attente de confirmation.
+    </div>
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (requests.TotalCount == 0)
+{
+    <p>Vous n'avez encore envoyé aucune demande de soin.</p>
+    <p><a class="btn btn-primary" asp-controller="Spa" asp-action="Index">Découvrir le spa</a></p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle hb-spa-requests">
+            <caption class="visually-hidden">Vos demandes de soins, de la date souhaitée la plus récente à la plus ancienne</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Prestation</th>
+                    <th scope="col">Date souhaitée</th>
+                    <th scope="col">Heure</th>
+                    <th scope="col">Durée</th>
+                    <th scope="col">Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var request in requests.Items)
+                {
+                    <tr>
+                        <th scope="row">
+                            <span class="hb-spa-requests-service">@request.ServiceName</span>
+                            <span class="hb-spa-requests-category">@request.CategoryName</span>
+                        </th>
+                        <td><time datetime="@request.RequestedDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@DisplayFormat.Date(request.RequestedDate)</time></td>
+                        <td><time datetime="@request.RequestedTime.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)">@DisplayFormat.Time(request.RequestedTime)</time></td>
+                        <td>@DisplayFormat.Duration(request.DurationMinutes)</td>
+                        <td><span class="badge @DisplayFormat.SpaStatusBadge(request.Status)">@DisplayFormat.SpaStatus(request.Status)</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <partial name="_Pager" model="@(new PagerViewModel(requests.Page, requests.TotalPages, "Spa", "MyRequests", new Dictionary<string, string>()))" />
+
+    <p class="hb-note"><a class="hb-link-quiet" asp-controller="Spa" asp-action="Index">Demander un autre soin</a></p>
+}

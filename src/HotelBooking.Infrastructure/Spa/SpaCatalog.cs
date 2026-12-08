@@ -31,4 +31,11 @@ public sealed class SpaCatalog : ISpaCatalog
                     .Select(s => new SpaServiceDto(s.Id, s.Name, s.Description, s.DurationMinutes, s.Price))
                     .ToList()))
             .ToListAsync(cancellationToken);
+
+    public Task<SpaServiceDetailDto?> GetServiceAsync(int id, CancellationToken cancellationToken = default)
+        => _db.SpaServices.AsNoTracking()
+            .Where(s => s.Id == id)
+            .Select(s => new SpaServiceDetailDto(
+                s.Id, s.CategoryId, s.Category.Name, s.Name, s.Description, s.DurationMinutes, s.Price, s.IsActive))
+            .SingleOrDefaultAsync(cancellationToken);
 }

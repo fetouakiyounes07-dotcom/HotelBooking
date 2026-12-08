@@ -1,0 +1,97 @@
+@using HotelBooking.Domain.Rules
+@using HotelBooking.Web.Formatting
+@using HotelBooking.Web.Models.Spa
+@using System.Globalization
+@model SpaRequestViewModel
+@{
+    var service = Model.Service!;
+    ViewData["Title"] = $"Spa : {service.Name}";
+    var opening = SpaBookingRules.OpeningTime.ToString("HH:mm", CultureInfo.InvariantCulture);
+    var closing = SpaBookingRules.ClosingTime.ToString("HH:mm", CultureInfo.InvariantCulture);
+}
+
+<p class="hb-spa-back">
+    <a class="hb-link-quiet" asp-action="Category" asp-route-id="@service.CategoryId">Retour : @service.CategoryName</a>
+</p>
+
+<header class="hb-page-header">
+    <p class="hb-kicker">
+        <span class="hb-kicker-label">Spa · @service.CategoryName</span>
+    </p>
+    <h1 class="hb-page-title">@service.Name</h1>
+    @if (!string.IsNullOrWhiteSpace(service.Description))
+    {
+        <p class="hb-page-lead">@service.Description</p>
+    }
+</header>
+
+<dl class="hb-spa-facts hb-spa-facts--page">
+    <div>
+        <dt>Durée</dt>
+        <dd><time datetime="@DisplayFormat.IsoDuration(service.DurationMinutes)">@DisplayFormat.Duration(service.DurationMinutes)</time></dd>
+    </div>
+    <div>
+        <dt>Tarif indicatif</dt>
+        <dd>@DisplayFormat.SpaPrice(service.Price)</dd>
+    </div>
+</dl>
+
+@if (!service.IsActive)
+{
+    <div class="hb-empty" role="status">
+        <p>Cette prestation n'est plus proposée.</p>
+    </div>
+    <p class="hb-note"><a class="hb-link-quiet" asp-action="Category" asp-route-id="@service.CategoryId">Voir les autres prestations : @service.CategoryName</a></p>
+}
+else
+{
+    <section class="hb-spa-request" aria-labelledby="spa-request-title">
+        <h2 id="spa-request-title" class="hb-spa-request-title">Demander ce soin</h2>
+        <p id="spa-request-intro" class="hb-spa-request-intro">
+            Indiquez le jour et l'heure qui vous conviennent, entre @opening et @closing.
+            Votre demande sera confirmée par le spa : ce n'est pas encore un rendez-vous.
+        </p>
+
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+        <form asp-action="Request" asp-route-id="@service.Id" method="post" asp-antiforgery="true" novalidate
+              aria-describedby="spa-request-intro" class="hb-spa-request-form">
+            <div class="hb-spa-request-when">
+                <div>
+                    <label asp-for="RequestedDate" class="form-label"></label>
+                    <input asp-for="RequestedDate" type="date" class="form-control"
+                           min="@Model.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
+                           aria-required="true" autocomplete="off" />
+                    <span asp-validation-for="RequestedDate" class="text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="RequestedTime" class="form-label"></label>
+                    <input asp-for="RequestedTime" type="time" class="form-control"
+                           min="@opening" max="@closing" step="900"
+                           aria-required="true" aria-describedby="spa-time-hint" autocomplete="off" />
+                    <span id="spa-time-hint" class="form-text">Entre @opening et @closing.</span>
+                    <span asp-validation-for="RequestedTime" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" class="form-control" rows="4" maxlength="@SpaBookingRules.MaxNotesLength"
+                          aria-describedby="spa-notes-hint"></textarea>
+                <span id="spa-notes-hint" class="form-text">
+                    Allergies, préférences, personne à accompagner… @SpaBookingRules.MaxNotesLength caractères maximum.
+                </span>
+                <span asp-validation-for="Notes" class="text-danger"></span>
+            </div>
+
+            <div class="hb-spa-request-actions">
+                <button type="submit" class="btn btn-primary">Envoyer la demande</button>
+                <a class="hb-link-quiet" asp-action="MyRequests">Mes demandes de soins</a>
+            </div>
+        </form>
+    </section>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

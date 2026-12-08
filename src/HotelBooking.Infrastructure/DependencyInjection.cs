@@ -36,6 +36,7 @@ public static class DependencyInjection
         services.AddScoped<IReservationRepository, ReservationRepository>();
         services.AddScoped<IRoomCatalog, RoomCatalog>();
         services.AddScoped<ISpaCatalog, SpaCatalog>();
+        services.AddScoped<ISpaBookingRequestRepository, SpaBookingRequestRepository>();
         services.AddScoped<ICustomerDirectory, CustomerDirectory>();
 
         services.TryAddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();

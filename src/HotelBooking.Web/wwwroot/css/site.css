@@ -336,6 +336,7 @@ a:hover {
   letter-spacing: var(--hb-caps-spacing);
   text-transform: uppercase;
   text-decoration: none;
+  white-space: nowrap;
   border: 0;
 }
 
@@ -352,10 +353,57 @@ a:hover {
   text-underline-offset: .5em;
 }
 
-.hb-navbar .navbar-nav span.nav-link {
+.hb-brand {
+  white-space: nowrap;
+}
+
+/* Compte client : nom (tronqué s'il est long) et menu déroulant « Déconnexion ». */
+.hb-navbar .navbar-nav .hb-nav-account > .btn-link.nav-link {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding-top: .5rem;
+  padding-bottom: .5rem;
+  line-height: inherit;
   color: var(--hb-on-dark-muted);
   text-transform: none;
   letter-spacing: .02em;
+}
+
+.hb-navbar .navbar-nav .hb-nav-account > .btn-link.nav-link:hover,
+.hb-navbar .navbar-nav .hb-nav-account > .btn-link.nav-link[aria-expanded="true"] {
+  color: var(--hb-accent-light);
+}
+
+.hb-nav-account-name {
+  display: inline-block;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
+.hb-navbar .hb-dropdown {
+  min-width: 11rem;
+  margin-top: .5rem;
+  padding: .35rem 0;
+  background-color: var(--hb-dark);
+  border: 1px solid var(--hb-line-dark);
+  border-radius: 0;
+}
+
+.hb-navbar .hb-dropdown .dropdown-item {
+  color: var(--hb-on-dark);
+  font-size: .72rem;
+  letter-spacing: var(--hb-caps-spacing);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.hb-navbar .hb-dropdown .dropdown-item:hover,
+.hb-navbar .hb-dropdown .dropdown-item:focus {
+  color: var(--hb-accent-light);
+  background-color: var(--hb-dark-soft);
 }
 
 .hb-nav-cta {
@@ -370,10 +418,10 @@ a:hover {
   border-radius: 0;
 }
 
-@media (min-width: 992px) {
+@media (min-width: 1200px) {
   .hb-navbar .navbar-nav .nav-link {
-    padding-left: 1rem;
-    padding-right: 1rem;
+    padding-left: .85rem;
+    padding-right: .85rem;
   }
 
   .hb-nav-cta {
@@ -382,8 +430,8 @@ a:hover {
   }
 }
 
-/* Menu replié (mobile, tablette) : séparateur entre les liens et le compte. */
-@media (max-width: 991.98px) {
+/* Menu replié (jusqu'à 1199 px) : séparateur entre les liens et le compte. */
+@media (max-width: 1199.98px) {
   .hb-navbar .navbar-collapse {
     padding-top: .75rem;
   }
@@ -392,6 +440,11 @@ a:hover {
     margin-top: .5rem;
     padding-top: .5rem;
     border-top: 1px solid var(--hb-line-dark);
+  }
+
+  .hb-navbar .hb-dropdown {
+    margin-top: 0;
+    border-width: 0 0 0 1px;
   }
 }
 
@@ -1745,6 +1798,75 @@ main .card {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* ---------- Spa : demande de soin (étape 8b) ----------
+   Mêmes couleurs que le catalogue : texte #1a1f1c et secondaire #545c56 sur #f4efe6 / #fbf8f2,
+   liens #8c4a2b (5,86:1 / 6,33:1). Badges de statut : voir DisplayFormat.SpaStatusBadge. */
+
+.hb-spa-service-link {
+  display: inline-block;
+  margin-top: .75rem;
+}
+
+.hb-spa-facts--page {
+  margin-bottom: 2.5rem;
+}
+
+.hb-spa-request {
+  max-width: 40rem;
+  padding: 1.5rem 1.25rem;
+  background-color: var(--hb-surface);
+  border: 1px solid var(--hb-line);
+  border-top: 2px solid var(--hb-accent);
+}
+
+.hb-spa-request-title {
+  margin-bottom: .75rem;
+  font-size: 1.5rem;
+}
+
+.hb-spa-request-intro {
+  color: var(--hb-muted);
+}
+
+.hb-spa-request-when {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.hb-spa-request .form-text {
+  display: block;
+  color: var(--hb-muted);
+}
+
+.hb-spa-request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: center;
+}
+
+@media (min-width: 576px) {
+  .hb-spa-request {
+    padding: 2rem;
+  }
+
+  .hb-spa-request-when {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.hb-spa-requests tbody th {
+  font-weight: 500;
+}
+
+.hb-spa-requests-category {
+  display: block;
+  font-size: .85rem;
+  font-weight: 400;
+  color: var(--hb-muted);
 }
 
 /* ---------- Pied de page ---------- */

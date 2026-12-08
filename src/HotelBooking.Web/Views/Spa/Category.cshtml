@@ -44,6 +44,7 @@ else
                         {
                             <p>@service.Description</p>
                         }
+                        <a class="hb-link-quiet hb-spa-service-link" asp-action="Request" asp-route-id="@service.Id">Demander ce soin<span class="visually-hidden"> : @service.Name</span></a>
                     </div>
                     <dl class="hb-spa-facts">
                         <div>
@@ -61,7 +62,7 @@ else
     </ul>
 }
 
-<p class="hb-note">La réservation des prestations du spa n'est pas encore disponible en ligne.</p>
+<p class="hb-note">Les soins se demandent en ligne une fois connecté avec votre compte client : le spa confirme ensuite chaque demande.</p>
 
 @if (Model.OtherCategories.Count > 0)
 {

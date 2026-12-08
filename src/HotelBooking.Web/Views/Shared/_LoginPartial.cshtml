@@ -1,19 +1,40 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"] as string;
+    var currentAction = ViewContext.RouteData.Values["action"] as string;
+
+    string? AriaCurrent(string controller, string action)
+        => string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
+           && string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase)
+            ? "page"
+            : null;
+}
 <ul class="navbar-nav">
     @if (User.Identity?.IsAuthenticated == true)
     {
         if (User.IsInRole(nameof(HotelBooking.Domain.Enums.UserRole.Customer)))
         {
             <li class="nav-item">
-                <a class="nav-link" asp-controller="Reservations" asp-action="Index">Mes réservations</a>
+                <a class="nav-link" asp-controller="Reservations" asp-action="Index"
+                   aria-current="@AriaCurrent("Reservations", "Index")">Mes réservations</a>
+            </li>
+            <li class="nav-item">
+                @* Libellé court dans la navigation ; le nom accessible reste complet. *@
+                <a class="nav-link" asp-controller="Spa" asp-action="MyRequests"
+                   aria-current="@AriaCurrent("Spa", "MyRequests")"><span class="visually-hidden">Mes demandes de </span>Soins</a>
             </li>
         }
-        <li class="nav-item">
-            <span class="nav-link">@User.Identity.Name</span>
-        </li>
-        <li class="nav-item">
-            <form asp-controller="Account" asp-action="Logout" method="post" asp-antiforgery="true" class="d-inline">
-                <button type="submit" class="nav-link btn btn-link">Déconnexion</button>
-            </form>
+        <li class="nav-item dropdown hb-nav-account">
+            <button type="button" id="hb-account-toggle" class="nav-link btn btn-link dropdown-toggle"
+                    data-bs-toggle="dropdown" aria-expanded="false" title="@User.Identity.Name">
+                <span class="visually-hidden">Compte : </span><span class="hb-nav-account-name">@User.Identity.Name</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end hb-dropdown" aria-labelledby="hb-account-toggle">
+                <li>
+                    <form asp-controller="Account" asp-action="Logout" method="post" asp-antiforgery="true">
+                        <button type="submit" class="dropdown-item">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
         </li>
     }
     else

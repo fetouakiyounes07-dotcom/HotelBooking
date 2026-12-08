@@ -49,6 +49,9 @@ public static class DisplayFormat
         _ => $"{count} prestations"
     };
 
+    /// <summary>Heure au format français : « 14:30 ».</summary>
+    public static string Time(TimeOnly time) => time.ToString("HH:mm", French);
+
     public static string DateTimeUtc(DateTime utc)
         => DateTime.SpecifyKind(utc, DateTimeKind.Utc).ToLocalTime().ToString("d MMMM yyyy 'à' HH:mm", French);
 
@@ -84,6 +87,28 @@ public static class DisplayFormat
         ReservationStatus.Confirmed => "bg-success",
         ReservationStatus.CheckedIn => "bg-primary",
         ReservationStatus.Cancelled or ReservationStatus.NoShow => "bg-secondary",
+        _ => "bg-light text-dark"
+    };
+
+    public static string SpaStatus(SpaRequestStatus status) => status switch
+    {
+        SpaRequestStatus.Pending => "En attente de confirmation",
+        SpaRequestStatus.Confirmed => "Confirmée",
+        SpaRequestStatus.Declined => "Refusée",
+        SpaRequestStatus.Cancelled => "Annulée",
+        _ => status.ToString()
+    };
+
+    /// <summary>
+    /// Classes de badge (Bootstrap 5.1) d'une demande de soin. Contrastes texte/fond :
+    /// #212529 sur #ffc107 (11,1:1), blanc sur #198754 (4,53:1), sur #dc3545 (4,53:1), sur #6c757d (4,69:1).
+    /// </summary>
+    public static string SpaStatusBadge(SpaRequestStatus status) => status switch
+    {
+        SpaRequestStatus.Pending => "bg-warning text-dark",
+        SpaRequestStatus.Confirmed => "bg-success",
+        SpaRequestStatus.Declined => "bg-danger",
+        SpaRequestStatus.Cancelled => "bg-secondary",
         _ => "bg-light text-dark"
     };
 }

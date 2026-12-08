@@ -617,6 +617,50 @@ namespace HotelBooking.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("HotelBooking.Domain.Entities.SpaBookingRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateOnly>("RequestedDate")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly>("RequestedTime")
+                        .HasColumnType("time");
+
+                    b.Property<int>("SpaServiceId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SpaServiceId");
+
+                    b.HasIndex("CustomerId", "RequestedDate");
+
+                    b.ToTable("SpaBookingRequests", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SpaBookingRequests_RequestedTime", "[RequestedTime] BETWEEN '09:00' AND '20:00'");
+                        });
+                });
+
             modelBuilder.Entity("HotelBooking.Domain.Entities.SpaCategory", b =>
                 {
                     b.Property<int>("Id")
@@ -959,6 +1003,25 @@ namespace HotelBooking.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("RoomType");
+                });
+
+            modelBuilder.Entity("HotelBooking.Domain.Entities.SpaBookingRequest", b =>
+                {
+                    b.HasOne("HotelBooking.Domain.Entities.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HotelBooking.Domain.Entities.SpaService", "SpaService")
+                        .WithMany()
+                        .HasForeignKey("SpaServiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("SpaService");
                 });
 
             modelBuilder.Entity("HotelBooking.Domain.Entities.SpaService", b =>
