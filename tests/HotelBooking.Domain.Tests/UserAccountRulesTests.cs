@@ -76,4 +76,11 @@ public class UserAccountRulesTests
         UserAccountRules.IsValidRole(null).Should().BeFalse();
         UserAccountRules.IsValidRole((UserRole)42).Should().BeFalse();
     }
+
+    [Theory]
+    [InlineData(UserRole.Admin, true)]
+    [InlineData(UserRole.Employee, true)]
+    [InlineData(UserRole.Customer, false)]
+    public void IsStaff_excludes_customers(UserRole role, bool expected)
+        => UserAccountRules.IsStaff(role).Should().Be(expected);
 }

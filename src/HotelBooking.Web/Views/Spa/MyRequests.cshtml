@@ -45,7 +45,13 @@ else
                         <td><time datetime="@request.RequestedDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@DisplayFormat.Date(request.RequestedDate)</time></td>
                         <td><time datetime="@request.RequestedTime.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)">@DisplayFormat.Time(request.RequestedTime)</time></td>
                         <td>@DisplayFormat.Duration(request.DurationMinutes)</td>
-                        <td><span class="badge @DisplayFormat.SpaStatusBadge(request.Status)">@DisplayFormat.SpaStatus(request.Status)</span></td>
+                        <td>
+                            <span class="badge @DisplayFormat.SpaStatusBadge(request.Status)">@DisplayFormat.SpaStatus(request.Status)</span>
+                            @if (request.DecidedAtUtc is { } decidedAtUtc)
+                            {
+                                <span class="hb-spa-requests-decided">le <time datetime="@DateTime.SpecifyKind(decidedAtUtc, DateTimeKind.Utc).ToString("O", System.Globalization.CultureInfo.InvariantCulture)">@DisplayFormat.DateTimeUtc(decidedAtUtc)</time></span>
+                            }
+                        </td>
                     </tr>
                 }
             </tbody>

@@ -14,7 +14,7 @@ namespace HotelBooking.Web.Controllers;
 /// <summary>
 /// Catalogue public du spa, et demandes de soin du client connecté (rôle Customer).
 /// Une demande n'est pas un rendez-vous : elle est enregistrée « en attente » et confirmée par le spa.
-/// Aucun e-mail à cette étape. Logs : identifiants uniquement, jamais les précisions saisies.
+/// La décision du spa est notifiée au client par e-mail (ISpaRequestDecisionService). Logs : identifiants uniquement, jamais les précisions saisies.
 /// </summary>
 public sealed class SpaController : Controller
 {

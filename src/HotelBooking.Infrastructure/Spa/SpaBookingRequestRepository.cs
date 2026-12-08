@@ -102,7 +102,8 @@ public sealed class SpaBookingRequestRepository : ISpaBookingRequestRepository
             entity.RequestedTime,
             entity.Notes,
             entity.Status,
-            entity.CreatedAtUtc));
+            entity.CreatedAtUtc,
+            entity.DecidedAtUtc));
     }
 
     public Task<PagedResult<SpaBookingRequestDto>> GetByCustomerAsync(
@@ -125,6 +126,7 @@ public sealed class SpaBookingRequestRepository : ISpaBookingRequestRepository
                 r.RequestedTime,
                 r.Notes,
                 r.Status,
-                r.CreatedAtUtc))
+                r.CreatedAtUtc,
+                r.DecidedAtUtc))
             .ToPagedResultAsync(page, pageSize, cancellationToken);
 }

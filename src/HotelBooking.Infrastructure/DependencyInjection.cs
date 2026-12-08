@@ -37,6 +37,8 @@ public static class DependencyInjection
         services.AddScoped<IRoomCatalog, RoomCatalog>();
         services.AddScoped<ISpaCatalog, SpaCatalog>();
         services.AddScoped<ISpaBookingRequestRepository, SpaBookingRequestRepository>();
+        // Dépend d'IEmailQueue, fournie par l'hôte (file en mémoire du front-office).
+        services.AddScoped<ISpaRequestDecisionService, SpaRequestDecisionService>();
         services.AddScoped<ICustomerDirectory, CustomerDirectory>();
 
         services.TryAddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
@@ -48,16 +50,18 @@ public static class DependencyInjection
     }
 
     /// <summary>
-    /// Envoi SMTP et composition de l'e-mail de confirmation, dans la portée du DbContext.
+    /// Envoi SMTP et composition des e-mails (confirmation de réservation, décision sur une demande de soin),
+    /// dans la portée du DbContext.
     /// Séparé d'AddInfrastructure : seul le front-office envoie des e-mails. L'appelant enregistre
     /// et valide SmtpOptions (section « Smtp »).
     /// </summary>
-    public static IServiceCollection AddReservationConfirmationEmail(this IServiceCollection services)
+    public static IServiceCollection AddEmailNotifications(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
 
         services.AddScoped<IEmailSender, SmtpEmailSender>();
         services.AddScoped<ReservationConfirmationEmailProcessor>();
+        services.AddScoped<SpaRequestDecisionEmailProcessor>();
 
         return services;
     }

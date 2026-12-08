@@ -631,6 +631,16 @@ namespace HotelBooking.Infrastructure.Persistence.Migrations
                     b.Property<int>("CustomerId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("DecidedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DecidedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DeclineReason")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<string>("Notes")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -651,12 +661,18 @@ namespace HotelBooking.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DecidedByUserId");
+
                     b.HasIndex("SpaServiceId");
 
                     b.HasIndex("CustomerId", "RequestedDate");
 
                     b.ToTable("SpaBookingRequests", null, t =>
                         {
+                            t.HasCheckConstraint("CK_SpaBookingRequests_Decision", "([Status] IN ('Confirmed', 'Declined') AND [DecidedByUserId] IS NOT NULL AND [DecidedAtUtc] IS NOT NULL) OR ([Status] NOT IN ('Confirmed', 'Declined') AND [DecidedByUserId] IS NULL AND [DecidedAtUtc] IS NULL)");
+
+                            t.HasCheckConstraint("CK_SpaBookingRequests_DeclineReason", "[DeclineReason] IS NULL OR [Status] = 'Declined'");
+
                             t.HasCheckConstraint("CK_SpaBookingRequests_RequestedTime", "[RequestedTime] BETWEEN '09:00' AND '20:00'");
                         });
                 });
@@ -1013,6 +1029,11 @@ namespace HotelBooking.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("HotelBooking.Domain.Entities.User", "DecidedByUser")
+                        .WithMany()
+                        .HasForeignKey("DecidedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("HotelBooking.Domain.Entities.SpaService", "SpaService")
                         .WithMany()
                         .HasForeignKey("SpaServiceId")
@@ -1020,6 +1041,8 @@ namespace HotelBooking.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Customer");
+
+                    b.Navigation("DecidedByUser");
 
                     b.Navigation("SpaService");
                 });

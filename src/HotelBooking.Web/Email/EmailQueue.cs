@@ -1,24 +1,25 @@
 using System.Threading.Channels;
 using HotelBooking.Application.Abstractions;
+using HotelBooking.Application.Email;
 
 namespace HotelBooking.Web.Email;
 
 /// <summary>
-/// File bornée (singleton) des réservations dont l'e-mail de confirmation reste à envoyer.
+/// File bornée (singleton) des e-mails à envoyer : type de message et identifiant uniquement.
 /// L'écriture ne bloque jamais la requête HTTP : si la file est pleine, TryEnqueue renvoie false.
 /// </summary>
-public sealed class ReservationEmailQueue : IReservationEmailQueue
+public sealed class EmailQueue : IEmailQueue
 {
     public const int Capacity = 100;
 
-    private readonly Channel<int> _channel = Channel.CreateBounded<int>(new BoundedChannelOptions(Capacity)
+    private readonly Channel<EmailJob> _channel = Channel.CreateBounded<EmailJob>(new BoundedChannelOptions(Capacity)
     {
         FullMode = BoundedChannelFullMode.Wait, // avec TryWrite : refus immédiat quand la file est pleine
         SingleReader = true,
         SingleWriter = false
     });
 
-    public bool TryEnqueue(int reservationId) => _channel.Writer.TryWrite(reservationId);
+    public bool TryEnqueue(EmailJob job) => _channel.Writer.TryWrite(job);
 
-    public ChannelReader<int> Reader => _channel.Reader;
+    public ChannelReader<EmailJob> Reader => _channel.Reader;
 }

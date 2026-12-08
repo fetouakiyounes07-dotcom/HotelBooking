@@ -1869,6 +1869,14 @@ main .card {
   color: var(--hb-muted);
 }
 
+/* Date de la décision du spa, sous le badge de statut. */
+.hb-spa-requests-decided {
+  display: block;
+  margin-top: .25rem;
+  font-size: .85rem;
+  color: var(--hb-muted);
+}
+
 /* ---------- Pied de page ---------- */
 
 .hb-footer {

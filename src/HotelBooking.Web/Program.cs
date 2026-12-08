@@ -29,17 +29,17 @@ try
 
     builder.Services.AddInfrastructure(connectionString);
 
-    // E-mail de confirmation : la requête ne fait que déposer l'identifiant de la réservation dans la file,
-    // l'envoi SMTP se fait en arrière-plan. Configuration validée dès le démarrage.
+    // E-mails (confirmation de réservation, décision sur une demande de soin) : la requête ne fait que déposer
+    // le type et l'identifiant dans la file, l'envoi SMTP se fait en arrière-plan. Configuration validée dès le démarrage.
     // Smtp:UserName et Smtp:Password viennent de dotnet user-secrets (ou de l'environnement), jamais d'appsettings.
     builder.Services.AddOptions<SmtpOptions>()
         .Bind(builder.Configuration.GetSection(SmtpOptions.SectionName))
         .ValidateDataAnnotations()
         .ValidateOnStart();
-    builder.Services.AddReservationConfirmationEmail();
-    builder.Services.AddSingleton<ReservationEmailQueue>();
-    builder.Services.AddSingleton<IReservationEmailQueue>(sp => sp.GetRequiredService<ReservationEmailQueue>());
-    builder.Services.AddHostedService<ReservationEmailWorker>();
+    builder.Services.AddEmailNotifications();
+    builder.Services.AddSingleton<EmailQueue>();
+    builder.Services.AddSingleton<IEmailQueue>(sp => sp.GetRequiredService<EmailQueue>());
+    builder.Services.AddHostedService<EmailWorker>();
 
     // Anti-forgery validé sur toutes les requêtes non sûres (POST...), même si un attribut manque sur une action.
     builder.Services.AddControllersWithViews(options =>

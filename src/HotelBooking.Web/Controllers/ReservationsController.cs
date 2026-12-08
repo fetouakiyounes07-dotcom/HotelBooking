@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Security.Claims;
 using HotelBooking.Application.Abstractions;
+using HotelBooking.Application.Email;
 using HotelBooking.Application.Reservations;
 using HotelBooking.Application.Rooms;
 using HotelBooking.Domain.Enums;
@@ -28,7 +29,7 @@ public sealed class ReservationsController : Controller
     private readonly IRoomCatalog _catalog;
     private readonly IAvailabilityService _availability;
     private readonly ICustomerDirectory _customers;
-    private readonly IReservationEmailQueue _emailQueue;
+    private readonly IEmailQueue _emailQueue;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<ReservationsController> _logger;
 
@@ -37,7 +38,7 @@ public sealed class ReservationsController : Controller
         IRoomCatalog catalog,
         IAvailabilityService availability,
         ICustomerDirectory customers,
-        IReservationEmailQueue emailQueue,
+        IEmailQueue emailQueue,
         TimeProvider timeProvider,
         ILogger<ReservationsController> logger)
     {
@@ -158,7 +159,7 @@ public sealed class ReservationsController : Controller
             result.Reservation.Reference, customerId);
 
         // E-mail de confirmation : on ne fait que déposer l'identifiant dans la file, sans attendre le SMTP.
-        if (!_emailQueue.TryEnqueue(result.Reservation.Id))
+        if (!_emailQueue.TryEnqueue(EmailJob.ReservationConfirmation(result.Reservation.Id)))
         {
             _logger.LogWarning(
                 "File des e-mails pleine : pas d'e-mail de confirmation pour la réservation {Reference} du client {CustomerId}",

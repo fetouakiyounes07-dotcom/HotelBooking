@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Net.Mail;
 using System.Text;
 using HotelBooking.Application.Abstractions;
 using HotelBooking.Application.Email;
@@ -22,7 +21,7 @@ namespace HotelBooking.Infrastructure.Email;
 public sealed class ReservationConfirmationEmailProcessor
 {
     /// <summary>Tentatives d'envoi au total pour un même e-mail.</summary>
-    public const int MaxAttempts = 3;
+    public const int MaxAttempts = EmailDelivery.MaxAttempts;
 
     private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
 
@@ -74,43 +73,30 @@ public sealed class ReservationConfirmationEmailProcessor
 
         var message = Compose(data);
 
-        for (var attempt = 1; ; attempt++)
+        var sent = await EmailDelivery.SendWithRetriesAsync(_sender, message, _retryDelay, failure =>
         {
-            try
+            if (failure.IsFinal)
             {
-                await _sender.SendAsync(message, cancellationToken);
-                _logger.LogInformation(
-                    "E-mail de confirmation de la réservation {Reference} envoyé au client {CustomerId} (tentative {Attempt}/{MaxAttempts})",
-                    data.Reference, data.CustomerId, attempt, MaxAttempts);
-                return true;
+                _logger.LogError(
+                    "Échec définitif de l'e-mail de confirmation de la réservation {Reference} pour le client {CustomerId} après {MaxAttempts} tentatives ({ExceptionType}, statut SMTP {SmtpStatus})",
+                    data.Reference, data.CustomerId, MaxAttempts, failure.ExceptionType, failure.SmtpStatus);
             }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            else
             {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                // L'exception n'est volontairement pas passée au logger : son message peut contenir l'adresse.
-                var smtpStatus = ex is SmtpException smtp ? smtp.StatusCode.ToString() : "n/a";
-
-                if (attempt >= MaxAttempts)
-                {
-                    _logger.LogError(
-                        "Échec définitif de l'e-mail de confirmation de la réservation {Reference} pour le client {CustomerId} après {MaxAttempts} tentatives ({ExceptionType}, statut SMTP {SmtpStatus})",
-                        data.Reference, data.CustomerId, MaxAttempts, ex.GetType().Name, smtpStatus);
-                    return false;
-                }
-
                 _logger.LogWarning(
                     "Échec de l'e-mail de confirmation de la réservation {Reference} pour le client {CustomerId}, tentative {Attempt}/{MaxAttempts} ({ExceptionType}, statut SMTP {SmtpStatus})",
-                    data.Reference, data.CustomerId, attempt, MaxAttempts, ex.GetType().Name, smtpStatus);
+                    data.Reference, data.CustomerId, failure.Attempt, MaxAttempts, failure.ExceptionType, failure.SmtpStatus);
             }
+        }, cancellationToken);
 
-            if (_retryDelay > TimeSpan.Zero)
-            {
-                await Task.Delay(_retryDelay, cancellationToken);
-            }
+        if (sent)
+        {
+            _logger.LogInformation(
+                "E-mail de confirmation de la réservation {Reference} envoyé au client {CustomerId}",
+                data.Reference, data.CustomerId);
         }
+
+        return sent;
     }
 
     private static EmailMessage Compose(ReservationEmailData data)

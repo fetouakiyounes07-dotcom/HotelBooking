@@ -51,4 +51,8 @@ public static class UserAccountRules
     /// <summary>Rôle obligatoire : renseigné et défini dans UserRole.</summary>
     public static bool IsValidRole(UserRole? role)
         => role is { } value && Enum.IsDefined(value);
+
+    /// <summary>Membre du personnel : administrateur ou employé (pas un client).</summary>
+    public static bool IsStaff(UserRole role)
+        => role is UserRole.Admin or UserRole.Employee;
 }
