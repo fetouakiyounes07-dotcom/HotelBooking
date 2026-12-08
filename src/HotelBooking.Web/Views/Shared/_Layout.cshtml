@@ -1,32 +1,68 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"] as string;
+    var currentAction = ViewContext.RouteData.Values["action"] as string;
+
+    string? AriaCurrent(string controller, string action)
+        => string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
+           && string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase)
+            ? "page"
+            : null;
+}
+<!DOCTYPE html>
+<html lang="fr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - HotelBooking.Web</title>
+    @* Signale la présence de JavaScript avant le premier rendu : les animations d'apparition
+       ne masquent un contenu que si site.js est là pour le révéler.
+       Filet de sécurité : si site.js ne s'est pas initialisé au chargement, on retire hb-js
+       et tout redevient visible. *@
+    <script>
+        (function (root) {
+            root.classList.add("hb-js");
+            window.addEventListener("load", function () {
+                if (!root.classList.contains("hb-motion-ready")) {
+                    root.classList.remove("hb-js");
+                }
+            });
+        })(document.documentElement);
+    </script>
+    <link rel="preload" href="~/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="~/fonts/playfair-display-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/HotelBooking.Web.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">HotelBooking.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+    <a class="hb-skip-link" href="#contenu">Aller au contenu</a>
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg navbar-dark hb-navbar" aria-label="Navigation principale">
+            <div class="container">
+                <a class="navbar-brand hb-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <svg class="hb-brand-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M3 20V9.5L12 4l9 5.5V20" />
+                        <path d="M9 20v-5.5h6V20M3 20h18" />
+                    </svg>
+                    <span>HotelBooking.Web</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#hb-navbar-menu"
+                        aria-controls="hb-navbar-menu" aria-expanded="false" aria-label="Afficher ou masquer le menu">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div id="hb-navbar-menu" class="collapse navbar-collapse">
+                    <ul class="navbar-nav me-auto">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index"
+                               aria-current="@AriaCurrent("Home", "Index")">Accueil</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Rooms" asp-action="Search">Rechercher</a>
+                            <a class="nav-link" asp-area="" asp-controller="Rooms" asp-action="Search"
+                               aria-current="@AriaCurrent("Rooms", "Search")">Rechercher</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy"
+                               aria-current="@AriaCurrent("Home", "Privacy")">Confidentialité</a>
                         </li>
                     </ul>
                     <partial name="_LoginPartial" />
@@ -34,15 +70,27 @@
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+
+    @await RenderSectionAsync("Hero", required: false)
+
+    <div class="container hb-page">
+        <main id="contenu" role="main" tabindex="-1">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
+    <footer class="hb-footer">
         <div class="container">
-            &copy; 2026 - HotelBooking.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <div class="hb-footer-inner">
+                <p class="hb-footer-brand mb-0">HotelBooking.Web</p>
+                <nav aria-label="Liens de pied de page">
+                    <ul class="hb-footer-links">
+                        <li><a asp-area="" asp-controller="Rooms" asp-action="Search">Rechercher</a></li>
+                        <li><a asp-area="" asp-controller="Home" asp-action="Privacy">Confidentialité</a></li>
+                    </ul>
+                </nav>
+                <p class="hb-footer-copy mb-0">&copy; 2026 HotelBooking.Web. Tous droits réservés.</p>
+            </div>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

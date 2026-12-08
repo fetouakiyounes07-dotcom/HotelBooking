@@ -1,5 +1,70 @@
+/* =========================================================================
+   HotelBooking.Web : thème bleu nuit et or, fond clair chaleureux.
+   Bootstrap embarqué : 5.1.0 (les composants y utilisent encore des couleurs
+   codées en dur, d'où les surcharges explicites ci-dessous).
+   ========================================================================= */
+
+/* ---------- Polices (hébergées localement, licence SIL OFL 1.1 : voir wwwroot/fonts) ---------- */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter-latin-wght.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Playfair Display";
+  src: url("../fonts/playfair-display-latin-wght.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Palette */
+  --hb-navy-900: #0b1730;
+  --hb-navy: #0f1f3d;
+  --hb-navy-700: #1a3260;
+  --hb-navy-500: #2c4a85;
+  --hb-gold: #c9a227;
+  --hb-gold-light: #e2c35a;
+  --hb-gold-soft: #f6efd8;
+  --hb-gold-text: #7a5c00;  /* or lisible sur fond clair : 5,8:1 sur l'ivoire */
+  --hb-ink: #1c2333;
+  --hb-muted: #555e6e;      /* 6,4:1 sur blanc */
+  --hb-surface: #ffffff;
+  --hb-page: #faf7f1;       /* ivoire chaud */
+  --hb-page-alt: #f3ede1;
+  --hb-border: #e6dfd2;
+
+  /* Typographie */
+  --hb-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --hb-font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+
+  /* Effets */
+  --hb-radius: .75rem;
+  --hb-shadow: 0 .25rem .75rem rgba(11, 23, 48, .08);
+  --hb-shadow-hover: 0 .75rem 1.5rem rgba(11, 23, 48, .16);
+  --hb-ease: cubic-bezier(.2, .7, .2, 1);
+
+  /* Grain très léger (bruit SVG généré dans le CSS, aucune image externe). */
+  --hb-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* Bootstrap 5.1 : utilitaires bg-primary, text-primary… */
+  --bs-primary: #0f1f3d;
+  --bs-primary-rgb: 15, 31, 61;
+  --bs-body-color: #1c2333;
+  --bs-font-sans-serif: var(--hb-font-sans);
+}
+
+/* ---------- Base ---------- */
+
 html {
   font-size: 14px;
+  /* La barre de navigation est collante : les ancres ne doivent pas passer dessous. */
+  scroll-padding-top: 5rem;
 }
 
 @media (min-width: 768px) {
@@ -8,15 +73,808 @@ html {
   }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
+/* Pied de page en bas de l'écran même sur une page courte, sans position absolue. */
 body {
-  margin-bottom: 60px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  font-family: var(--hb-font-sans);
+  color: var(--hb-ink);
+  background-color: var(--hb-page);
+  -webkit-font-smoothing: antialiased;
+}
+
+.hb-page {
+  flex: 1 0 auto;
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+}
+
+main:focus {
+  outline: none;
+}
+
+h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5 {
+  font-family: var(--hb-font-serif);
+  font-weight: 600;
+  color: var(--hb-navy);
+  letter-spacing: -.01em;
+}
+
+h1, .h1 {
+  font-weight: 700;
+}
+
+/* Petit libellé en majuscules espacées, au-dessus d'un grand titre. */
+.hb-kicker {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: .6rem;
+  font-family: var(--hb-font-sans);
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--hb-gold-text);
+}
+
+/* Filet doré fin. */
+.hb-kicker::after {
+  content: "";
+  order: -1;
+  flex: 0 0 2.5rem;
+  height: 1px;
+  background-color: var(--hb-gold);
+}
+
+/* Numéro de section discret (01, 02…) : compteur CSS, texte de remplacement vide pour les lecteurs d'écran. */
+.hb-sections {
+  counter-reset: hb-section;
+}
+
+.hb-sections > .hb-section {
+  counter-increment: hb-section;
+}
+
+.hb-kicker--numbered::before {
+  content: counter(hb-section, decimal-leading-zero);
+  content: counter(hb-section, decimal-leading-zero) / "";
+  order: -2;
+  font-family: var(--hb-font-serif);
+  font-size: .95rem;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: .04em;
+}
+
+.hb-page-header {
+  margin-bottom: 1.75rem;
+}
+
+.hb-page-title {
+  margin-bottom: 0;
+  font-size: clamp(2.1rem, 1.5rem + 2vw, 3rem);
+  line-height: 1.1;
+}
+
+h6, .h6 {
+  font-family: var(--hb-font-sans);
+  font-weight: 600;
+  color: var(--hb-navy);
+}
+
+/* Lien d'évitement : visible seulement au clavier. */
+.hb-skip-link {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  z-index: 1100;
+  padding: .5rem 1rem;
+  color: var(--hb-navy-900);
+  background-color: var(--hb-gold);
+  border-radius: 0 0 .5rem .5rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hb-skip-link:focus {
+  top: 0;
+  color: var(--hb-navy-900);
+}
+
+a {
+  color: var(--hb-navy-500);
+}
+
+a:hover {
+  color: var(--hb-navy);
+}
+
+/* Gris Bootstrap (#6c757d) trop juste sur le fond de page : on le fonce. */
+.text-muted {
+  color: var(--hb-muted) !important;
+}
+
+/* ---------- Navigation ---------- */
+
+.hb-navbar {
+  padding-top: .65rem;
+  padding-bottom: .65rem;
+  background-color: var(--hb-navy);
+  border-bottom: 3px solid var(--hb-gold);
+  box-shadow: 0 .25rem .75rem rgba(11, 23, 48, .18);
+}
+
+.hb-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font-family: var(--hb-font-serif);
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+
+.hb-navbar .navbar-brand {
+  color: #fff;
+}
+
+.hb-navbar .navbar-brand:hover {
+  color: var(--hb-gold-light);
+}
+
+.hb-brand-icon {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: none;
+  stroke: var(--hb-gold);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hb-navbar .navbar-nav .nav-link,
+.hb-navbar .navbar-nav .btn-link.nav-link {
+  color: rgba(255, 255, 255, .92);
+  font-weight: 500;
+}
+
+.hb-navbar .navbar-nav .nav-link:hover,
+.hb-navbar .navbar-nav .btn-link.nav-link:hover {
+  color: var(--hb-gold-light);
+}
+
+.hb-navbar .navbar-nav .nav-link[aria-current="page"] {
+  color: #fff;
+  box-shadow: inset 0 -2px 0 var(--hb-gold);
+}
+
+/* Connexion : lien discret ; Inscription : bouton or. */
+.hb-navbar .navbar-nav .hb-nav-login {
+  color: rgba(255, 255, 255, .8);
+  font-weight: 400;
+}
+
+.hb-nav-cta {
+  display: flex;
+  align-items: center;
+  padding: .5rem 0;
+}
+
+.hb-navbar .navbar-toggler {
+  border-color: rgba(255, 255, 255, .35);
+}
+
+@media (min-width: 992px) {
+  .hb-navbar .navbar-nav .nav-link {
+    padding-left: .75rem;
+    padding-right: .75rem;
+  }
+
+  .hb-nav-cta {
+    padding: 0;
+    margin-left: .5rem;
+  }
+}
+
+/* Menu replié (mobile, tablette) : séparateur entre les liens et le compte. */
+@media (max-width: 991.98px) {
+  .hb-navbar .navbar-collapse {
+    padding-top: .5rem;
+  }
+
+  .hb-navbar .navbar-collapse > .navbar-nav + .navbar-nav {
+    margin-top: .5rem;
+    padding-top: .5rem;
+    border-top: 1px solid rgba(255, 255, 255, .15);
+  }
+}
+
+/* ---------- Boutons ---------- */
+
+.btn {
+  transition: transform .15s var(--hb-ease), box-shadow .15s var(--hb-ease),
+              background-color .15s ease-in-out, border-color .15s ease-in-out, color .15s ease-in-out;
+}
+
+.btn:not(.btn-link):not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 .35rem .8rem rgba(11, 23, 48, .18);
+}
+
+.btn-primary {
+  color: #fff;
+  background-color: var(--hb-navy);
+  border-color: var(--hb-navy);
+}
+
+.btn-primary:hover,
+.btn-primary:active,
+.btn-primary.active {
+  color: #fff;
+  background-color: var(--hb-navy-700);
+  border-color: var(--hb-navy-700);
+}
+
+.btn-outline-primary {
+  color: var(--hb-navy);
+  border-color: var(--hb-navy);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:active {
+  color: #fff;
+  background-color: var(--hb-navy);
+  border-color: var(--hb-navy);
+}
+
+/* Bouton principal : reflet qui traverse le bouton au survol (purement décoratif). */
+.btn-accent,
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-accent::after,
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  width: 60%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, .45) 50%, transparent 80%);
+  transform: translateX(-120%) skewX(-12deg);
+  pointer-events: none;
+}
+
+.btn-primary::after {
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, .18) 50%, transparent 80%);
+}
+
+.btn-accent:hover::after,
+.btn-primary:hover::after {
+  transform: translateX(220%) skewX(-12deg);
+  transition: transform .7s var(--hb-ease);
+}
+
+/* Bouton or : texte bleu nuit (contraste 7:1). */
+.btn-accent {
+  color: var(--hb-navy-900);
+  background-color: var(--hb-gold);
+  border-color: var(--hb-gold);
+  font-weight: 600;
+}
+
+.btn-accent:hover,
+.btn-accent:active {
+  color: var(--hb-navy-900);
+  background-color: var(--hb-gold-light);
+  border-color: var(--hb-gold-light);
+}
+
+.btn-link {
+  color: var(--hb-navy-500);
+}
+
+/* ---------- Focus visible au clavier ----------
+   Double anneau : bleu nuit au contact de l'élément, or à l'extérieur.
+   L'un des deux reste toujours contrasté, sur fond clair comme sur fond sombre. */
+
+.btn:focus,
+.page-link:focus,
+.navbar-toggler:focus {
+  box-shadow: none;
+}
+
+a:focus-visible,
+.btn:focus-visible,
+.nav-link:focus-visible,
+.page-link:focus-visible,
+.navbar-toggler:focus-visible,
+.form-check-input:focus-visible {
+  outline: 3px solid var(--hb-gold);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--hb-navy);
+  border-radius: .25rem;
+  z-index: 3;
+}
+
+.hb-navbar a:focus-visible,
+.hb-navbar .btn:focus-visible,
+.hb-hero .btn:focus-visible {
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.btn:not(.btn-link):not(:disabled):focus-visible:hover {
+  box-shadow: 0 0 0 2px var(--hb-navy), 0 .35rem .8rem rgba(11, 23, 48, .18);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--hb-navy);
+  outline: 3px solid var(--hb-gold);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 1px var(--hb-navy);
+}
+
+button:focus-visible,
+summary:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 3px solid var(--hb-gold);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--hb-navy);
+}
+
+.form-check-input:checked {
+  background-color: var(--hb-navy);
+  border-color: var(--hb-navy);
+}
+
+/* ---------- Pagination ---------- */
+
+.page-link {
+  color: var(--hb-navy);
+}
+
+.page-link:hover {
+  color: var(--hb-navy);
+  background-color: var(--hb-gold-soft);
+}
+
+.page-item.active .page-link {
+  color: #fff;
+  background-color: var(--hb-navy);
+  border-color: var(--hb-navy);
+}
+
+.page-item.disabled .page-link {
+  color: var(--hb-muted);
+}
+
+/* ---------- Bannière d'accueil ---------- */
+
+.hb-hero {
+  position: relative;
+  padding: 3.5rem 0 3rem;
+  color: #fff;
+  background:
+    radial-gradient(circle at 85% 10%, rgba(201, 162, 39, .26), transparent 45%),
+    linear-gradient(135deg, var(--hb-navy-900) 0%, var(--hb-navy) 55%, var(--hb-navy-700) 100%);
+  border-bottom: 1px solid var(--hb-border);
+}
+
+/* Photo facultative (wwwroot/images/hero.jpg) sous un voile bleu nuit qui garde le texte lisible. */
+.hb-hero.hb-hero--photo {
+  background-image:
+    linear-gradient(100deg, rgba(11, 23, 48, .92) 0%, rgba(15, 31, 61, .78) 50%, rgba(15, 31, 61, .45) 100%),
+    url("../images/hero.jpg");
+  background-size: cover;
+  background-position: center;
+}
+
+/* Grain : voile de bruit très léger, purement décoratif. */
+.hb-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--hb-grain);
+  background-size: 180px 180px;
+  opacity: .09;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.hb-hero > .container {
+  position: relative;
+}
+
+.hb-hero-content {
+  max-width: 40rem;
+  animation: hb-fade-in .6s var(--hb-ease) both;
+}
+
+.hb-eyebrow {
+  display: inline-block;
+  margin-bottom: .75rem;
+  padding-bottom: .35rem;
+  font-size: .8rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--hb-gold-light);
+  border-bottom: 2px solid var(--hb-gold);
+}
+
+.hb-hero .hb-hero-title {
+  margin-bottom: 1rem;
+  font-size: calc(1.9rem + 2vw);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #fff;
+}
+
+.hb-hero .hb-hero-lead {
+  margin-bottom: 2rem;
+  font-size: 1.15rem;
+  color: rgba(255, 255, 255, .9);
+}
+
+/* Barre de recherche intégrée. */
+/* Carte de recherche : identique sur l'accueil (dans le hero) et sur la page Rooms/Search. */
+.hb-search {
+  padding: 1.25rem;
+  color: var(--hb-ink);
+  background-color: var(--hb-surface);
+  border-top: 3px solid var(--hb-gold);
+  border-radius: var(--hb-radius);
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, .28);
+}
+
+.hb-hero .hb-search {
+  animation: hb-fade-in .6s .1s var(--hb-ease) both;
+}
+
+/* Sur le fond ivoire, une ombre plus douce suffit. */
+main .hb-search {
+  border-right: 1px solid var(--hb-border);
+  border-bottom: 1px solid var(--hb-border);
+  border-left: 1px solid var(--hb-border);
+  box-shadow: 0 .75rem 2rem rgba(11, 23, 48, .1);
+}
+
+.hb-search .form-label {
+  margin-bottom: .4rem;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--hb-navy);
+}
+
+/* Bouton : jamais coupé ni débordant, la colonne s'adapte à son contenu (col-lg-auto). */
+.hb-search-submit .btn {
+  padding-right: 2rem;
+  padding-left: 2rem;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .hb-hero {
+    padding: 5rem 0 4rem;
+  }
+
+  .hb-search {
+    padding: 1.5rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .hb-hero .hb-hero-title {
+    font-size: 3.5rem;
+  }
+}
+
+/* ---------- Sections de la page d'accueil ---------- */
+
+.hb-section + .hb-section {
+  margin-top: 4.5rem;
+}
+
+.hb-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.hb-section-header .hb-section-title {
+  margin-bottom: 0;
+}
+
+.hb-section-title {
+  margin-bottom: 1.5rem;
+  font-size: clamp(1.85rem, 1.4rem + 1.4vw, 2.4rem);
+  line-height: 1.15;
+}
+
+.hb-section-link {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hb-section-link::after {
+  content: " \2192";
+}
+
+.hb-section-link:hover {
+  text-decoration: underline;
+}
+
+/* Points forts. */
+.hb-feature {
+  height: 100%;
+  padding: 1.5rem;
+  background-color: var(--hb-surface);
+  border: 1px solid var(--hb-border);
+  border-radius: var(--hb-radius);
+}
+
+.hb-feature h3 {
+  margin-bottom: .5rem;
+  font-size: 1.05rem;
+}
+
+.hb-feature p {
+  margin-bottom: 0;
+  color: var(--hb-muted);
+}
+
+.hb-feature-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 1rem;
+  padding: .6rem;
+  fill: none;
+  stroke: var(--hb-navy);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  background-color: var(--hb-gold-soft);
+  border-radius: 50%;
+}
+
+/* ---------- Cartes ---------- */
+
+main .card {
+  border: 1px solid var(--hb-border);
+  border-radius: var(--hb-radius);
+  box-shadow: var(--hb-shadow);
+}
+
+.hb-room-card {
+  height: 100%;
+  overflow: hidden;
+  border-top: 4px solid var(--hb-gold) !important;
+  transition: transform .3s var(--hb-ease), box-shadow .3s var(--hb-ease), border-color .3s var(--hb-ease);
+}
+
+.hb-room-card .card-body {
+  transition: transform .4s var(--hb-ease);
+  transform-origin: 50% 0;
+}
+
+/* Survol : bordure dorée, ombre qui s'élargit, léger zoom du contenu. */
+.hb-room-card:hover,
+.hb-room-card:focus-within {
+  border-color: var(--hb-gold);
+  transform: translateY(-4px);
+  box-shadow: 0 1.25rem 2.75rem rgba(11, 23, 48, .18), 0 0 0 1px var(--hb-gold);
+}
+
+.hb-room-card:hover .card-body,
+.hb-room-card:focus-within .card-body {
+  transform: scale(1.02);
+}
+
+.hb-room-card .card-title {
+  margin-bottom: .15rem;
+}
+
+.hb-room-card dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .25rem 1rem;
+  margin-bottom: 0;
+}
+
+.hb-room-card dt {
+  align-self: center;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--hb-muted);
+}
+
+.hb-room-card dd {
+  margin-bottom: 0;
+  text-align: end;
+}
+
+.hb-room-card .hb-price {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--hb-navy);
+}
+
+.hb-room-card .card-footer {
+  background-color: transparent;
+  border-top: 1px solid var(--hb-border);
+}
+
+/* Aperçu des types de chambre (page d'accueil). */
+.hb-type-card .card-title {
+  margin-bottom: .5rem;
+}
+
+.hb-type-capacity {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  color: var(--hb-muted);
+}
+
+.hb-icon {
+  flex-shrink: 0;
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hb-price-unit {
+  font-size: .9rem;
+  font-weight: 400;
+  color: var(--hb-muted);
+}
+
+/* ---------- Pied de page ---------- */
+
+.hb-footer {
+  flex-shrink: 0;
+  padding: 2rem 0;
+  color: rgba(255, 255, 255, .78);
+  background-color: var(--hb-navy-900);
+  border-top: 3px solid var(--hb-gold);
+  font-size: .925rem;
+}
+
+.hb-footer-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.hb-footer-brand {
+  font-family: var(--hb-font-serif);
+  font-size: 1.15rem;
+  color: #fff;
+}
+
+.hb-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hb-footer a {
+  color: rgba(255, 255, 255, .9);
+  text-decoration: none;
+}
+
+.hb-footer a:hover {
+  color: var(--hb-gold-light);
+  text-decoration: underline;
+}
+
+.hb-footer a:focus-visible {
+  box-shadow: none;
+}
+
+@media (min-width: 768px) {
+  .hb-footer-inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+/* ---------- Animations d'apparition ---------- */
+
+@keyframes hb-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hb-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(.35em);
+    filter: blur(2px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Apparition au défilement (wwwroot/js/site.js). Le masquage n'existe que sous html.hb-js,
+   classe que le layout retire si le script ne s'initialise pas : sans JS, tout reste visible. */
+@media (prefers-reduced-motion: no-preference) {
+  .hb-js [data-reveal],
+  .hb-js [data-reveal-group] > * {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity .6s var(--hb-ease) var(--hb-reveal-delay, 0ms),
+                transform .6s var(--hb-ease) var(--hb-reveal-delay, 0ms);
+  }
+
+  .hb-js [data-reveal].is-revealed,
+  .hb-js [data-reveal-group] > .is-revealed {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Titre du hero, mot par mot. */
+  .hb-word {
+    display: inline-block;
+    animation: hb-word-in .45s var(--hb-ease) both;
+    animation-delay: calc(150ms + var(--hb-word-index, 0) * 70ms);
+  }
+}
+
+/* ---------- Mouvement réduit ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .btn:not(.btn-link):not(:disabled):hover,
+  .hb-room-card:hover,
+  .hb-room-card:focus-within,
+  .hb-room-card:hover .card-body,
+  .hb-room-card:focus-within .card-body {
+    transform: none;
+  }
+
+  .btn-accent::after,
+  .btn-primary::after {
+    display: none;
+  }
 }

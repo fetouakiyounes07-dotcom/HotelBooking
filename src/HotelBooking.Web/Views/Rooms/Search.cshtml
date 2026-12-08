@@ -6,46 +6,51 @@
     ViewData["Title"] = "Rechercher une chambre";
 }
 
-<h1>@ViewData["Title"]</h1>
+<header class="hb-page-header" data-reveal>
+    <p class="hb-kicker">Disponibilités</p>
+    <h1 class="hb-page-title">@ViewData["Title"]</h1>
+</header>
 
-<form asp-controller="Rooms" asp-action="Search" method="get" class="row g-3 align-items-end mb-4" novalidate>
-    <div asp-validation-summary="ModelOnly" class="text-danger col-12" role="alert"></div>
+<form asp-controller="Rooms" asp-action="Search" method="get" class="hb-search mb-5" aria-label="Critères de recherche" novalidate data-reveal>
+    <div class="row g-3 align-items-end">
+        <div asp-validation-summary="ModelOnly" class="text-danger col-12" role="alert"></div>
 
-    <div class="col-sm-6 col-lg-3">
-        <label asp-for="CheckIn" class="form-label"></label>
-        <input asp-for="CheckIn" type="date" class="form-control" />
-        <span asp-validation-for="CheckIn" class="text-danger"></span>
-    </div>
+        <div class="col-12 col-md-6 col-lg">
+            <label asp-for="CheckIn" class="form-label"></label>
+            <input asp-for="CheckIn" type="date" class="form-control form-control-lg" />
+            <span asp-validation-for="CheckIn" class="text-danger"></span>
+        </div>
 
-    <div class="col-sm-6 col-lg-3">
-        <label asp-for="CheckOut" class="form-label"></label>
-        <input asp-for="CheckOut" type="date" class="form-control" />
-        <span asp-validation-for="CheckOut" class="text-danger"></span>
-    </div>
+        <div class="col-12 col-md-6 col-lg">
+            <label asp-for="CheckOut" class="form-label"></label>
+            <input asp-for="CheckOut" type="date" class="form-control form-control-lg" />
+            <span asp-validation-for="CheckOut" class="text-danger"></span>
+        </div>
 
-    <div class="col-sm-6 col-lg-3">
-        <label asp-for="RoomTypeId" class="form-label"></label>
-        <select asp-for="RoomTypeId" class="form-select"
-                asp-items="@(new SelectList(Model.RoomTypes, "Id", "Name"))">
-            <option value="">Tous les types</option>
-        </select>
-        <span asp-validation-for="RoomTypeId" class="text-danger"></span>
-    </div>
+        <div class="col-12 col-md-6 col-lg">
+            <label asp-for="RoomTypeId" class="form-label"></label>
+            <select asp-for="RoomTypeId" class="form-select form-select-lg"
+                    asp-items="@(new SelectList(Model.RoomTypes, "Id", "Name"))">
+                <option value="">Tous les types</option>
+            </select>
+            <span asp-validation-for="RoomTypeId" class="text-danger"></span>
+        </div>
 
-    <div class="col-sm-6 col-lg-2">
-        <label asp-for="Guests" class="form-label"></label>
-        <input asp-for="Guests" type="number" min="1" max="@RoomSearchViewModel.MaxGuests" class="form-control" />
-        <span asp-validation-for="Guests" class="text-danger"></span>
-    </div>
+        <div class="col-12 col-md-6 col-lg-2">
+            <label asp-for="Guests" class="form-label"></label>
+            <input asp-for="Guests" type="number" min="1" max="@RoomSearchViewModel.MaxGuests" class="form-control form-control-lg" />
+            <span asp-validation-for="Guests" class="text-danger"></span>
+        </div>
 
-    <div class="col-sm-12 col-lg-1">
-        <button type="submit" class="btn btn-primary w-100">Rechercher</button>
+        <div class="col-12 col-lg-auto hb-search-submit">
+            <button type="submit" class="btn btn-accent btn-lg w-100">Rechercher</button>
+        </div>
     </div>
 </form>
 
 @if (Model.Results is { } results)
 {
-    <h2 class="h4">
+    <h2 class="h4 hb-results-title" data-reveal>
         @if (results.TotalCount == 0)
         {
             <text>Aucune chambre disponible</text>
@@ -66,42 +71,43 @@
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-striped align-middle">
-                <thead>
-                    <tr>
-                        <th scope="col">Chambre</th>
-                        <th scope="col">Étage</th>
-                        <th scope="col">Type</th>
-                        <th scope="col">Capacité</th>
-                        <th scope="col" class="text-end">Prix par nuit</th>
-                        <th scope="col" class="text-end">Total estimé</th>
-                        <th scope="col"><span class="visually-hidden">Action</span></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var room in results.Items)
-                    {
-                        <tr>
-                            <td>@room.Number</td>
-                            <td>@room.Floor</td>
-                            <td>@room.RoomTypeName</td>
-                            <td>@room.Capacity pers.</td>
-                            <td class="text-end">@DisplayFormat.Euros(room.PricePerNight)</td>
-                            <td class="text-end">
-                                @DisplayFormat.Euros(ReservationRules.ComputeTotal(room.PricePerNight, Model.CheckIn!.Value, Model.CheckOut!.Value))
-                            </td>
-                            <td class="text-end">
-                                <a class="btn btn-sm btn-primary" asp-controller="Reservations" asp-action="Create"
-                                   asp-route-roomId="@room.RoomId"
-                                   asp-route-checkIn="@Model.CheckIn!.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)"
-                                   asp-route-checkOut="@Model.CheckOut!.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">Réserver</a>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+        <ul class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 list-unstyled hb-room-grid mb-4" data-reveal-group>
+            @foreach (var room in results.Items)
+            {
+                var headingId = $"room-{room.RoomId}";
+                <li class="col">
+                    <article class="card hb-room-card" aria-labelledby="@headingId">
+                        <div class="card-body">
+                            <h3 id="@headingId" class="h5 card-title mb-3">Chambre @room.Number</h3>
+                            <dl>
+                                <dt>Étage</dt>
+                                <dd>@room.Floor</dd>
+
+                                <dt>Type</dt>
+                                <dd>@room.RoomTypeName</dd>
+
+                                <dt>Capacité</dt>
+                                <dd>@room.Capacity pers.</dd>
+
+                                <dt>Prix par nuit</dt>
+                                <dd>@DisplayFormat.Euros(room.PricePerNight)</dd>
+
+                                <dt>Total estimé</dt>
+                                <dd class="hb-price">
+                                    @DisplayFormat.Euros(ReservationRules.ComputeTotal(room.PricePerNight, Model.CheckIn!.Value, Model.CheckOut!.Value))
+                                </dd>
+                            </dl>
+                        </div>
+                        <div class="card-footer text-end">
+                            <a class="btn btn-primary" asp-controller="Reservations" asp-action="Create"
+                               asp-route-roomId="@room.RoomId"
+                               asp-route-checkIn="@Model.CheckIn!.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)"
+                               asp-route-checkOut="@Model.CheckOut!.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">Réserver<span class="visually-hidden"> la chambre @room.Number</span></a>
+                        </div>
+                    </article>
+                </li>
+            }
+        </ul>
 
         <p class="text-muted small">
             Tarifs indicatifs : le prix est figé au moment de la réservation.
