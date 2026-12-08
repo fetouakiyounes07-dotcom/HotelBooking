@@ -1,4 +1,4 @@
-using System.Data;
+﻿using System.Data;
 using HotelBooking.Application.Abstractions;
 using HotelBooking.Application.Common;
 using HotelBooking.Application.Reservations;
@@ -98,6 +98,19 @@ public sealed class ReservationRepository : IReservationRepository
             .ThenByDescending(r => r.Id)
             .Select(ToDto)
             .ToPagedResultAsync(page, pageSize, cancellationToken);
+
+    public Task<ReservationDto?> GetNextForCustomerAsync(
+        int customerId,
+        DateOnly today,
+        CancellationToken cancellationToken = default)
+        => _db.Reservations.AsNoTracking()
+            .Where(r => r.CustomerId == customerId)
+            .Where(r => ReservationRules.OccupyingStatuses.Contains(r.Status))
+            .Where(ReservationRules.IsCurrentOrUpcoming(today))
+            .OrderBy(r => r.CheckIn)
+            .ThenBy(r => r.Id)
+            .Select(ToDto)
+            .FirstOrDefaultAsync(cancellationToken);
 
     private async Task<CreateReservationResult> CreateInSerializableTransactionAsync(
         CreateReservationRequest request,

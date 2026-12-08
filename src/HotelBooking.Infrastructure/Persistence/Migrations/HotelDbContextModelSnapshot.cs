@@ -617,6 +617,220 @@ namespace HotelBooking.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("HotelBooking.Domain.Entities.SpaCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.HasIndex("SortOrder");
+
+                    b.ToTable("SpaCategories", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "Présentation de la catégorie à compléter (texte provisoire).",
+                            Name = "Massages",
+                            SortOrder = 10
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "Présentation de la catégorie à compléter (texte provisoire).",
+                            Name = "Hammams",
+                            SortOrder = 20
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Description = "Présentation de la catégorie à compléter (texte provisoire).",
+                            Name = "Soins du visage et du corps",
+                            SortOrder = 30
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "Présentation de la catégorie à compléter (texte provisoire).",
+                            Name = "Coiffure et beauté",
+                            SortOrder = 40
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Description = "Présentation de la catégorie à compléter (texte provisoire).",
+                            Name = "Activités sportives",
+                            SortOrder = 50
+                        });
+                });
+
+            modelBuilder.Entity("HotelBooking.Domain.Entities.SpaService", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("SpaServices", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SpaServices_DurationMinutes", "[DurationMinutes] BETWEEN 15 AND 240");
+
+                            t.HasCheckConstraint("CK_SpaServices_Price", "[Price] >= 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CategoryId = 1,
+                            Description = "Description à compléter (texte provisoire).",
+                            DurationMinutes = 60,
+                            IsActive = true,
+                            Name = "Massage 1 (à compléter)",
+                            Price = 0.00m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CategoryId = 1,
+                            Description = "Description à compléter (texte provisoire).",
+                            DurationMinutes = 90,
+                            IsActive = true,
+                            Name = "Massage 2 (à compléter)",
+                            Price = 0.00m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CategoryId = 2,
+                            Description = "Description à compléter (texte provisoire).",
+                            DurationMinutes = 45,
+                            IsActive = true,
+                            Name = "Hammam 1 (à compléter)",
+                            Price = 0.00m
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CategoryId = 2,
+                            Description = "Description à compléter (texte provisoire).",
+                            DurationMinutes = 60,
+                            IsActive = true,
+                            Name = "Hammam 2 (à compléter)",
+                            Price = 0.00m
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CategoryId = 3,
+                            Description = "Description à compléter (texte provisoire).",
+                            DurationMinutes = 60,
+                            IsActive = true,
+                            Name = "Soin 1 (à compléter)",
+                            Price = 0.00m
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CategoryId = 3,
+                            Description = "Description à compléter (texte provisoire).",
+                            DurationMinutes = 75,
+                            IsActive = true,
+                            Name = "Soin 2 (à compléter)",
+                            Price = 0.00m
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CategoryId = 4,
+                            Description = "Description à compléter (texte provisoire).",
+                            DurationMinutes = 30,
+                            IsActive = true,
+                            Name = "Prestation beauté 1 (à compléter)",
+                            Price = 0.00m
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CategoryId = 4,
+                            Description = "Description à compléter (texte provisoire).",
+                            DurationMinutes = 60,
+                            IsActive = true,
+                            Name = "Prestation beauté 2 (à compléter)",
+                            Price = 0.00m
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CategoryId = 5,
+                            Description = "Description à compléter (texte provisoire).",
+                            DurationMinutes = 45,
+                            IsActive = true,
+                            Name = "Activité 1 (à compléter)",
+                            Price = 0.00m
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CategoryId = 5,
+                            Description = "Description à compléter (texte provisoire).",
+                            DurationMinutes = 60,
+                            IsActive = true,
+                            Name = "Activité 2 (à compléter)",
+                            Price = 0.00m
+                        });
+                });
+
             modelBuilder.Entity("HotelBooking.Domain.Entities.User", b =>
                 {
                     b.Property<int>("Id")
@@ -747,6 +961,17 @@ namespace HotelBooking.Infrastructure.Persistence.Migrations
                     b.Navigation("RoomType");
                 });
 
+            modelBuilder.Entity("HotelBooking.Domain.Entities.SpaService", b =>
+                {
+                    b.HasOne("HotelBooking.Domain.Entities.SpaCategory", "Category")
+                        .WithMany("Services")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+                });
+
             modelBuilder.Entity("HotelBooking.Domain.Entities.Customer", b =>
                 {
                     b.Navigation("Reservations");
@@ -771,6 +996,11 @@ namespace HotelBooking.Infrastructure.Persistence.Migrations
                     b.Navigation("Images");
 
                     b.Navigation("Rooms");
+                });
+
+            modelBuilder.Entity("HotelBooking.Domain.Entities.SpaCategory", b =>
+                {
+                    b.Navigation("Services");
                 });
 
             modelBuilder.Entity("HotelBooking.Domain.Entities.User", b =>

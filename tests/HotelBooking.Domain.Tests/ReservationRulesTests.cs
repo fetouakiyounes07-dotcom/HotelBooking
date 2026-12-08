@@ -1,4 +1,4 @@
-using FluentAssertions;
+﻿using FluentAssertions;
 using HotelBooking.Domain.Entities;
 using HotelBooking.Domain.Rules;
 
@@ -95,4 +95,20 @@ public class ReservationRulesTests
     [InlineData(1, -1, 4, false)] // nombre d'enfants négatif
     public void FitsCapacity_requires_one_adult_and_respects_capacity(int adults, int children, int capacity, bool expected)
         => ReservationRules.FitsCapacity(adults, children, capacity).Should().Be(expected);
+
+    // Séjour [10, 15)
+    [Theory]
+    [InlineData(5)]   // avant l'arrivée
+    [InlineData(10)]  // jour d'arrivée
+    [InlineData(14)]  // dernière nuit
+    public void IsCurrentOrUpcoming_returns_true_before_the_check_out_day(int today)
+        => ReservationRules.IsCurrentOrUpcoming(D(today)).Compile()(
+            new Reservation { CheckIn = D(10), CheckOut = D(15) }).Should().BeTrue();
+
+    [Theory]
+    [InlineData(15)]  // jour du départ : séjour terminé (intervalle demi-ouvert)
+    [InlineData(20)]
+    public void IsCurrentOrUpcoming_returns_false_from_the_check_out_day(int today)
+        => ReservationRules.IsCurrentOrUpcoming(D(today)).Compile()(
+            new Reservation { CheckIn = D(10), CheckOut = D(15) }).Should().BeFalse();
 }

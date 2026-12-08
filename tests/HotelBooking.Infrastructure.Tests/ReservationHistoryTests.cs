@@ -1,4 +1,4 @@
-using FluentAssertions;
+﻿using FluentAssertions;
 using HotelBooking.Domain.Entities;
 using HotelBooking.Domain.Enums;
 using HotelBooking.Domain.Rules;
@@ -101,5 +101,40 @@ public class ReservationHistoryTests : IClassFixture<SqlServerDatabaseFixture>
 
         page.TotalCount.Should().Be(0);
         page.Items.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Next_reservation_is_the_nearest_current_or_upcoming_stay_in_an_occupying_status()
+    {
+        var customerId = await InsertCustomerWithReservationsAsync(
+            (D(2037, 6, 1), ReservationStatus.Confirmed),
+            (D(2037, 4, 1), ReservationStatus.Cancelled),   // plus proche, mais annulée
+            (D(2037, 5, 1), ReservationStatus.Pending),
+            (D(2037, 3, 1), ReservationStatus.CheckedOut)); // terminée
+
+        await using var db = _fixture.CreateContext();
+        var next = await SqlServerDatabaseFixture.CreateRepository(db, Clock)
+            .GetNextForCustomerAsync(customerId, D(2037, 3, 15));
+
+        next.Should().NotBeNull();
+        next!.CheckIn.Should().Be(D(2037, 5, 1));
+        next.Status.Should().Be(ReservationStatus.Pending);
+        next.RoomNumber.Should().Be("101");
+    }
+
+    [Fact]
+    public async Task Next_reservation_includes_a_stay_in_progress_but_not_one_ending_today()
+    {
+        // Séjours de deux nuits : [1er, 3) et [10, 12).
+        var customerId = await InsertCustomerWithReservationsAsync(
+            (D(2038, 1, 1), ReservationStatus.CheckedIn),
+            (D(2038, 1, 10), ReservationStatus.Confirmed));
+
+        await using var db = _fixture.CreateContext();
+        var repository = SqlServerDatabaseFixture.CreateRepository(db, Clock);
+
+        (await repository.GetNextForCustomerAsync(customerId, D(2038, 1, 2)))!.CheckIn.Should().Be(D(2038, 1, 1));
+        (await repository.GetNextForCustomerAsync(customerId, D(2038, 1, 3)))!.CheckIn.Should().Be(D(2038, 1, 10));
+        (await repository.GetNextForCustomerAsync(customerId, D(2038, 1, 12))).Should().BeNull();
     }
 }

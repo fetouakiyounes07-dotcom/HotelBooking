@@ -1,4 +1,4 @@
-﻿// HotelBooking.Web : animations du front-office (vanilla JS, aucune dépendance).
+﻿// HotelBooking.Web : apparition au défilement (vanilla JS, aucune dépendance).
 //
 // Principes :
 // - Sans JavaScript, tout le contenu est visible : le CSS ne masque les éléments à révéler
@@ -16,41 +16,6 @@
     // Écart entre deux éléments révélés dans le même lot, et plafond pour ne pas faire attendre.
     var STAGGER_MS = 90;
     var MAX_DELAY_MS = 450;
-
-    /** Titre du hero : chaque mot apparaît en fondu, l'un après l'autre. */
-    function splitHeroTitle() {
-        var title = document.querySelector(".hb-hero-title");
-        if (!title || title.dataset.split === "true") {
-            return;
-        }
-
-        var text = title.textContent.trim().replace(/\s+/g, " ");
-        var words = text.split(" ");
-
-        // Le texte complet reste lisible par les lecteurs d'écran ; les mots découpés sont décoratifs.
-        var accessible = document.createElement("span");
-        accessible.className = "visually-hidden";
-        accessible.textContent = text;
-
-        var visual = document.createElement("span");
-        visual.setAttribute("aria-hidden", "true");
-
-        words.forEach(function (word, index) {
-            var span = document.createElement("span");
-            span.className = "hb-word";
-            span.style.setProperty("--hb-word-index", String(index));
-            span.textContent = word;
-            visual.appendChild(span);
-            if (index < words.length - 1) {
-                visual.appendChild(document.createTextNode(" "));
-            }
-        });
-
-        title.textContent = "";
-        title.appendChild(accessible);
-        title.appendChild(visual);
-        title.dataset.split = "true";
-    }
 
     /** Liste des éléments à révéler : [data-reveal] et enfants directs de [data-reveal-group]. */
     function collectRevealTargets() {
@@ -100,7 +65,6 @@
             return;
         }
 
-        splitHeroTitle();
         revealOnScroll();
         root.classList.add("hb-motion-ready");
     }

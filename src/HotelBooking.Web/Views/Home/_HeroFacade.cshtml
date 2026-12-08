@@ -1,0 +1,69 @@
+@* Hero sans photo : façade d'hôtel de nuit en SVG en ligne, fenêtres allumées une à une.
+   Couleurs : classes .hb-facade-* et .hb-win* de site.css (variables de la palette).
+   L'ordre d'allumage est déterministe (permutation fixe) : le rendu est identique d'une page à l'autre.
+   Avec prefers-reduced-motion: reduce, la façade s'affiche directement fenêtres allumées. *@
+@using System.Globalization
+@{
+    const int columns = 7;
+    const int rows = 4;
+    const int windowCount = columns * rows;
+    const double firstDelay = .6;
+    const double step = .22;
+
+    static string Delay(double seconds) => "--hb-delay: " + seconds.ToString("0.00", CultureInfo.InvariantCulture) + "s";
+    static string X(int column) => (449 + column * 46).ToString(CultureInfo.InvariantCulture);
+}
+
+<svg class="hb-hero-art" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice"
+     xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <circle class="hb-facade-moon" cx="968" cy="70" r="26" />
+    <circle class="hb-facade-star" cx="120" cy="60" r="1.6" />
+    <circle class="hb-facade-star" cx="260" cy="130" r="1.2" />
+    <circle class="hb-facade-star" cx="355" cy="40" r="1.4" />
+    <circle class="hb-facade-star" cx="820" cy="110" r="1.2" />
+    <circle class="hb-facade-star" cx="1080" cy="150" r="1.6" />
+    <circle class="hb-facade-star" cx="1150" cy="48" r="1.2" />
+
+    <rect class="hb-facade-far" x="0" y="250" width="160" height="160" />
+    <rect class="hb-facade-far" x="150" y="210" width="120" height="200" />
+    <rect class="hb-facade-far" x="262" y="282" width="140" height="128" />
+    <rect class="hb-facade-far" x="802" y="262" width="140" height="148" />
+    <rect class="hb-facade-far" x="930" y="218" width="120" height="192" />
+    <rect class="hb-facade-far" x="1040" y="292" width="160" height="118" />
+    <rect class="hb-win hb-win--on" x="190" y="240" width="12" height="18" style="@Delay(firstDelay + windowCount * step + .4)" />
+    <rect class="hb-win hb-win--on" x="972" y="252" width="12" height="18" style="@Delay(firstDelay + windowCount * step + .8)" />
+
+    <rect class="hb-facade-body" x="420" y="110" width="360" height="292" />
+    <rect class="hb-facade-trim" x="408" y="98" width="384" height="14" />
+    <rect class="hb-facade-trim" x="462" y="82" width="276" height="16" />
+    @for (var line = 1; line <= rows; line++)
+    {
+        var y = (116 + line * 52).ToString(CultureInfo.InvariantCulture);
+        <line class="hb-facade-line" x1="420" y1="@y" x2="780" y2="@y" />
+    }
+
+    @* Étages : 4 rangées de 7 fenêtres. Environ deux tiers s'allument, quelques-unes en terre cuite. *@
+    @for (var row = 0; row < rows; row++)
+    {
+        for (var column = 0; column < columns; column++)
+        {
+            var index = row * columns + column;
+            var hash = (index * 37 + 11) % 100;
+            var order = index * 17 % windowCount; // 17 et 28 premiers entre eux : chaque rang est unique
+            var cssClass = hash < 18 ? "hb-win hb-win--warm" : hash < 68 ? "hb-win hb-win--on" : "hb-win";
+            var y = (126 + row * 52).ToString(CultureInfo.InvariantCulture);
+            <rect class="@cssClass" x="@X(column)" y="@y" width="26" height="34" style="@Delay(firstDelay + order * step)" />
+        }
+    }
+
+    @* Rez-de-chaussée : hall éclairé, entrée sous marquise. *@
+    @foreach (var column in new[] { 0, 1, 5, 6 })
+    {
+        <rect class="hb-win hb-win--warm" x="@X(column)" y="346" width="26" height="40" style="@Delay(firstDelay + windowCount * step)" />
+    }
+    <polygon class="hb-facade-awning" points="560,334 640,334 654,350 546,350" />
+    <rect class="hb-facade-door" x="578" y="354" width="44" height="48" />
+    <line class="hb-facade-line" x1="600" y1="354" x2="600" y2="402" />
+
+    <rect class="hb-facade-ground" x="0" y="402" width="1200" height="18" />
+</svg>

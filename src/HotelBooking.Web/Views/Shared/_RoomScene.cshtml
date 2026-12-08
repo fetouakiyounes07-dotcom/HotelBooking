@@ -1,0 +1,107 @@
+@* Scène d'un type de chambre, dessinée en SVG en ligne : aucune image, aucune bibliothèque.
+   Couleurs : classes .hb-scene-* de site.css, toutes reliées aux variables de la palette.
+   Animations (lumière sur le mur, rideau, lampe) : site.css, coupées avec prefers-reduced-motion ;
+   l'état statique est l'état final (lampe allumée). Décoratif : le titre de la carte nomme le type. *@
+@using HotelBooking.Web.Illustrations
+@model RoomSceneKind
+
+<svg class="hb-room-scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"
+     xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <rect class="hb-scene-wall" x="0" y="0" width="400" height="220" />
+    <rect class="hb-scene-floor" x="0" y="220" width="400" height="80" />
+    <rect class="hb-scene-skirting" x="0" y="218" width="400" height="3" />
+
+    @switch (Model)
+    {
+        case RoomSceneKind.Suite:
+            @* Salon : porte ouverte sur la chambre, grande fenêtre à deux rideaux, canapé, lampadaire. *@
+            <polygon class="hb-scene-light" points="128,24 170,24 158,150 116,150" />
+
+            <rect class="hb-scene-soft" x="28" y="60" width="92" height="160" />
+            <rect class="hb-scene-frame" x="28" y="60" width="92" height="160" />
+            <rect class="hb-scene-dark" x="38" y="150" width="20" height="44" />
+            <rect class="hb-scene-linen" x="48" y="178" width="72" height="24" />
+            <rect class="hb-scene-throw" x="48" y="194" width="72" height="9" />
+
+            <rect class="hb-scene-glass" x="200" y="34" width="130" height="126" />
+            <rect class="hb-scene-frame" x="200" y="34" width="130" height="126" />
+            <line class="hb-scene-stroke" x1="265" y1="34" x2="265" y2="160" />
+            <line class="hb-scene-stroke" x1="200" y1="97" x2="330" y2="97" />
+            <rect class="hb-scene-dark" x="176" y="26" width="178" height="3" />
+            <path class="hb-scene-curtain" d="M184 29 H206 V190 Q200 194 195 190 Q190 186 184 190 Z" />
+            <path class="hb-scene-curtain" d="M324 29 H346 V190 Q340 194 335 190 Q330 186 324 190 Z" />
+
+            <rect class="hb-scene-dark" x="160" y="168" width="170" height="32" rx="6" />
+            <rect class="hb-scene-soft" x="152" y="194" width="186" height="22" rx="4" />
+            <rect class="hb-scene-dark" x="144" y="180" width="16" height="36" rx="4" />
+            <rect class="hb-scene-dark" x="330" y="180" width="16" height="36" rx="4" />
+            <rect class="hb-scene-throw" x="300" y="178" width="22" height="18" rx="3" />
+            <rect class="hb-scene-dark" x="156" y="216" width="4" height="8" />
+            <rect class="hb-scene-dark" x="330" y="216" width="4" height="8" />
+
+            <rect class="hb-scene-dark" x="196" y="240" width="96" height="7" />
+            <rect class="hb-scene-dark" x="204" y="247" width="4" height="16" />
+            <rect class="hb-scene-dark" x="280" y="247" width="4" height="16" />
+            <rect class="hb-scene-sand" x="230" y="230" width="26" height="10" rx="2" />
+
+            <circle class="hb-scene-glow" cx="369" cy="112" r="40" />
+            <rect class="hb-scene-dark" x="367" y="118" width="3" height="100" />
+            <rect class="hb-scene-dark" x="357" y="216" width="23" height="5" />
+            <polygon class="hb-scene-shade" points="354,120 384,120 377,94 361,94" />
+            break;
+
+        case RoomSceneKind.Double:
+            @* Grand lit à deux oreillers, deux chevets, fenêtre à rideau sur la gauche. *@
+            <polygon class="hb-scene-light" points="190,24 236,24 222,112 176,112" />
+
+            <rect class="hb-scene-glass" x="24" y="34" width="72" height="100" />
+            <rect class="hb-scene-frame" x="24" y="34" width="72" height="100" />
+            <line class="hb-scene-stroke" x1="60" y1="34" x2="60" y2="134" />
+            <rect class="hb-scene-dark" x="16" y="26" width="104" height="3" />
+            <path class="hb-scene-curtain" d="M98 29 H118 V152 Q112 156 108 152 Q103 148 98 152 Z" />
+
+            <rect class="hb-scene-dark" x="132" y="112" width="168" height="78" rx="4" />
+            <rect class="hb-scene-linen" x="124" y="176" width="184" height="38" />
+            <rect class="hb-scene-throw" x="124" y="198" width="184" height="16" />
+            <rect class="hb-scene-linen" x="144" y="163" width="66" height="16" rx="6" />
+            <rect class="hb-scene-linen" x="222" y="163" width="66" height="16" rx="6" />
+            <rect class="hb-scene-dark" x="128" y="214" width="5" height="8" />
+            <rect class="hb-scene-dark" x="299" y="214" width="5" height="8" />
+
+            <rect class="hb-scene-soft" x="40" y="182" width="42" height="38" />
+            <rect class="hb-scene-soft" x="320" y="182" width="42" height="38" />
+
+            <circle class="hb-scene-glow" cx="61" cy="160" r="30" />
+            <rect class="hb-scene-dark" x="57" y="166" width="8" height="16" />
+            <polygon class="hb-scene-shade" points="47,166 75,166 69,146 53,146" />
+
+            <circle class="hb-scene-glow" cx="341" cy="160" r="30" />
+            <rect class="hb-scene-dark" x="337" y="166" width="8" height="16" />
+            <polygon class="hb-scene-shade" points="327,166 355,166 349,146 333,146" />
+            break;
+
+        default:
+            @* Chambre simple : lit étroit, chevet et lampe, fenêtre à rideau sur la droite. *@
+            <polygon class="hb-scene-light" points="70,26 116,26 98,140 52,140" />
+
+            <rect class="hb-scene-glass" x="256" y="40" width="88" height="128" />
+            <rect class="hb-scene-frame" x="256" y="40" width="88" height="128" />
+            <line class="hb-scene-stroke" x1="300" y1="40" x2="300" y2="168" />
+            <line class="hb-scene-stroke" x1="256" y1="104" x2="344" y2="104" />
+            <rect class="hb-scene-dark" x="230" y="32" width="124" height="3" />
+            <path class="hb-scene-curtain" d="M236 35 H258 V194 Q252 198 247 194 Q242 190 236 194 Z" />
+
+            <rect class="hb-scene-dark" x="62" y="122" width="108" height="68" rx="4" />
+            <rect class="hb-scene-linen" x="56" y="178" width="120" height="36" />
+            <rect class="hb-scene-throw" x="56" y="198" width="120" height="16" />
+            <rect class="hb-scene-linen" x="76" y="165" width="62" height="16" rx="6" />
+            <rect class="hb-scene-dark" x="60" y="214" width="5" height="8" />
+            <rect class="hb-scene-dark" x="167" y="214" width="5" height="8" />
+
+            <rect class="hb-scene-soft" x="186" y="182" width="40" height="38" />
+            <circle class="hb-scene-glow" cx="206" cy="160" r="30" />
+            <rect class="hb-scene-dark" x="202" y="166" width="8" height="16" />
+            <polygon class="hb-scene-shade" points="192,166 220,166 214,146 198,146" />
+            break;
+    }
+</svg>

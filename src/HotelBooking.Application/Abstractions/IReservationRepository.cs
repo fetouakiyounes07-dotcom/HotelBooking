@@ -1,4 +1,4 @@
-using HotelBooking.Application.Common;
+﻿using HotelBooking.Application.Common;
 using HotelBooking.Application.Reservations;
 
 namespace HotelBooking.Application.Abstractions;
@@ -25,5 +25,14 @@ public interface IReservationRepository
         int customerId,
         int page,
         int pageSize,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Prochaine réservation du client : séjour en cours ou à venir à la date <paramref name="today"/>,
+    /// dans un statut qui occupe la chambre, l'arrivée la plus proche d'abord. Null s'il n'y en a pas.
+    /// </summary>
+    Task<ReservationDto?> GetNextForCustomerAsync(
+        int customerId,
+        DateOnly today,
         CancellationToken cancellationToken = default);
 }

@@ -1,0 +1,66 @@
+@using HotelBooking.Web.Formatting
+@using HotelBooking.Web.Models.Reservations
+@model NextReservationViewModel
+
+<section class="hb-section hb-account" aria-labelledby="account-title">
+    <div class="container">
+        <div class="hb-account-panel" data-reveal>
+            @if (Model.Viewer == NextReservationViewer.Customer)
+            {
+                <div class="hb-account-head">
+                    <h2 id="account-title" class="hb-section-title">Mes réservations</h2>
+                    <a class="hb-link-arrow" asp-controller="Reservations" asp-action="Index">Toutes mes réservations</a>
+                </div>
+
+                @if (Model.Next is { } next)
+                {
+                    <p class="hb-account-label">Prochain séjour</p>
+                    <dl class="hb-next-stay">
+                        <div>
+                            <dt>Référence</dt>
+                            <dd>
+                                <a asp-controller="Reservations" asp-action="Confirmation" asp-route-reference="@next.Reference"
+                                   class="hb-reference">@next.Reference</a>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Dates</dt>
+                            <dd>
+                                Du <time datetime="@next.CheckIn.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@DisplayFormat.Date(next.CheckIn)</time>
+                                au <time datetime="@next.CheckOut.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@DisplayFormat.Date(next.CheckOut)</time>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Chambre</dt>
+                            <dd>N° @next.RoomNumber</dd>
+                        </div>
+                        <div>
+                            <dt>Statut</dt>
+                            <dd><span class="badge @DisplayFormat.StatusBadge(next.Status)">@DisplayFormat.Status(next.Status)</span></dd>
+                        </div>
+                    </dl>
+                }
+                else
+                {
+                    <p class="hb-account-text">Aucun séjour à venir pour le moment.</p>
+                    <a class="btn btn-outline-primary" asp-controller="Rooms" asp-action="Search">Rechercher une chambre</a>
+                }
+            }
+            else
+            {
+                <div class="hb-account-invite">
+                    <div>
+                        <h2 id="account-title" class="hb-section-title">Votre espace client</h2>
+                        <p class="hb-account-text">
+                            Réservez en ligne et retrouvez vos séjours au même endroit.
+                        </p>
+                    </div>
+                    <div class="hb-account-actions">
+                        <a class="btn btn-primary" asp-controller="Account" asp-action="Register">Créer un compte</a>
+                        <a class="hb-link-arrow" asp-controller="Account" asp-action="Login">J'ai déjà un compte</a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>

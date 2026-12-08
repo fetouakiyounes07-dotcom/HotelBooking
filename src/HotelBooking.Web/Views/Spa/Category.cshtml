@@ -1,0 +1,77 @@
+@using HotelBooking.Web.Formatting
+@using HotelBooking.Web.Models.Spa
+@using System.Globalization
+@model SpaCategoryViewModel
+@{
+    var category = Model.Category;
+    ViewData["Title"] = $"Spa : {category.Name}";
+}
+
+<p class="hb-spa-back">
+    <a class="hb-link-quiet" asp-action="Index">Toutes les catégories du spa</a>
+</p>
+
+<header class="hb-page-header" data-reveal>
+    <p class="hb-kicker">
+        <span class="hb-kicker-label">Spa</span>
+    </p>
+    <h1 class="hb-page-title">@category.Name</h1>
+    @if (!string.IsNullOrWhiteSpace(category.Description))
+    {
+        <p class="hb-page-lead">@category.Description</p>
+    }
+</header>
+
+<partial name="_DraftNotice" />
+
+@if (category.Services.Count == 0)
+{
+    <div class="hb-empty">
+        <p>Aucune prestation n'est proposée dans cette catégorie pour le moment.</p>
+    </div>
+}
+else
+{
+    <ul class="hb-spa-services" aria-label="Prestations : @category.Name">
+        @foreach (var service in category.Services)
+        {
+            var headingId = $"spa-service-{service.Id.ToString(CultureInfo.InvariantCulture)}";
+            <li>
+                <article class="hb-spa-service" aria-labelledby="@headingId">
+                    <div class="hb-spa-service-text">
+                        <h2 id="@headingId" class="hb-spa-service-name">@service.Name</h2>
+                        @if (!string.IsNullOrWhiteSpace(service.Description))
+                        {
+                            <p>@service.Description</p>
+                        }
+                    </div>
+                    <dl class="hb-spa-facts">
+                        <div>
+                            <dt>Durée</dt>
+                            <dd><time datetime="@DisplayFormat.IsoDuration(service.DurationMinutes)">@DisplayFormat.Duration(service.DurationMinutes)</time></dd>
+                        </div>
+                        <div>
+                            <dt>Tarif</dt>
+                            <dd>@DisplayFormat.SpaPrice(service.Price)</dd>
+                        </div>
+                    </dl>
+                </article>
+            </li>
+        }
+    </ul>
+}
+
+<p class="hb-note">La réservation des prestations du spa n'est pas encore disponible en ligne.</p>
+
+@if (Model.OtherCategories.Count > 0)
+{
+    <nav class="hb-spa-other" aria-labelledby="spa-other-title">
+        <h2 id="spa-other-title">Autres catégories</h2>
+        <ul>
+            @foreach (var other in Model.OtherCategories)
+            {
+                <li><a class="hb-link-quiet" asp-action="Category" asp-route-id="@other.Id">@other.Name</a></li>
+            }
+        </ul>
+    </nav>
+}

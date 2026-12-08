@@ -1,4 +1,4 @@
-using System.Linq.Expressions;
+﻿using System.Linq.Expressions;
 using HotelBooking.Domain.Entities;
 using HotelBooking.Domain.Enums;
 
@@ -24,6 +24,14 @@ public static class ReservationRules
     /// <summary>Blocage dont les dates chevauchent [start, end). Traduisible par EF Core.</summary>
     public static Expression<Func<RoomBlock, bool>> BlockOverlapsStay(DateOnly start, DateOnly end)
         => b => b.StartDate < end && start < b.EndDate;
+
+    /// <summary>
+    /// Séjour en cours ou à venir à la date <paramref name="today"/> : la nuit du départ n'est pas comptée
+    /// ([CheckIn, CheckOut) demi-ouvert), donc un séjour dont le départ est aujourd'hui est terminé.
+    /// Dates seules, sans filtre de statut. Traduisible par EF Core.
+    /// </summary>
+    public static Expression<Func<Reservation, bool>> IsCurrentOrUpcoming(DateOnly today)
+        => r => r.CheckOut > today;
 
     /// <summary>Nombre de nuits de [checkIn, checkOut).</summary>
     public static int CountNights(DateOnly checkIn, DateOnly checkOut)

@@ -1,0 +1,46 @@
+@using HotelBooking.Application.Spa
+@using HotelBooking.Web.Formatting
+@using System.Globalization
+@model IReadOnlyList<SpaCategoryDto>
+@{
+    ViewData["Title"] = "Spa";
+}
+
+<header class="hb-page-header" data-reveal>
+    <p class="hb-kicker">
+        <span class="hb-kicker-label">Bien-être</span>
+    </p>
+    <h1 class="hb-page-title">Le spa</h1>
+    <p class="hb-page-lead">Massages, hammams, soins, beauté et activités sportives : toutes nos prestations, par catégorie.</p>
+</header>
+
+<partial name="_DraftNotice" />
+
+@if (Model.Count == 0)
+{
+    <div class="hb-empty">
+        <p>Le catalogue du spa sera bientôt présenté ici.</p>
+    </div>
+}
+else
+{
+    <ul class="hb-spa-grid" data-reveal-group>
+        @foreach (var category in Model)
+        {
+            var headingId = $"spa-category-{category.Id.ToString(CultureInfo.InvariantCulture)}";
+            <li>
+                <article class="hb-spa-card" aria-labelledby="@headingId">
+                    <p class="hb-spa-card-count">@DisplayFormat.ServiceCount(category.Services.Count)</p>
+                    <h2 id="@headingId" class="hb-spa-card-title">@category.Name</h2>
+                    @if (!string.IsNullOrWhiteSpace(category.Description))
+                    {
+                        <p class="hb-spa-card-text">@category.Description</p>
+                    }
+                    <a class="hb-link-quiet hb-card-link" asp-action="Category" asp-route-id="@category.Id">Voir les prestations<span class="visually-hidden"> : @category.Name</span></a>
+                </article>
+            </li>
+        }
+    </ul>
+}
+
+<p class="hb-note">La réservation des prestations du spa n'est pas encore disponible en ligne.</p>

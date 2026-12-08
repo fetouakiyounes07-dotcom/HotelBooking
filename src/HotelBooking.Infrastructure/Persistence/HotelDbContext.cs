@@ -18,6 +18,8 @@ public class HotelDbContext : DbContext
     public DbSet<Reservation> Reservations => Set<Reservation>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Alert> Alerts => Set<Alert>();
+    public DbSet<SpaCategory> SpaCategories => Set<SpaCategory>();
+    public DbSet<SpaService> SpaServices => Set<SpaService>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

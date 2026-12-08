@@ -13,9 +13,41 @@ public static class DisplayFormat
 
     public static string Euros(decimal amount) => amount.ToString("C", French);
 
+    /// <summary>Libellé affiché à la place d'un tarif de spa nul : jamais « 0,00 € ».</summary>
+    public const string OnRequest = "Sur demande";
+
+    /// <summary>Tarif d'une prestation du spa : « Sur demande » si le prix est 0, sinon le montant en euros.</summary>
+    public static string SpaPrice(decimal price) => price == 0m ? OnRequest : Euros(price);
+
     public static string Date(DateOnly date) => date.ToString("d MMMM yyyy", French);
 
     public static string Nights(int nights) => nights > 1 ? $"{nights} nuits" : $"{nights} nuit";
+
+    /// <summary>Durée lisible : « 45 min », « 1 h », « 1 h 30 ».</summary>
+    public static string Duration(int minutes)
+    {
+        if (minutes < 60)
+        {
+            return string.Create(CultureInfo.InvariantCulture, $"{minutes} min");
+        }
+
+        var hours = minutes / 60;
+        var rest = minutes % 60;
+        return rest == 0
+            ? string.Create(CultureInfo.InvariantCulture, $"{hours} h")
+            : string.Create(CultureInfo.InvariantCulture, $"{hours} h {rest:00}");
+    }
+
+    /// <summary>Durée ISO 8601 pour l'attribut datetime de &lt;time&gt; : « PT90M ».</summary>
+    public static string IsoDuration(int minutes)
+        => string.Create(CultureInfo.InvariantCulture, $"PT{minutes}M");
+
+    public static string ServiceCount(int count) => count switch
+    {
+        0 => "Aucune prestation pour le moment",
+        1 => "1 prestation",
+        _ => $"{count} prestations"
+    };
 
     public static string DateTimeUtc(DateTime utc)
         => DateTime.SpecifyKind(utc, DateTimeKind.Utc).ToLocalTime().ToString("d MMMM yyyy 'à' HH:mm", French);
