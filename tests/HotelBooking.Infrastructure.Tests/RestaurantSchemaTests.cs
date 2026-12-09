@@ -191,6 +191,28 @@ public class RestaurantSchemaTests : IClassFixture<SqlServerDatabaseFixture>
     }
 
     [Fact]
+    public async Task Staggered_overlap_is_not_caught_by_the_index_but_is_detected_by_OverlapsSlot()
+    {
+        const int tableT4 = 4;
+        var date = new DateOnly(2027, 3, 16);
+
+        // L'index unique filtré ne porte que sur l'heure de début : 19:00 et 20:00 passent en base.
+        await InsertAsync(
+            Booking(tableT4, date, new TimeOnly(19, 0)),
+            Booking(tableT4, date, new TimeOnly(20, 0)));
+
+        // La règle, elle, voit le chevauchement dans les deux sens, en SQL comme en mémoire.
+        await using var db = _fixture.CreateContext();
+        var onTable = db.RestaurantBookings.Where(b => b.RestaurantTableId == tableT4);
+
+        (await onTable.Where(RestaurantRules.OverlapsSlot(date, new TimeOnly(20, 0))).Select(b => b.StartTime).ToListAsync())
+            .Should().Contain(new TimeOnly(19, 0));
+        (await onTable.Where(RestaurantRules.OverlapsSlot(date, new TimeOnly(19, 0))).Select(b => b.StartTime).ToListAsync())
+            .Should().Contain(new TimeOnly(20, 0));
+        RestaurantRules.SlotsOverlap(date, new TimeOnly(19, 0), date, new TimeOnly(20, 0)).Should().BeTrue();
+    }
+
+    [Fact]
     public async Task OverlapsSlot_is_translated_by_ef_core()
     {
         var date = new DateOnly(2027, 3, 15);
