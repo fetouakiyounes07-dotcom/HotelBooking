@@ -69,6 +69,7 @@ public static class DependencyInjection
         services.AddScoped<IEmailSender, SmtpEmailSender>();
         services.AddScoped<ReservationConfirmationEmailProcessor>();
         services.AddScoped<SpaRequestDecisionEmailProcessor>();
+        services.AddScoped<RestaurantBookingEmailProcessor>();
 
         return services;
     }

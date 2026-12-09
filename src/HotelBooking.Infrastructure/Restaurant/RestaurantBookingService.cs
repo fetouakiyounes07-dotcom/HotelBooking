@@ -1,4 +1,5 @@
 using System.Data;
+using System.Linq.Expressions;
 using HotelBooking.Application.Abstractions;
 using HotelBooking.Application.Common;
 using HotelBooking.Application.Restaurant;
@@ -138,6 +139,23 @@ public sealed class RestaurantBookingService : IRestaurantBookingService
         }
     }
 
+    public async Task<RestaurantBookingDto?> GetByReferenceAsync(
+        string reference,
+        CancellationToken cancellationToken = default)
+    {
+        // Référence mal formée : aucune requête en base.
+        if (!RestaurantBookingReference.TryParse(reference?.Trim(), out var year, out var sequence))
+        {
+            return null;
+        }
+
+        var normalized = RestaurantBookingReference.Format(year, sequence);
+        return await _db.RestaurantBookings.AsNoTracking()
+            .Where(b => b.Reference == normalized)
+            .Select(ToDto)
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
     public Task<PagedResult<RestaurantBookingDto>> GetByCustomerAsync(
         int customerId,
         int page,
@@ -148,20 +166,24 @@ public sealed class RestaurantBookingService : IRestaurantBookingService
             .OrderByDescending(b => b.Date)
             .ThenByDescending(b => b.StartTime)
             .ThenByDescending(b => b.Id)
-            .Select(b => new RestaurantBookingDto(
-                b.Id,
-                b.Reference,
-                b.CustomerId,
-                b.RestaurantTableId,
-                b.RestaurantTable.Name,
-                b.Date,
-                b.StartTime,
-                b.PartySize,
-                b.Notes,
-                b.Status,
-                b.CreatedAtUtc,
-                b.CancelledAtUtc))
+            .Select(ToDto)
             .ToPagedResultAsync(page, pageSize, cancellationToken);
+
+    /// <summary>Projection commune des lectures, traduite en SQL par EF Core.</summary>
+    private static readonly Expression<Func<RestaurantBooking, RestaurantBookingDto>> ToDto = b =>
+        new RestaurantBookingDto(
+            b.Id,
+            b.Reference,
+            b.CustomerId,
+            b.RestaurantTableId,
+            b.RestaurantTable.Name,
+            b.Date,
+            b.StartTime,
+            b.PartySize,
+            b.Notes,
+            b.Status,
+            b.CreatedAtUtc,
+            b.CancelledAtUtc);
 
     private async Task<CancelRestaurantBookingResult> CancelInSerializableTransactionAsync(
         int bookingId,

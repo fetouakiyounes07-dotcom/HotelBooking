@@ -23,6 +23,14 @@ public interface IRestaurantBookingService
         int customerId,
         CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Réservation portant cette référence RB-AAAA-NNNN, ou null si elle n'existe pas ou si la référence est mal formée.
+    /// Ne filtre pas par client : l'appelant vérifie que la réservation appartient bien au client connecté.
+    /// </summary>
+    Task<RestaurantBookingDto?> GetByReferenceAsync(
+        string reference,
+        CancellationToken cancellationToken = default);
+
     /// <summary>Réservations du client, de la plus récente à la plus ancienne, paginées côté serveur.</summary>
     Task<PagedResult<RestaurantBookingDto>> GetByCustomerAsync(
         int customerId,

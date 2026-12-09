@@ -65,6 +65,9 @@ public sealed class EmailWorker : BackgroundService
             EmailJobKind.SpaRequestConfirmed or EmailJobKind.SpaRequestDeclined => services
                 .GetRequiredService<SpaRequestDecisionEmailProcessor>()
                 .ProcessAsync(job.EntityId, job.Kind, cancellationToken),
+            EmailJobKind.RestaurantBookingConfirmed or EmailJobKind.RestaurantBookingCancelled => services
+                .GetRequiredService<RestaurantBookingEmailProcessor>()
+                .ProcessAsync(job.EntityId, job.Kind, cancellationToken),
             _ => throw new InvalidOperationException($"Type d'e-mail non pris en charge : {job.Kind}.")
         };
 }

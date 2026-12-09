@@ -8,7 +8,11 @@ public enum EmailJobKind
     /// <summary>Demande de soin confirmée ; EntityId est l'identifiant de la demande.</summary>
     SpaRequestConfirmed,
     /// <summary>Demande de soin refusée ; EntityId est l'identifiant de la demande.</summary>
-    SpaRequestDeclined
+    SpaRequestDeclined,
+    /// <summary>Réservation de table confirmée ; EntityId est l'identifiant de la réservation de table.</summary>
+    RestaurantBookingConfirmed,
+    /// <summary>Réservation de table annulée ; EntityId est l'identifiant de la réservation de table.</summary>
+    RestaurantBookingCancelled
 }
 
 /// <summary>
@@ -25,4 +29,10 @@ public readonly record struct EmailJob(EmailJobKind Kind, int EntityId)
 
     public static EmailJob SpaRequestDeclined(int spaBookingRequestId)
         => new(EmailJobKind.SpaRequestDeclined, spaBookingRequestId);
+
+    public static EmailJob RestaurantBookingConfirmed(int restaurantBookingId)
+        => new(EmailJobKind.RestaurantBookingConfirmed, restaurantBookingId);
+
+    public static EmailJob RestaurantBookingCancelled(int restaurantBookingId)
+        => new(EmailJobKind.RestaurantBookingCancelled, restaurantBookingId);
 }
