@@ -7,7 +7,7 @@
     <partial name="_AuthPanel" model="@((Kicker: "Nouveau compte", Quote: "Votre séjour commence ici.", Text: "Un compte client vous permet de réserver en ligne et de suivre vos réservations."))" />
 
     <div class="hb-auth-form hb-auth-form--wide">
-        <h1>@ViewData["Title"]</h1>
+        <h1>Faites partie de la <span class="hb-title-em">maison</span></h1>
         <p class="hb-auth-intro">Quelques informations suffisent pour réserver et recevoir vos confirmations par e-mail.</p>
 
         <form asp-controller="Account" asp-action="Register" method="post" asp-antiforgery="true" novalidate>

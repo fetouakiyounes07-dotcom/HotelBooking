@@ -7,7 +7,7 @@
     <partial name="_AuthPanel" model="@((Kicker: "Espace client", Quote: "Bon retour parmi nous.", Text: "Retrouvez vos réservations et leur statut, et réservez une chambre en quelques étapes."))" />
 
     <div class="hb-auth-form">
-        <h1>@ViewData["Title"]</h1>
+        <h1>Bon retour au <span class="hb-title-em">riad</span></h1>
         <p class="hb-auth-intro">Connectez-vous avec l'adresse e-mail de votre compte client.</p>
 
         <form asp-controller="Account" asp-action="Login" method="post" asp-antiforgery="true" novalidate>

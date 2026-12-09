@@ -1,27 +1,28 @@
 ﻿/* =========================================================================
-   HotelBooking.Web : direction « Forêt & Terre cuite » (étape 7j).
-   Vert forêt pour la navigation, les titres et les fonds forts ; terre cuite pour les
-   boutons principaux et les filets ; fonds lin et crème. Titres en capitales fines (Inter),
-   sous-titres en italique serif (Playfair Display). Bootstrap embarqué : 5.1.0.
+   HotelBooking.Web : direction « Dar Gnaoua ».
+   Palette de riad : olive, forêt, terre cuite, laiton, sable, lin, encre. Fond de page sable,
+   cartes et formulaires lin. Titres en capitales fines (Inter), mot clé des grands titres en
+   italique serif (Playfair Display, classe .hb-title-em). Bootstrap embarqué : 5.1.0.
+   Ornements uniquement géométriques (étoiles, arcs) ; aucune calligraphie ni pseudo-écriture.
    Illustrations SVG en ligne (hero, types de chambre) : couleurs lues dans les variables
    ci-dessous, animations coupées avec prefers-reduced-motion: reduce.
 
    Contrastes (WCAG 2.x, valeurs calculées ; minimum 4,5:1 pour le texte courant) :
-   - texte #1a1f1c sur fond #f4efe6 : 14,59:1 ; sur surface #fbf8f2 : 15,76:1
-   - titres vert #1f3a2e sur #f4efe6 : 10,77:1 ; sur #fbf8f2 : 11,63:1
-   - liens et accent texte #8c4a2b sur #f4efe6 : 5,86:1 ; sur #fbf8f2 : 6,33:1
-   - texte secondaire #545c56 sur #f4efe6 : 6,03:1 ; sur #fbf8f2 : 6,51:1
-   - bouton terre cuite : #1a1f1c sur #c8794f : 5,02:1 ; survol #d68a61 : 6,10:1
-     (bord #8c4a2b : 5,86:1 contre le fond, le bouton reste repérable)
-   - texte clair #f4efe6 sur vert #1f3a2e : 10,77:1 ; sur #27463a (tuile survolée) : 9,06:1
-   - texte clair secondaire #b7c4ba sur #1f3a2e : 6,82:1 ; sur #27463a : 5,74:1
-   - accent clair #e3a882 sur #1f3a2e : 5,98:1 ; sur #27463a : 5,04:1 ; ciel du hero #152a20 : 7,36:1
-   - badge bg-primary : blanc sur #1f3a2e : 12,33:1
-   - rouge d'erreur #a52834 sur #f4efe6 : 6,21:1 ; sur #fbf8f2 : 6,71:1
-   - bord des champs #858b82 : 3,29:1 sur #fbf8f2 (composant d'interface, minimum 3:1)
-   - la terre cuite #c8794f sur fond clair (2,91:1) ne porte jamais de texte : filets seulement.
-   - hero avec photo : voile vert uni à 80 % ; même sur une photo blanche, le fond résultant
-     (#4c6158) laisse le texte clair à 5,81:1.
+   - encre #2b2019 sur sable #efe2cc : 12,41:1 ; sur lin #faf5ea : 14,59:1
+   - titres forêt #1f3a2e sur sable : 9,64:1 ; sur lin : 11,34:1
+   - olive #3f4f2c sur sable : 6,94:1 ; sur lin : 8,16:1 ; badge bg-primary blanc sur olive : 8,88:1
+   - liens, texte terre cuite #8c4a2b sur sable : 5,25:1 ; sur lin : 6,17:1
+   - texte secondaire #5e5246 sur sable : 5,93:1 ; sur lin : 6,97:1
+   - bouton terre cuite : blanc sur #b8592f : 4,66:1 ; survol #8c4a2b : 6,71:1
+   - texte lin #faf5ea sur forêt #1f3a2e : 11,34:1 ; sur forêt sombre #172c23 (survol) : 13,59:1
+   - texte clair secondaire #b7c4ba sur forêt : 6,82:1 ; sur #172c23 : 8,18:1
+   - laiton #c9953f sur forêt : 4,61:1 ; sur #172c23 : 5,53:1 ; ciel du hero #152a20 : 5,68:1
+   - rouge d'erreur #a52834 sur sable : 5,56:1 ; sur lin : 6,54:1
+   - bord des champs #857a6d : 3,86:1 sur lin (composant d'interface, minimum 3:1)
+   - la terre cuite #b8592f (3,64:1 sur sable) et le laiton (2,09:1) ne portent jamais de texte
+     sur fond clair : filets et ornements seulement.
+   - hero avec photo : voile forêt uni à 80 % ; même sur une photo blanche, le texte lin reste
+     à 6,12:1 (fond résultant #4c6158).
    ========================================================================= */
 
 /* ---------- Polices (hébergées localement, licence SIL OFL 1.1 : voir wwwroot/fonts) ---------- */
@@ -43,31 +44,40 @@
 }
 
 :root {
-  /* Palette */
-  --hb-dark: #1f3a2e;          /* vert forêt : navigation, titres, fonds forts */
-  --hb-dark-soft: #27463a;     /* vert survolé */
+  /* Palette Dar Gnaoua */
+  --hb-olive: #3f4f2c;
+  --hb-forest: #1f3a2e;
+  --hb-terracotta: #b8592f;    /* boutons principaux, filets (jamais de texte sur fond clair) */
+  --hb-terracotta-text: #8c4a2b; /* liens et petits textes d'accent sur fond clair */
+  --hb-brass: #c9953f;         /* accent sur fond forêt, ornements */
+  --hb-sand: #efe2cc;          /* fond de page */
+  --hb-linen: #faf5ea;         /* cartes, formulaires */
+  --hb-ink: #2b2019;           /* texte */
+
+  /* Rôles (dérivés de la palette) */
+  --hb-dark: var(--hb-forest);
+  --hb-dark-soft: #172c23;     /* forêt survolée (plus sombre : le laiton y reste lisible) */
   --hb-dark-deep: #152a20;     /* ciel de nuit du hero */
-  --hb-accent: #c8794f;        /* terre cuite : boutons principaux, filets (jamais de texte sur clair) */
-  --hb-accent-hover: #d68a61;
-  --hb-accent-text: #8c4a2b;   /* liens et petits textes d'accent sur fond clair */
-  --hb-accent-light: #e3a882;  /* accent pour le texte sur fond vert */
-  --hb-bg: #f4efe6;
-  --hb-surface: #fbf8f2;
-  --hb-sand: #e4d9c6;          /* aplats neutres des illustrations */
-  --hb-sage: #d5ddd3;          /* vitrages des illustrations */
-  --hb-field-border: #858b82;
+  --hb-accent: var(--hb-terracotta);
+  --hb-accent-hover: var(--hb-terracotta-text);
+  --hb-accent-text: var(--hb-terracotta-text);
+  --hb-accent-light: var(--hb-brass);
+  --hb-on-accent: #fff;
+  --hb-bg: var(--hb-sand);
+  --hb-surface: var(--hb-linen);
+  --hb-sage: #d3d6c0;          /* vitrages des illustrations (olive pâle) */
+  --hb-field-border: #857a6d;
 
   /* Texte */
-  --hb-ink: #1a1f1c;
-  --hb-muted: #545c56;
-  --hb-on-dark: #f4efe6;
+  --hb-muted: #5e5246;
+  --hb-on-dark: var(--hb-linen);
   --hb-on-dark-muted: #b7c4ba;
   --hb-danger: #a52834;
 
   /* Filets */
-  --hb-line: rgba(26, 31, 28, .14);
-  --hb-line-strong: rgba(26, 31, 28, .32);
-  --hb-line-dark: rgba(244, 239, 230, .2);
+  --hb-line: rgba(43, 32, 25, .14);
+  --hb-line-strong: rgba(43, 32, 25, .32);
+  --hb-line-dark: rgba(250, 245, 234, .2);
 
   /* Typographie */
   --hb-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -78,10 +88,10 @@
   --hb-ease: cubic-bezier(.2, .7, .2, 1);
 
   /* Bootstrap 5.1 : utilitaires bg-primary, text-primary… (badges de statut inclus) */
-  --bs-primary: #1f3a2e;
-  --bs-primary-rgb: 31, 58, 46;
-  --bs-body-color: #1a1f1c;
-  --bs-body-bg: #f4efe6;
+  --bs-primary: #3f4f2c;
+  --bs-primary-rgb: 63, 79, 44;
+  --bs-body-color: #2b2019;
+  --bs-body-bg: #efe2cc;
   --bs-font-sans-serif: var(--hb-font-sans);
 }
 
@@ -159,12 +169,12 @@ a:hover {
   color: var(--hb-dark);
 }
 
-/* Gris Bootstrap (#6c757d) : 4,09:1 seulement sur le fond #f4efe6. */
+/* Gris Bootstrap (#6c757d) : contraste insuffisant sur le fond sable. */
 .text-muted {
   color: var(--hb-muted) !important;
 }
 
-/* Rouge Bootstrap (#dc3545) : 3,95:1 seulement sur le fond #f4efe6. */
+/* Rouge Bootstrap (#dc3545) : contraste insuffisant sur le fond sable. */
 .text-danger {
   color: var(--hb-danger) !important;
 }
@@ -261,6 +271,19 @@ a:hover {
   font-size: 1.15rem;
   font-style: italic;
   color: var(--hb-muted);
+}
+
+/* Mot clé d'un grand titre : italique serif, sans capitales. */
+.hb-title-em {
+  font-family: var(--hb-font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: .02em;
+  text-transform: none;
+}
+
+.hb-hero .hb-title-em {
+  color: var(--hb-accent-light);
 }
 
 .hb-section-title {
@@ -474,7 +497,7 @@ a:hover {
 .btn-primary,
 .btn-dark,
 .btn-accent {
-  color: var(--hb-ink);
+  color: var(--hb-on-accent);
   background-color: var(--hb-accent);
   border-color: var(--hb-accent-text);
 }
@@ -489,24 +512,24 @@ a:hover {
 .btn-accent:hover,
 .btn-accent:focus,
 .btn-accent:active {
-  color: var(--hb-ink);
+  color: var(--hb-on-accent);
   background-color: var(--hb-accent-hover);
   border-color: var(--hb-accent-text);
 }
 
-/* Inscription, sur la barre verte : bouton terre cuite (bord 3,70:1 contre le vert). */
+/* Inscription, sur la barre forêt : bouton terre cuite, bord laiton (4,61:1 contre la forêt). */
 .hb-btn-white {
-  color: var(--hb-ink);
+  color: var(--hb-on-accent);
   background-color: var(--hb-accent);
-  border-color: var(--hb-accent);
+  border-color: var(--hb-accent-light);
 }
 
 .hb-btn-white:hover,
 .hb-btn-white:focus,
 .hb-btn-white:active {
-  color: var(--hb-ink);
+  color: var(--hb-on-accent);
   background-color: var(--hb-accent-hover);
-  border-color: var(--hb-accent-hover);
+  border-color: var(--hb-accent-light);
 }
 
 .btn:disabled,
@@ -554,8 +577,8 @@ a:hover {
 }
 
 /* ---------- Focus visible au clavier ----------
-   Sur fond clair : contour vert (10,77:1 sur #f4efe6).
-   Sur fond vert : contour accent clair (5,98:1 sur #1f3a2e). */
+   Sur fond clair : contour forêt (9,64:1 sur sable, 11,34:1 sur lin).
+   Sur fond forêt : contour laiton (4,61:1 sur #1f3a2e). */
 
 .btn:focus,
 .page-link:focus,
@@ -625,8 +648,8 @@ summary:focus-visible,
 }
 
 .form-check-input:checked {
-  background-color: var(--hb-dark);
-  border-color: var(--hb-dark);
+  background-color: var(--hb-olive);
+  border-color: var(--hb-olive);
 }
 
 /* ---------- Pagination ---------- */
@@ -666,7 +689,7 @@ summary:focus-visible,
 /* ---------- Tableaux, alertes, cartes génériques ---------- */
 
 .table {
-  --bs-table-striped-bg: rgba(31, 58, 46, .05);
+  --bs-table-striped-bg: rgba(63, 79, 44, .06);
   color: var(--hb-ink);
   border-color: var(--hb-line);
 }
@@ -1590,11 +1613,11 @@ main .card {
 
 /* ---------- Spa : bloc d'accueil, catalogue, catégorie (étape 8a) ----------
    Couleurs reprises de la palette déjà mesurée en tête de fichier :
-   - bloc d'accueil sur vert #1f3a2e : titres #f4efe6 (10,77:1), sous-titre #b7c4ba (6,82:1),
-     libellé #e3a882 (5,98:1) ; tuiles survolées #27463a (9,06:1 et 5,74:1).
-   - cartes et prestations sur surface #fbf8f2 / fond #f4efe6 : texte #1a1f1c (15,76:1),
-     secondaire #545c56 (6,51:1 / 6,03:1), accent #8c4a2b (6,33:1 / 5,86:1).
-   - la terre cuite #c8794f n'y sert qu'aux filets. */
+   - bloc d'accueil sur forêt #1f3a2e : titres #faf5ea (11,34:1), sous-titre #b7c4ba (6,82:1),
+     libellé laiton #c9953f (4,61:1) ; tuiles survolées #172c23 (8,18:1 et 5,53:1).
+   - cartes et prestations sur lin #faf5ea / sable #efe2cc : texte #2b2019 (14,59:1 / 12,41:1),
+     secondaire #5e5246 (6,97:1 / 5,93:1), accent #8c4a2b (6,17:1 / 5,25:1).
+   - la terre cuite #b8592f n'y sert qu'aux filets. */
 
 .hb-spa-teaser {
   background-color: var(--hb-dark);
@@ -1801,8 +1824,8 @@ main .card {
 }
 
 /* ---------- Spa : demande de soin (étape 8b) ----------
-   Mêmes couleurs que le catalogue : texte #1a1f1c et secondaire #545c56 sur #f4efe6 / #fbf8f2,
-   liens #8c4a2b (5,86:1 / 6,33:1). Badges de statut : voir DisplayFormat.SpaStatusBadge. */
+   Mêmes couleurs que le catalogue : texte #2b2019 et secondaire #5e5246 sur sable / lin,
+   liens #8c4a2b (5,25:1 / 6,17:1). Badges de statut : voir DisplayFormat.SpaStatusBadge. */
 
 .hb-spa-service-link {
   display: inline-block;
