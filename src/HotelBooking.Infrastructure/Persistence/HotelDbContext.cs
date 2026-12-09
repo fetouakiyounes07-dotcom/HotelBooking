@@ -21,6 +21,8 @@ public class HotelDbContext : DbContext
     public DbSet<SpaCategory> SpaCategories => Set<SpaCategory>();
     public DbSet<SpaService> SpaServices => Set<SpaService>();
     public DbSet<SpaBookingRequest> SpaBookingRequests => Set<SpaBookingRequest>();
+    public DbSet<RestaurantTable> RestaurantTables => Set<RestaurantTable>();
+    public DbSet<RestaurantBooking> RestaurantBookings => Set<RestaurantBooking>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

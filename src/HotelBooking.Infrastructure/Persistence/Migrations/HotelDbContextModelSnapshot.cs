@@ -345,6 +345,150 @@ namespace HotelBooking.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("HotelBooking.Domain.Entities.RestaurantBooking", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CancelledAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("PartySize")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .IsUnicode(false)
+                        .HasColumnType("char(12)")
+                        .IsFixedLength();
+
+                    b.Property<int>("RestaurantTableId")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasColumnType("time");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Reference")
+                        .IsUnique();
+
+                    b.HasIndex("CustomerId", "Date");
+
+                    b.HasIndex("RestaurantTableId", "Date", "StartTime")
+                        .IsUnique()
+                        .HasFilter("[Status] IN (N'Confirmed')");
+
+                    b.ToTable("RestaurantBookings", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_RestaurantBookings_Cancellation", "([Status] = N'Cancelled' AND [CancelledAtUtc] IS NOT NULL) OR ([Status] <> N'Cancelled' AND [CancelledAtUtc] IS NULL)");
+
+                            t.HasCheckConstraint("CK_RestaurantBookings_PartySize", "[PartySize] BETWEEN 1 AND 12");
+
+                            t.HasCheckConstraint("CK_RestaurantBookings_StartTime", "[StartTime] BETWEEN '12:00' AND '21:00' AND DATEPART(MINUTE, [StartTime]) % 30 = 0 AND DATEPART(SECOND, [StartTime]) = 0 AND DATEPART(NANOSECOND, [StartTime]) = 0");
+                        });
+                });
+
+            modelBuilder.Entity("HotelBooking.Domain.Entities.RestaurantTable", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Capacity")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("RestaurantTables", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_RestaurantTables_Capacity", "[Capacity] BETWEEN 1 AND 12");
+
+                            t.HasCheckConstraint("CK_RestaurantTables_Name", "LEN(LTRIM([Name])) >= 1");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Capacity = 2,
+                            IsActive = true,
+                            Name = "T1"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Capacity = 2,
+                            IsActive = true,
+                            Name = "T2"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Capacity = 4,
+                            IsActive = true,
+                            Name = "T3"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Capacity = 4,
+                            IsActive = true,
+                            Name = "T4"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Capacity = 6,
+                            IsActive = true,
+                            Name = "T5"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Capacity = 8,
+                            IsActive = true,
+                            Name = "T6"
+                        });
+                });
+
             modelBuilder.Entity("HotelBooking.Domain.Entities.Room", b =>
                 {
                     b.Property<int>("Id")
@@ -986,6 +1130,25 @@ namespace HotelBooking.Infrastructure.Persistence.Migrations
                     b.Navigation("Customer");
 
                     b.Navigation("Room");
+                });
+
+            modelBuilder.Entity("HotelBooking.Domain.Entities.RestaurantBooking", b =>
+                {
+                    b.HasOne("HotelBooking.Domain.Entities.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HotelBooking.Domain.Entities.RestaurantTable", "RestaurantTable")
+                        .WithMany()
+                        .HasForeignKey("RestaurantTableId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("RestaurantTable");
                 });
 
             modelBuilder.Entity("HotelBooking.Domain.Entities.Room", b =>

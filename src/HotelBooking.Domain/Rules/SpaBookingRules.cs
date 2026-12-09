@@ -38,5 +38,5 @@ public static class SpaBookingRules
 
     /// <summary>Précisions nettoyées : espaces de début et de fin retirés, null si vides.</summary>
     public static string? NormalizeNotes(string? notes)
-        => string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
+        => TextRules.NormalizeOptional(notes);
 }
