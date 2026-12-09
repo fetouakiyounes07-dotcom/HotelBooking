@@ -4,11 +4,11 @@
 }
 
 <div class="hb-auth" data-reveal>
-    <partial name="_AuthPanel" model="@((Kicker: "Espace client", Quote: "Bon retour parmi nous.", Text: "Retrouvez vos réservations et leur statut, et réservez une chambre en quelques étapes."))" />
+    <partial name="_AuthPanel" model="@((Kicker: "De retour", Quote: "La porte est restée entrouverte.", Text: "Vos séjours et vos soins vous attendent de l'autre côté.", Image: "img/auth-login.jpg", ImageAlt: "Galerie couverte du riad : murs vert olive, lanternes de laiton allumées, banquette aux coussins terre cuite et olivier en jarre."))" />
 
     <div class="hb-auth-form">
         <h1>Bon retour au <span class="hb-title-em">riad</span></h1>
-        <p class="hb-auth-intro">Connectez-vous avec l'adresse e-mail de votre compte client.</p>
+        <p class="hb-auth-intro">Votre e-mail, votre mot de passe. Et vous voilà chez vous.</p>
 
         <form asp-controller="Account" asp-action="Login" method="post" asp-antiforgery="true" novalidate>
             <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
@@ -45,11 +45,11 @@
                 <label asp-for="RememberMe" class="form-check-label"></label>
             </div>
 
-            <button type="submit" class="btn btn-primary btn-lg w-100 hb-btn-arrow">Se connecter</button>
+            <button type="submit" class="btn btn-primary btn-lg w-100 hb-btn-arrow">Entrer</button>
         </form>
 
         <p class="hb-auth-switch">
-            Pas encore de compte ? <a asp-controller="Account" asp-action="Register">Créer un compte</a>
+            Première visite ? <a asp-controller="Account" asp-action="Register">Ouvrir un compte</a>
         </p>
     </div>
 </div>

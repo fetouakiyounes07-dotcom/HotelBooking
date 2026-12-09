@@ -1,7 +1,16 @@
-﻿@* Panneau d'ambiance des pages Connexion et Inscription : aplat vert forêt et texte, aucun dessin ni image. *@
-@model (string Kicker, string Quote, string Text)
+﻿@* Panneau d'ambiance des pages Connexion et Inscription : photo wwwroot/img/auth-*.jpg sous un voile
+   forêt si elle existe, sinon aplat vert forêt uni (jamais d'image inventée). *@
+@model (string Kicker, string Quote, string Text, string Image, string ImageAlt)
+@inject IWebHostEnvironment Environment
+@{
+    var hasImage = Environment.WebRootFileProvider.GetFileInfo(Model.Image).Exists;
+}
 
-<aside class="hb-auth-panel hb-on-dark" aria-label="@Model.Kicker">
+<aside class="hb-auth-panel hb-on-dark @(hasImage ? "hb-auth-panel--photo" : null)" aria-label="@Model.Kicker">
+    @if (hasImage)
+    {
+        <img class="hb-auth-image" src="@Url.Content("~/" + Model.Image)" alt="@Model.ImageAlt" asp-append-version="true" />
+    }
     <p class="hb-kicker hb-kicker--light mb-0"><span class="hb-kicker-label">@Model.Kicker</span></p>
     <p class="hb-auth-quote">@Model.Quote</p>
     <p>@Model.Text</p>

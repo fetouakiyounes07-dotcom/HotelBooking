@@ -47,6 +47,8 @@
   /* Palette Dar Gnaoua */
   --hb-olive: #3f4f2c;
   --hb-forest: #1f3a2e;
+  --hb-forest-rgb: 31, 58, 46;  /* voile du hero (rgba) */
+  --hb-olive-rgb: 63, 79, 44;   /* Bootstrap --bs-primary-rgb, rayures des tableaux */
   --hb-terracotta: #b8592f;    /* boutons principaux, filets (jamais de texte sur fond clair) */
   --hb-terracotta-text: #8c4a2b; /* liens et petits textes d'accent sur fond clair */
   --hb-brass: #c9953f;         /* accent sur fond forêt, ornements */
@@ -88,10 +90,10 @@
   --hb-ease: cubic-bezier(.2, .7, .2, 1);
 
   /* Bootstrap 5.1 : utilitaires bg-primary, text-primary… (badges de statut inclus) */
-  --bs-primary: #3f4f2c;
-  --bs-primary-rgb: 63, 79, 44;
-  --bs-body-color: #2b2019;
-  --bs-body-bg: #efe2cc;
+  --bs-primary: var(--hb-olive);
+  --bs-primary-rgb: var(--hb-olive-rgb);
+  --bs-body-color: var(--hb-ink);
+  --bs-body-bg: var(--hb-sand);
   --bs-font-sans-serif: var(--hb-font-sans);
 }
 
@@ -424,7 +426,8 @@ a:hover {
 }
 
 .hb-navbar .hb-dropdown .dropdown-item:hover,
-.hb-navbar .hb-dropdown .dropdown-item:focus {
+.hb-navbar .hb-dropdown .dropdown-item:focus,
+.hb-navbar .hb-dropdown .dropdown-item:active {
   color: var(--hb-accent-light);
   background-color: var(--hb-dark-soft);
 }
@@ -537,13 +540,34 @@ a:hover {
   opacity: .5;
 }
 
+/* États désactivés : Bootstrap 5.1 (.btn-primary:disabled…) les repeindrait en bleu #0d6efd. */
+.btn-primary:disabled,
+.btn-primary.disabled,
+.btn-dark:disabled,
+.btn-dark.disabled,
+.btn-accent:disabled,
+.btn-accent.disabled {
+  color: var(--hb-on-accent);
+  background-color: var(--hb-accent);
+  border-color: var(--hb-accent-text);
+}
+
+.btn-outline-primary:disabled,
+.btn-outline-primary.disabled {
+  color: var(--hb-dark);
+  background-color: transparent;
+  border-color: var(--hb-dark);
+}
+
 .btn-outline-primary {
   color: var(--hb-dark);
   border-color: var(--hb-dark);
 }
 
 .btn-outline-primary:hover,
-.btn-outline-primary:active {
+.btn-outline-primary:focus,
+.btn-outline-primary:active,
+.btn-outline-primary.active {
   color: var(--hb-on-dark);
   background-color: var(--hb-dark);
   border-color: var(--hb-dark);
@@ -652,6 +676,26 @@ summary:focus-visible,
   border-color: var(--hb-olive);
 }
 
+/* Focus Bootstrap (bord #86b7fe, halo bleu) remplacé par le contour forêt. */
+.form-check-input:focus {
+  border-color: var(--hb-dark);
+  box-shadow: none;
+}
+
+/* Liens et bordures « primary » de Bootstrap 5.1 : valeurs bleues codées en dur. */
+.link-primary {
+  color: var(--hb-accent-text);
+}
+
+.link-primary:hover,
+.link-primary:focus {
+  color: var(--hb-dark);
+}
+
+.border-primary {
+  border-color: var(--hb-olive) !important;
+}
+
 /* ---------- Pagination ---------- */
 
 .pagination {
@@ -668,7 +712,8 @@ summary:focus-visible,
   border-radius: 0 !important;
 }
 
-.page-link:hover {
+.page-link:hover,
+.page-link:focus {
   color: var(--hb-ink);
   background-color: var(--hb-surface);
   border-color: var(--hb-line-strong);
@@ -689,7 +734,7 @@ summary:focus-visible,
 /* ---------- Tableaux, alertes, cartes génériques ---------- */
 
 .table {
-  --bs-table-striped-bg: rgba(63, 79, 44, .06);
+  --bs-table-striped-bg: rgba(var(--hb-olive-rgb), .06);
   color: var(--hb-ink);
   border-color: var(--hb-line);
 }
@@ -727,7 +772,7 @@ main .card {
 }
 
 /* ---------- Accueil : hero plein écran ----------
-   Photo wwwroot/images/hero.jpg si elle existe, sous un voile vert uni ;
+   Photo wwwroot/img/hero.jpg si elle existe, sous un voile vert uni ;
    sinon illustration SVG d'une façade d'hôtel de nuit (Views/Home/_HeroFacade.cshtml). */
 
 .hb-hero {
@@ -758,7 +803,7 @@ main .card {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-color: rgba(31, 58, 46, .8);
+  background-color: rgba(var(--hb-forest-rgb), .8);
 }
 
 /* Sur photo, le sous-titre passe en texte clair : l'accent clair n'y garantirait pas 4,5:1. */
@@ -1486,8 +1531,12 @@ main .card {
   border: 1px solid var(--hb-line);
 }
 
-/* Panneau vert forêt uni : aucun dessin ni dégradé. */
+/* Panneau vert forêt : photo d'ambiance (wwwroot/img/auth-*.jpg) sous un voile forêt,
+   ou aplat uni si la photo manque. */
 .hb-auth-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -1496,6 +1545,30 @@ main .card {
   padding: 2rem 1.5rem;
   color: var(--hb-on-dark);
   background-color: var(--hb-dark);
+}
+
+.hb-auth-image {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Voile uni à 90 % en petit écran (le texte occupe tout le panneau) : même sur une zone
+   blanche de la photo, texte lin 8,3:1 et texte secondaire #b7c4ba 5,0:1. */
+.hb-auth-panel--photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: rgba(var(--hb-forest-rgb), .9);
+}
+
+/* Sur photo, le libellé laiton n'atteindrait pas 4,5:1 : il passe en texte lin. */
+.hb-auth-panel--photo .hb-kicker {
+  color: var(--hb-on-dark);
 }
 
 .hb-auth-panel .hb-auth-quote {
@@ -1565,6 +1638,16 @@ main .card {
   .hb-auth-panel {
     min-height: 34rem;
     padding: 3rem 2.5rem;
+  }
+
+  /* Grand écran : la photo respire en haut, le texte (aligné en bas) reste sur la moitié
+     voilée à 90 %, comme en petit écran. */
+  .hb-auth-panel--photo::after {
+    background: linear-gradient(to bottom,
+      rgba(var(--hb-forest-rgb), .1) 0%,
+      rgba(var(--hb-forest-rgb), .5) 25%,
+      rgba(var(--hb-forest-rgb), .9) 45%,
+      rgba(var(--hb-forest-rgb), .9) 100%);
   }
 
   .hb-auth-form {

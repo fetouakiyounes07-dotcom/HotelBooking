@@ -48,8 +48,8 @@ else
     <section class="hb-spa-request" aria-labelledby="spa-request-title">
         <h2 id="spa-request-title" class="hb-spa-request-title">Demander ce soin</h2>
         <p id="spa-request-intro" class="hb-spa-request-intro">
-            Indiquez le jour et l'heure qui vous conviennent, entre @opening et @closing.
-            Votre demande sera confirmée par le spa : ce n'est pas encore un rendez-vous.
+            Choisissez un jour et une heure, entre @opening et @closing.
+            Le spa confirme ensuite : ce n'est pas encore un rendez-vous.
         </p>
 
         <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
@@ -85,7 +85,7 @@ else
             </div>
 
             <div class="hb-spa-request-actions">
-                <button type="submit" class="btn btn-primary">Envoyer la demande</button>
+                <button type="submit" class="btn btn-primary">Envoyer ma demande</button>
                 <a class="hb-link-quiet" asp-action="MyRequests">Mes demandes de soins</a>
             </div>
         </form>

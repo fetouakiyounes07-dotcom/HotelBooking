@@ -2,7 +2,7 @@
 @using HotelBooking.Web.Models.Reservations
 @model ReservationCreateViewModel
 @{
-    ViewData["Title"] = "Réserver une chambre";
+    ViewData["Title"] = "Votre séjour";
 }
 
 <h1>@ViewData["Title"]</h1>
@@ -70,11 +70,11 @@
                 </div>
 
                 <p class="text-muted small">
-                    Le total affiché est indicatif : le tarif est figé au moment où vous confirmez la réservation.
+                    Ce total est indicatif. Le prix se fige à l'instant où vous confirmez.
                 </p>
 
-                <button type="submit" class="btn btn-primary">Confirmer la réservation</button>
-                <a class="btn btn-link" asp-controller="Rooms" asp-action="Search" asp-all-route-data="Model.SearchRouteValues()">Retour à la recherche</a>
+                <button type="submit" class="btn btn-primary">Confirmer mon séjour</button>
+                <a class="btn btn-link" asp-controller="Rooms" asp-action="Search" asp-all-route-data="Model.SearchRouteValues()">Revoir les chambres</a>
             </form>
         </div>
     </div>
@@ -82,7 +82,7 @@
 else
 {
     <p>
-        <a class="btn btn-outline-primary" asp-controller="Rooms" asp-action="Search" asp-all-route-data="Model.SearchRouteValues()">Retour à la recherche</a>
+        <a class="btn btn-outline-primary" asp-controller="Rooms" asp-action="Search" asp-all-route-data="Model.SearchRouteValues()">Revoir les chambres</a>
     </p>
 }
 

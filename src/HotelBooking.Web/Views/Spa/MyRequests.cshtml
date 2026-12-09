@@ -9,7 +9,7 @@
 @if (Model.JustSent)
 {
     <div class="alert alert-success" role="status">
-        Demande envoyée, en attente de confirmation.
+        Demande reçue. Le spa revient vers vous pour confirmer l'heure.
     </div>
 }
 
@@ -17,8 +17,8 @@
 
 @if (requests.TotalCount == 0)
 {
-    <p>Vous n'avez encore envoyé aucune demande de soin.</p>
-    <p><a class="btn btn-primary" asp-controller="Spa" asp-action="Index">Découvrir le spa</a></p>
+    <p>Aucune demande pour l'instant. Une heure au hammam, peut-être ?</p>
+    <p><a class="btn btn-primary" asp-controller="Spa" asp-action="Index">Entrer au spa</a></p>
 }
 else
 {

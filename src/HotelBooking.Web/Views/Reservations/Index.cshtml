@@ -10,8 +10,8 @@
 
 @if (reservations.TotalCount == 0)
 {
-    <p>Vous n'avez encore aucune réservation.</p>
-    <p><a class="btn btn-primary" asp-controller="Rooms" asp-action="Search">Rechercher une chambre</a></p>
+    <p>Aucun séjour pour l'instant. Votre première nuit au riad reste à choisir.</p>
+    <p><a class="btn btn-primary" asp-controller="Rooms" asp-action="Search">Choisir mes dates</a></p>
 }
 else
 {

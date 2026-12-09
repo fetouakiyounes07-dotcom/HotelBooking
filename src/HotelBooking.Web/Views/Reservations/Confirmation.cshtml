@@ -10,8 +10,8 @@
 @if (justCreated)
 {
     <div class="alert alert-success" role="status">
-        Votre réservation est enregistrée sous la référence <strong>@Model.Reference</strong>.
-        Conservez-la : elle vous sera demandée à l'accueil.
+        C'est noté. Votre référence : <strong>@Model.Reference</strong>.
+        Gardez-la, l'accueil vous la demandera.
     </div>
 }
 
@@ -48,5 +48,5 @@
 
 <p>
     <a class="btn btn-outline-primary" asp-controller="Reservations" asp-action="Index">Mes réservations</a>
-    <a class="btn btn-link" asp-controller="Rooms" asp-action="Search">Nouvelle recherche</a>
+    <a class="btn btn-link" asp-controller="Rooms" asp-action="Search">Réserver une autre nuit</a>
 </p>

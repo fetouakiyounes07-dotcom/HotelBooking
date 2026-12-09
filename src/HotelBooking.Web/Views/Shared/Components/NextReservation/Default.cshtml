@@ -42,21 +42,21 @@
                 }
                 else
                 {
-                    <p class="hb-account-text">Aucun séjour à venir pour le moment.</p>
-                    <a class="btn btn-outline-primary" asp-controller="Rooms" asp-action="Search">Rechercher une chambre</a>
+                    <p class="hb-account-text">Pas encore de séjour prévu. Le patio vous attend.</p>
+                    <a class="btn btn-outline-primary" asp-controller="Rooms" asp-action="Search">Choisir mes dates</a>
                 }
             }
             else
             {
                 <div class="hb-account-invite">
                     <div>
-                        <h2 id="account-title" class="hb-section-title">Votre espace client</h2>
+                        <h2 id="account-title" class="hb-section-title">Votre clé du riad</h2>
                         <p class="hb-account-text">
-                            Réservez en ligne et retrouvez vos séjours au même endroit.
+                            Vos nuits, vos soins, au même endroit.
                         </p>
                     </div>
                     <div class="hb-account-actions">
-                        <a class="btn btn-primary" asp-controller="Account" asp-action="Register">Créer un compte</a>
+                        <a class="btn btn-primary" asp-controller="Account" asp-action="Register">Ouvrir un compte</a>
                         <a class="hb-link-arrow" asp-controller="Account" asp-action="Login">J'ai déjà un compte</a>
                     </div>
                 </div>

@@ -8,7 +8,7 @@
 }
 
 <p class="hb-spa-back">
-    <a class="hb-link-quiet" asp-action="Index">Toutes les catégories du spa</a>
+    <a class="hb-link-quiet" asp-action="Index">Tout le spa</a>
 </p>
 
 <header class="hb-page-header" data-reveal>
@@ -27,7 +27,7 @@
 @if (category.Services.Count == 0)
 {
     <div class="hb-empty">
-        <p>Aucune prestation n'est proposée dans cette catégorie pour le moment.</p>
+        <p>Pas encore de soin dans cette catégorie.</p>
     </div>
 }
 else
@@ -62,12 +62,12 @@ else
     </ul>
 }
 
-<p class="hb-note">Les soins se demandent en ligne une fois connecté avec votre compte client : le spa confirme ensuite chaque demande.</p>
+<p class="hb-note">Connectez-vous pour demander un soin. Le spa confirme chaque demande.</p>
 
 @if (Model.OtherCategories.Count > 0)
 {
     <nav class="hb-spa-other" aria-labelledby="spa-other-title">
-        <h2 id="spa-other-title">Autres catégories</h2>
+        <h2 id="spa-other-title">Ailleurs au spa</h2>
         <ul>
             @foreach (var other in Model.OtherCategories)
             {

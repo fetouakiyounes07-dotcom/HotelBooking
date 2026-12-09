@@ -4,19 +4,19 @@
 @using System.Globalization
 @model RoomSearchViewModel
 @{
-    ViewData["Title"] = "Rechercher une chambre";
+    ViewData["Title"] = "Les chambres";
 }
 
 <header class="hb-page-header" data-reveal>
     <p class="hb-kicker">
-        <span class="hb-kicker-label">Disponibilités</span>
+        <span class="hb-kicker-label">Vos nuits au riad</span>
     </p>
     <h1 class="hb-page-title">Trouvez la <span class="hb-title-em">chambre</span> qui vous attend</h1>
-    <p class="hb-page-lead">Indiquez vos dates et le nombre de personnes : seules les chambres libres sur toute la durée du séjour sont proposées.</p>
+    <p class="hb-page-lead">Donnez vos dates. Seules les chambres libres du premier au dernier soir apparaissent.</p>
 </header>
 
 <div class="hb-ecrin hb-framed" data-reveal>
-    <h2 class="hb-ecrin-title" id="filters-title">Vos critères</h2>
+    <h2 class="hb-ecrin-title" id="filters-title">Votre séjour</h2>
     <form asp-controller="Rooms" asp-action="Search" method="get" aria-labelledby="filters-title" novalidate>
         <div class="row g-3 align-items-end">
             <div asp-validation-summary="ModelOnly" class="text-danger col-12" role="alert"></div>
@@ -49,7 +49,7 @@
             </div>
 
             <div class="col-12 col-lg-auto hb-ecrin-submit">
-                <button type="submit" class="btn btn-accent btn-lg w-100 hb-btn-arrow">Rechercher</button>
+                <button type="submit" class="btn btn-accent btn-lg w-100 hb-btn-arrow">Voir les chambres libres</button>
             </div>
         </div>
     </form>
@@ -78,7 +78,7 @@
         @if (results.TotalCount == 0)
         {
             <div class="hb-empty">
-                <p>Essayez d'autres dates, un autre type de chambre ou moins de personnes.</p>
+                <p>Tout est pris à ces dates. Décalez d'une nuit, changez de chambre ou de nombre de personnes.</p>
             </div>
         }
         else
@@ -122,7 +122,7 @@
             </ul>
 
             <p class="hb-note mb-4">
-                Tarifs indicatifs : le prix est figé au moment de la réservation.
+                Prix du jour, indicatif. Il se fige dès que vous réservez.
             </p>
 
             <partial name="_Pager" model="@(new PagerViewModel(results.Page, results.TotalPages, "Rooms", "Search", Model.ToRouteValues(), nameof(RoomSearchViewModel.Page)))" />

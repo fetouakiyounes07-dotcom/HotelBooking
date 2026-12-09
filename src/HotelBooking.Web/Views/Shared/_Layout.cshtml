@@ -16,7 +16,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - HotelBooking.Web</title>
+    <title>@ViewData["Title"] · Dar Gnaoua</title>
     @* Signale la présence de JavaScript avant le premier rendu : les animations d'apparition
        ne masquent un contenu que si site.js est là pour le révéler.
        Filet de sécurité : si site.js ne s'est pas initialisé au chargement, on retire hb-js
@@ -42,7 +42,7 @@
     <header class="sticky-top hb-header">
         <nav class="navbar navbar-expand-xl navbar-dark hb-navbar" aria-label="Navigation principale">
             <div class="container">
-                <a class="navbar-brand hb-brand" asp-area="" asp-controller="Home" asp-action="Index">HotelBooking.Web</a>
+                <a class="navbar-brand hb-brand" asp-area="" asp-controller="Home" asp-action="Index">Dar Gnaoua</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#hb-navbar-menu"
                         aria-controls="hb-navbar-menu" aria-expanded="false" aria-label="Afficher ou masquer le menu">
                     <span class="navbar-toggler-icon"></span>
@@ -51,15 +51,15 @@
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index"
-                               aria-current="@AriaCurrent("Home", "Index")">Accueil</a>
+                               aria-current="@AriaCurrent("Home", "Index")">Le riad</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Rooms" asp-action="Search"
-                               aria-current="@AriaCurrent("Rooms", "Search")">Chambres</a>
+                               aria-current="@AriaCurrent("Rooms", "Search")">Les chambres</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Spa" asp-action="Index"
-                               aria-current="@AriaCurrent("Spa", "Index")">Spa</a>
+                               aria-current="@AriaCurrent("Spa", "Index")">Le spa</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy"
@@ -92,7 +92,7 @@
     <footer class="hb-footer">
         <div class="container">
             <div class="hb-footer-top">
-                <p class="hb-footer-brand">HotelBooking.Web</p>
+                <p class="hb-footer-brand">Dar Gnaoua</p>
                 <nav aria-label="Liens de pied de page">
                     <ul class="hb-footer-links">
                         <li><a asp-area="" asp-controller="Rooms" asp-action="Search">Chambres</a></li>
@@ -105,7 +105,7 @@
                     </ul>
                 </nav>
             </div>
-            <p class="hb-footer-copy">&copy; 2026 HotelBooking.Web</p>
+            <p class="hb-footer-copy">&copy; 2026 Dar Gnaoua</p>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

@@ -4,11 +4,11 @@
 }
 
 <div class="hb-auth" data-reveal>
-    <partial name="_AuthPanel" model="@((Kicker: "Nouveau compte", Quote: "Votre séjour commence ici.", Text: "Un compte client vous permet de réserver en ligne et de suivre vos réservations."))" />
+    <partial name="_AuthPanel" model="@((Kicker: "Première visite", Quote: "Ici, on vous attendait.", Text: "Un compte, et vos nuits comme vos soins se réservent en quelques gestes.", Image: "img/auth-register.jpg", ImageAlt: "Niche voûtée vert olive : lanterne ciselée allumée près d'un olivier en pot, sur un rebord de zellige."))" />
 
     <div class="hb-auth-form hb-auth-form--wide">
         <h1>Faites partie de la <span class="hb-title-em">maison</span></h1>
-        <p class="hb-auth-intro">Quelques informations suffisent pour réserver et recevoir vos confirmations par e-mail.</p>
+        <p class="hb-auth-intro">Quelques lignes suffisent. Les confirmations suivront par e-mail.</p>
 
         <form asp-controller="Account" asp-action="Register" method="post" asp-antiforgery="true" novalidate>
             <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
@@ -79,11 +79,11 @@
                 <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
             </div>
 
-            <button type="submit" class="btn btn-primary btn-lg w-100 hb-btn-arrow">Créer mon compte</button>
+            <button type="submit" class="btn btn-primary btn-lg w-100 hb-btn-arrow">Ouvrir mon compte</button>
         </form>
 
         <p class="hb-auth-switch">
-            Déjà inscrit ? <a asp-controller="Account" asp-action="Login">Se connecter</a>
+            Déjà un compte ? <a asp-controller="Account" asp-action="Login">Entrer</a>
         </p>
     </div>
 </div>

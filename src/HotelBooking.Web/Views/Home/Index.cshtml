@@ -14,10 +14,10 @@
 
     // Photos facultatives : affichées seulement si le fichier existe dans wwwroot, jamais inventées.
     var webRoot = Environment.WebRootFileProvider;
-    var hasHeroImage = webRoot.GetFileInfo("images/hero.jpg").Exists;
+    var hasHeroImage = webRoot.GetFileInfo("img/hero.jpg").Exists;
     string? RoomTypeImage(int roomTypeId)
     {
-        var path = $"images/room-types/{roomTypeId.ToString(CultureInfo.InvariantCulture)}.jpg";
+        var path = $"img/room-types/{roomTypeId.ToString(CultureInfo.InvariantCulture)}.jpg";
         return webRoot.GetFileInfo(path).Exists ? "~/" + path : null;
     }
 
@@ -33,11 +33,12 @@
 <section class="hb-hero @(hasHeroImage ? "hb-hero--photo" : "hb-hero--art")" aria-labelledby="hero-title">
     @if (hasHeroImage)
     {
-        <img class="hb-hero-image" src="~/images/hero.jpg" alt="" asp-append-version="true" fetchpriority="high" />
+        <img class="hb-hero-image" src="~/img/hero.jpg" asp-append-version="true" fetchpriority="high"
+             alt="Entrée du riad au soleil couchant : porte en arc entre deux lanternes, bougainvilliers et patio de zellige." />
     }
     <div class="container hb-hero-inner">
         <h1 id="hero-title" class="hb-hero-title">Une halte à l'ombre des <span class="hb-title-em">oliviers</span></h1>
-        <p class="hb-hero-lead">Seules les chambres libres à vos dates vous sont proposées.</p>
+        <p class="hb-hero-lead">Un patio, des lanternes, le temps qui ralentit.</p>
     </div>
     @if (!hasHeroImage)
     {
@@ -74,7 +75,7 @@
                 </select>
             </div>
             <div class="hb-booking-submit">
-                <button type="submit" class="btn btn-dark">Voir les disponibilités</button>
+                <button type="submit" class="btn btn-dark">Trouver ma chambre</button>
             </div>
         </form>
     </div>
@@ -86,19 +87,19 @@
             <li>
                 <a class="hb-tile" asp-controller="Rooms" asp-action="Search">
                     <span class="hb-tile-title">Chambres</span>
-                    <span class="hb-tile-text">Disponibilités et tarifs</span>
+                    <span class="hb-tile-text">Choisir ses nuits</span>
                 </a>
             </li>
             <li>
                 <a class="hb-tile" asp-controller="Reservations" asp-action="Index">
                     <span class="hb-tile-title">Mes réservations</span>
-                    <span class="hb-tile-text">Séjours et statuts</span>
+                    <span class="hb-tile-text">Vos séjours, d'un coup d'œil</span>
                 </a>
             </li>
             <li>
                 <a class="hb-tile" asp-controller="Home" asp-action="Privacy">
                     <span class="hb-tile-title">Confidentialité</span>
-                    <span class="hb-tile-text">Vos données</span>
+                    <span class="hb-tile-text">Ce que nous gardons, rien de plus</span>
                 </a>
             </li>
         </ul>
@@ -108,13 +109,13 @@
 <section class="hb-section hb-rooms" aria-labelledby="rooms-title">
     <div class="container">
         <div class="hb-section-head" data-reveal>
-            <h2 id="rooms-title" class="hb-section-title">Nos chambres</h2>
-            <a class="hb-link-quiet" asp-controller="Rooms" asp-action="Search">Toutes les disponibilités</a>
+            <h2 id="rooms-title" class="hb-section-title">Les chambres</h2>
+            <a class="hb-link-quiet" asp-controller="Rooms" asp-action="Search">Toutes les chambres libres</a>
         </div>
 
         @if (roomTypes.Count == 0)
         {
-            <p class="text-muted">Les types de chambre seront bientôt présentés ici.</p>
+            <p class="text-muted">Les chambres se préparent. Revenez bientôt.</p>
         }
         else
         {
@@ -144,7 +145,7 @@
                                     @(roomType.Capacity > 1 ? $"Jusqu'à {roomType.Capacity} personnes" : "1 personne")
                                 </p>
                                 <a class="hb-link-quiet hb-card-link" asp-controller="Rooms" asp-action="Search"
-                                   asp-route-roomTypeId="@roomType.Id">Voir les disponibilités<span class="visually-hidden"> : @roomType.Name</span></a>
+                                   asp-route-roomTypeId="@roomType.Id">Choisir mes dates<span class="visually-hidden"> : @roomType.Name</span></a>
                             </div>
                         </article>
                     </li>
@@ -159,13 +160,13 @@
         <div class="hb-section-head" data-reveal>
             <div>
                 <p class="hb-kicker">
-                    <span class="hb-kicker-label">Bien-être</span>
+                    <span class="hb-kicker-label">Vapeur et silence</span>
                 </p>
                 <h2 id="spa-title" class="hb-section-title">Le spa</h2>
             </div>
-            <a class="hb-link-quiet" asp-controller="Spa" asp-action="Index">Découvrir le spa</a>
+            <a class="hb-link-quiet" asp-controller="Spa" asp-action="Index">Entrer au spa</a>
         </div>
-        <p class="hb-spa-teaser-lead" data-reveal>Massages, hammams, soins du visage et du corps, coiffure et beauté, activités sportives.</p>
+        <p class="hb-spa-teaser-lead" data-reveal>Hammam, massages, soins du visage et du corps. Une heure rien qu'à vous.</p>
 
         @if (spaCategories.Count > 0)
         {
@@ -190,8 +191,8 @@
     <section class="hb-section hb-about" aria-labelledby="about-title">
         <div class="container">
             <div class="hb-about-inner" data-reveal>
-                <h2 id="about-title" class="hb-section-title">Réserver en toute clarté</h2>
-                <p class="hb-about-lead">Le tarif est figé au moment de la réservation, la disponibilité vérifiée à l'enregistrement, la confirmation envoyée par e-mail.</p>
+                <h2 id="about-title" class="hb-section-title">Ce qui est dit est tenu</h2>
+                <p class="hb-about-lead">Le prix réservé ne bouge plus. La chambre est vérifiée libre à l'instant où vous confirmez. La confirmation suit par e-mail.</p>
             </div>
         </div>
     </section>
