@@ -196,6 +196,42 @@ public class RestaurantRulesTests
     public void CanCancel_only_a_confirmed_booking(RestaurantBookingStatus status, bool expected)
         => RestaurantRules.CanCancel(status).Should().Be(expected);
 
+    [Theory]
+    [InlineData(true, 4, 0)]
+    [InlineData(true, 4, 1)]
+    [InlineData(true, 4, 4)]
+    [InlineData(true, 4, 5)]
+    [InlineData(false, 4, 2)]
+    public void IsBookableFor_matches_CanBeBooked_and_FitsTable(bool isActive, int capacity, int partySize)
+    {
+        var table = new RestaurantTable { IsActive = isActive, Capacity = capacity };
+
+        RestaurantRules.IsBookableFor(partySize).Compile()(table)
+            .Should().Be(RestaurantRules.CanBeBooked(table) && RestaurantRules.FitsTable(partySize, capacity));
+    }
+
+    [Fact]
+    public void CancellationDeadline_is_two_hours_before_the_slot()
+        => RestaurantRules.CancellationDeadline(Today, T("12:00")).Should().Be(Today.ToDateTime(T("10:00")));
+
+    [Theory]
+    [InlineData("2026-12-09", "16:00", true)]   // 3 h avant
+    [InlineData("2026-12-09", "17:00", true)]   // exactement 2 h avant : borne incluse
+    [InlineData("2026-12-09", "17:01", false)]  // 1 h 59 avant
+    [InlineData("2026-12-09", "19:30", false)]  // créneau déjà commencé
+    [InlineData("2026-12-08", "23:30", true)]   // la veille
+    public void CanCancelAt_accepts_until_exactly_two_hours_before_the_slot(string today, string now, bool expected)
+        => RestaurantRules.CanCancelAt(
+                RestaurantBookingStatus.Confirmed, Today, T("19:00"),
+                DateOnly.Parse(today, CultureInfo.InvariantCulture), T(now))
+            .Should().Be(expected);
+
+    [Fact]
+    public void CanCancelAt_rejects_a_cancelled_booking_even_before_the_deadline()
+        => RestaurantRules.CanCancelAt(
+                RestaurantBookingStatus.Cancelled, Today, T("19:00"), Today.AddDays(-1), T("12:00"))
+            .Should().BeFalse();
+
     [Fact]
     public void Only_confirmed_bookings_occupy_a_table()
         => RestaurantRules.OccupyingStatuses.Should().BeEquivalentTo(new[] { RestaurantBookingStatus.Confirmed });

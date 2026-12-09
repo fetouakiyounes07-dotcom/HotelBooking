@@ -6,6 +6,7 @@ using HotelBooking.Infrastructure.Customers;
 using HotelBooking.Infrastructure.Email;
 using HotelBooking.Infrastructure.Persistence;
 using HotelBooking.Infrastructure.Reservations;
+using HotelBooking.Infrastructure.Restaurant;
 using HotelBooking.Infrastructure.Rooms;
 using HotelBooking.Infrastructure.Spa;
 using Microsoft.AspNetCore.Identity;
@@ -21,7 +22,7 @@ public static class DependencyInjection
     /// Enregistre la persistance et les services de réservation, tous dans la même portée
     /// pour partager le DbContext (et donc la transaction) de la requête.
     /// Pas d'EnableRetryOnFailure : il est incompatible avec les transactions ouvertes par le code,
-    /// les relances sont gérées par ReservationRepository.
+    /// les relances sont gérées par ReservationRepository et RestaurantBookingService.
     /// </summary>
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString)
     {
@@ -34,6 +35,9 @@ public static class DependencyInjection
         services.AddScoped<IAvailabilityService, AvailabilityService>();
         services.AddScoped<IReferenceGenerator, SqlReferenceGenerator>();
         services.AddScoped<IReservationRepository, ReservationRepository>();
+        services.AddScoped<IRestaurantReferenceGenerator, SqlReferenceGenerator>();
+        services.AddScoped<IRestaurantAvailabilityService, RestaurantAvailabilityService>();
+        services.AddScoped<IRestaurantBookingService, RestaurantBookingService>();
         services.AddScoped<IRoomCatalog, RoomCatalog>();
         services.AddScoped<ISpaCatalog, SpaCatalog>();
         services.AddScoped<ISpaBookingRequestRepository, SpaBookingRequestRepository>();

@@ -5,7 +5,7 @@ using HotelBooking.Application.Spa;
 using HotelBooking.Domain.Enums;
 using HotelBooking.Domain.Rules;
 using HotelBooking.Web.Models.Spa;
-using HotelBooking.Web.Time;
+using HotelBooking.Application.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

@@ -2,7 +2,7 @@ using HotelBooking.Application.Abstractions;
 using HotelBooking.Application.Availability;
 using HotelBooking.Domain.Rules;
 using HotelBooking.Web.Models.Rooms;
-using HotelBooking.Web.Time;
+using HotelBooking.Application.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

@@ -132,9 +132,39 @@ public static class RestaurantRules
         return table.IsActive;
     }
 
+    /// <summary>
+    /// Table qui peut recevoir le groupe : version traduisible par EF Core de CanBeBooked(table) et
+    /// FitsTable(partySize, table.Capacity), pour filtrer les tables en base.
+    /// </summary>
+    public static Expression<Func<RestaurantTable, bool>> IsBookableFor(int partySize)
+        => t => t.IsActive && partySize >= 1 && partySize <= t.Capacity;
+
     /// <summary>Seule une réservation confirmée peut être annulée.</summary>
     public static bool CanCancel(RestaurantBookingStatus status)
         => status == RestaurantBookingStatus.Confirmed;
+
+    /// <summary>Préavis d'annulation : le client annule au plus tard ce nombre d'heures avant le début du créneau.</summary>
+    public const int CancellationNoticeHours = 2;
+
+    /// <summary>
+    /// Dernier moment (heure locale de l'hôtel, inclus) où le client peut annuler le créneau qui commence
+    /// à <paramref name="start"/> le <paramref name="date"/> : début du créneau moins CancellationNoticeHours.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">Si <paramref name="start"/> n'est pas un créneau valide.</exception>
+    public static DateTime CancellationDeadline(DateOnly date, TimeOnly start)
+    {
+        EnsureValidSlot(start, nameof(start));
+        return date.ToDateTime(start).AddHours(-CancellationNoticeHours);
+    }
+
+    /// <summary>
+    /// Annulation acceptée : réservation confirmée et heure locale de l'hôtel (<paramref name="today"/>,
+    /// <paramref name="now"/>, fournies par l'appelant) au plus tard à CancellationDeadline, borne incluse.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">Si <paramref name="start"/> n'est pas un créneau valide.</exception>
+    public static bool CanCancelAt(
+        RestaurantBookingStatus status, DateOnly date, TimeOnly start, DateOnly today, TimeOnly now)
+        => CanCancel(status) && today.ToDateTime(now) <= CancellationDeadline(date, start);
 
     private static void EnsureValidSlot(TimeOnly start, string paramName)
     {

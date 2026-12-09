@@ -3,7 +3,7 @@ using System.Security.Claims;
 using HotelBooking.Application.Abstractions;
 using HotelBooking.Domain.Enums;
 using HotelBooking.Web.Models.Reservations;
-using HotelBooking.Web.Time;
+using HotelBooking.Application.Common;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HotelBooking.Web.ViewComponents;

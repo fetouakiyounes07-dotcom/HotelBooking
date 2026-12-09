@@ -4,8 +4,10 @@ using HotelBooking.Domain.Enums;
 using HotelBooking.Infrastructure.Availability;
 using HotelBooking.Infrastructure.Persistence;
 using HotelBooking.Infrastructure.Reservations;
+using HotelBooking.Infrastructure.Restaurant;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace HotelBooking.Infrastructure.Tests;
@@ -52,6 +54,38 @@ public sealed class SqlServerDatabaseFixture : IAsyncLifetime
         IReferenceGenerator referenceGenerator = new SqlReferenceGenerator(db);
         return new ReservationRepository(db, availability, referenceGenerator, timeProvider,
             NullLogger<ReservationRepository>.Instance);
+    }
+
+    /// <summary>Service de réservation du restaurant câblé comme dans AddInfrastructure, sur le même DbContext.</summary>
+    /// <param name="logger">Journal à observer (voir CapturingLogger) ; aucun journal par défaut.</param>
+    public static RestaurantBookingService CreateRestaurantService(
+        HotelDbContext db,
+        TimeProvider timeProvider,
+        ILogger<RestaurantBookingService>? logger = null)
+        => new(db, new RestaurantAvailabilityService(db, timeProvider), new SqlReferenceGenerator(db), timeProvider,
+            logger ?? NullLogger<RestaurantBookingService>.Instance);
+
+    /// <summary>Insère directement une réservation de table (hors service), par exemple annulée.</summary>
+    public async Task<int> InsertRestaurantBookingAsync(
+        string reference, int tableId, DateOnly date, TimeOnly start,
+        RestaurantBookingStatus status = RestaurantBookingStatus.Confirmed, int customerId = SeedIds.Customer1)
+    {
+        await using var db = CreateContext();
+        var booking = new RestaurantBooking
+        {
+            Reference = reference,
+            CustomerId = customerId,
+            RestaurantTableId = tableId,
+            Date = date,
+            StartTime = start,
+            PartySize = 2,
+            Status = status,
+            CreatedAtUtc = DateTime.UtcNow,
+            CancelledAtUtc = status == RestaurantBookingStatus.Cancelled ? DateTime.UtcNow : null
+        };
+        db.RestaurantBookings.Add(booking);
+        await db.SaveChangesAsync();
+        return booking.Id;
     }
 
     /// <summary>Insère directement une réservation (hors service), par exemple avec un statut non occupant.</summary>
@@ -106,6 +140,7 @@ public static class SeedIds
 {
     public const int Customer1 = 1;
     public const int Customer2 = 2;
+    public const int Customer3 = 3;
 
     public const int RoomTypeSimple = 1;  // capacité 1, 75 €
     public const int RoomTypeDouble = 2;  // capacité 2, 110 €
@@ -119,17 +154,29 @@ public static class SeedIds
     public const int Room203 = 6;
     public const int Room301 = 7;  // réservation seed : [2027-02-01, 05) Confirmed
     public const int Room302 = 8;  // blocage seed : [2027-01-05, 20)
+
+    public const int TableT1 = 1;  // 2 couverts
+    public const int TableT2 = 2;  // 2 couverts
+    public const int TableT3 = 3;  // 4 couverts
+    public const int TableT4 = 4;  // 4 couverts
+    public const int TableT5 = 5;  // 6 couverts
+    public const int TableT6 = 6;  // 8 couverts
 }
 
-/// <summary>Horloge figée, pour maîtriser l'année de la référence.</summary>
+/// <summary>
+/// Horloge figée, pour maîtriser l'année de la référence et l'heure locale de l'hôtel.
+/// Fuseau local UTC : l'heure locale vaut l'heure UTC, quel que soit le fuseau du poste qui lance les tests.
+/// </summary>
 public sealed class FixedTimeProvider : TimeProvider
 {
     private readonly DateTimeOffset _utcNow;
 
-    public FixedTimeProvider(int year, int month = 6, int day = 15)
+    public FixedTimeProvider(int year, int month = 6, int day = 15, int hour = 12, int minute = 0)
     {
-        _utcNow = new DateTimeOffset(year, month, day, 12, 0, 0, TimeSpan.Zero);
+        _utcNow = new DateTimeOffset(year, month, day, hour, minute, 0, TimeSpan.Zero);
     }
 
     public override DateTimeOffset GetUtcNow() => _utcNow;
+
+    public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
 }
