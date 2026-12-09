@@ -1,8 +1,10 @@
 ﻿/* =========================================================================
    HotelBooking.Web : direction « Dar Gnaoua ».
    Palette de riad : olive, forêt, terre cuite, laiton, sable, lin, encre. Fond de page sable,
-   cartes et formulaires lin. Titres en capitales fines (Inter), mot clé des grands titres en
-   italique serif (Playfair Display, classe .hb-title-em). Bootstrap embarqué : 5.1.0.
+   cartes et formulaires lin. Titres en Playfair Display, casse normale, sans espacement de
+   lettres ; texte courant et libellés en Inter, casse normale. Le mot clé en italique
+   (.hb-title-em) est réservé aux titres de l'accueil et des pages principales.
+   Bootstrap embarqué : 5.1.0.
    Ornements uniquement géométriques (étoiles, arcs) ; aucune calligraphie ni pseudo-écriture.
    Illustrations SVG en ligne (hero, types de chambre) : couleurs lues dans les variables
    ci-dessous, animations coupées avec prefers-reduced-motion: reduce.
@@ -84,7 +86,6 @@
   /* Typographie */
   --hb-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --hb-font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
-  --hb-caps-spacing: .2em;
 
   /* Mouvement */
   --hb-ease: cubic-bezier(.2, .7, .2, 1);
@@ -142,23 +143,12 @@ main:focus {
   outline: none;
 }
 
+/* Titres : Playfair Display, casse normale, sans espacement de lettres. */
 h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
-  font-family: var(--hb-font-sans);
+  font-family: var(--hb-font-serif);
   font-weight: 400;
   line-height: 1.2;
   color: var(--hb-dark);
-}
-
-/* Titres de page et de section : capitales fines, espacement large. */
-h1, .h1, .hb-section-title {
-  font-weight: 300;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-
-h2, .h2 {
-  font-weight: 300;
-  letter-spacing: .06em;
 }
 
 a {
@@ -200,10 +190,8 @@ a:hover {
   color: var(--hb-dark);
   background-color: var(--hb-surface);
   outline: 2px solid var(--hb-accent);
-  font-size: .8rem;
+  font-size: .95rem;
   font-weight: 500;
-  letter-spacing: var(--hb-caps-spacing);
-  text-transform: uppercase;
   text-decoration: none;
 }
 
@@ -213,34 +201,6 @@ a:hover {
 }
 
 /* ---------- Éléments éditoriaux ---------- */
-
-/* Petit libellé en capitales espacées. */
-.hb-kicker {
-  display: flex;
-  align-items: baseline;
-  gap: .75rem;
-  margin-bottom: 1rem;
-  font-size: .72rem;
-  font-weight: 500;
-  letter-spacing: var(--hb-caps-spacing);
-  text-transform: uppercase;
-  color: var(--hb-accent-text);
-}
-
-/* Filet terre cuite avant le libellé : repère visuel, sans numérotation. */
-.hb-kicker::before {
-  content: "";
-  flex: 0 0 auto;
-  align-self: center;
-  width: 2rem;
-  height: 1px;
-  background-color: var(--hb-accent);
-}
-
-.hb-on-dark .hb-kicker,
-.hb-kicker--light {
-  color: var(--hb-accent-light);
-}
 
 .hb-on-dark h2,
 .hb-on-dark h3,
@@ -275,13 +235,9 @@ a:hover {
   color: var(--hb-muted);
 }
 
-/* Mot clé d'un grand titre : italique serif, sans capitales. */
+/* Mot clé d'un grand titre (accueil et pages principales uniquement) : italique. */
 .hb-title-em {
-  font-family: var(--hb-font-serif);
   font-style: italic;
-  font-weight: 400;
-  letter-spacing: .02em;
-  text-transform: none;
 }
 
 .hb-hero .hb-title-em {
@@ -293,15 +249,13 @@ a:hover {
   font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem);
 }
 
-/* Lien discret : capitales, souligné fin. .hb-link-arrow (autres vues) partage ce style. */
+/* Lien discret : souligné fin. .hb-link-arrow (autres vues) partage ce style. */
 .hb-link-quiet,
 .hb-link-arrow {
   display: inline-block;
-  padding-bottom: .2rem;
-  font-size: .75rem;
+  padding-bottom: .1rem;
+  font-size: .95rem;
   font-weight: 500;
-  letter-spacing: var(--hb-caps-spacing);
-  text-transform: uppercase;
   text-decoration: none;
   color: var(--hb-accent-text);
   border-bottom: 1px solid var(--hb-accent);
@@ -342,10 +296,9 @@ a:hover {
 }
 
 .hb-brand {
-  font-size: .85rem;
+  font-family: var(--hb-font-serif);
+  font-size: 1.3rem;
   font-weight: 400;
-  letter-spacing: .3em;
-  text-transform: uppercase;
 }
 
 .hb-navbar .navbar-brand,
@@ -356,10 +309,8 @@ a:hover {
 .hb-navbar .navbar-nav .nav-link,
 .hb-navbar .navbar-nav .btn-link.nav-link {
   color: var(--hb-on-dark);
-  font-size: .72rem;
+  font-size: .95rem;
   font-weight: 400;
-  letter-spacing: var(--hb-caps-spacing);
-  text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
   border: 0;
@@ -391,8 +342,6 @@ a:hover {
   padding-bottom: .5rem;
   line-height: inherit;
   color: var(--hb-on-dark-muted);
-  text-transform: none;
-  letter-spacing: .02em;
 }
 
 .hb-navbar .navbar-nav .hb-nav-account > .btn-link.nav-link:hover,
@@ -419,9 +368,7 @@ a:hover {
 
 .hb-navbar .hb-dropdown .dropdown-item {
   color: var(--hb-on-dark);
-  font-size: .72rem;
-  letter-spacing: var(--hb-caps-spacing);
-  text-transform: uppercase;
+  font-size: .95rem;
   white-space: nowrap;
 }
 
@@ -478,22 +425,20 @@ a:hover {
 
 .btn {
   border-radius: 0;
-  font-size: .75rem;
+  font-size: 1rem;
   font-weight: 500;
-  letter-spacing: var(--hb-caps-spacing);
-  text-transform: uppercase;
-  padding: .75rem 1.5rem;
+  padding: .65rem 1.5rem;
   transition: background-color .25s ease, border-color .25s ease, color .25s ease;
 }
 
 .btn-sm {
-  padding: .45rem 1rem;
-  font-size: .7rem;
+  padding: .4rem 1rem;
+  font-size: .9rem;
 }
 
 .btn-lg {
-  padding: .95rem 2rem;
-  font-size: .8rem;
+  padding: .85rem 2rem;
+  font-size: 1.05rem;
 }
 
 /* Bouton terre cuite : action principale. */
@@ -590,8 +535,6 @@ a:hover {
 
 .btn-link {
   color: var(--hb-ink);
-  text-transform: none;
-  letter-spacing: normal;
   font-size: 1rem;
 }
 
@@ -659,10 +602,8 @@ summary:focus-visible,
 }
 
 .form-label {
-  font-size: .72rem;
+  font-size: .95rem;
   font-weight: 500;
-  letter-spacing: .14em;
-  text-transform: uppercase;
   color: var(--hb-ink);
 }
 
@@ -740,10 +681,8 @@ summary:focus-visible,
 }
 
 .table > thead th {
-  font-size: .7rem;
+  font-size: .9rem;
   font-weight: 500;
-  letter-spacing: .16em;
-  text-transform: uppercase;
   color: var(--hb-muted);
   border-bottom: 1px solid var(--hb-accent);
 }
@@ -768,7 +707,6 @@ main .card {
 .badge {
   border-radius: 0;
   font-weight: 500;
-  letter-spacing: .06em;
 }
 
 /* ---------- Accueil : hero plein écran ----------
@@ -838,7 +776,7 @@ main .card {
 .hb-facade-ground { fill: var(--hb-dark); }
 .hb-facade-awning { fill: var(--hb-accent); }
 .hb-facade-door { fill: var(--hb-accent-light); opacity: .85; }
-.hb-facade-sign { fill: var(--hb-accent-light); font-family: var(--hb-font-sans); font-size: 13px; letter-spacing: .4em; }
+.hb-facade-sign { fill: var(--hb-accent-light); font-family: var(--hb-font-sans); font-size: 13px; }
 
 /* Fenêtres : état final = état statique (mouvement réduit). Les fenêtres --on sont allumées. */
 .hb-win { fill: var(--hb-dark); }
@@ -855,11 +793,9 @@ main .card {
   max-width: 22ch;
   margin-bottom: 1.5rem;
   text-wrap: balance;
-  font-size: clamp(1.9rem, 1.1rem + 3.6vw, 4rem);
-  font-weight: 200;
+  font-size: clamp(2rem, 1.2rem + 3.4vw, 4rem);
+  font-weight: 400;
   line-height: 1.15;
-  letter-spacing: .14em;
-  text-transform: uppercase;
   color: var(--hb-on-dark);
 }
 
@@ -901,10 +837,8 @@ main .card {
 .hb-booking-field label {
   display: block;
   margin-bottom: .15rem;
-  font-size: .68rem;
+  font-size: .9rem;
   font-weight: 500;
-  letter-spacing: .16em;
-  text-transform: uppercase;
   color: var(--hb-muted);
 }
 
@@ -952,10 +886,6 @@ main .card {
   .hb-booking-field:first-child {
     padding-left: 0;
     border-left: 0;
-  }
-
-  .hb-booking-field label {
-    letter-spacing: .12em;
   }
 
   .hb-booking .form-control,
@@ -1024,10 +954,9 @@ main .card {
 }
 
 .hb-tile-title {
-  font-size: .9rem;
+  font-family: var(--hb-font-serif);
+  font-size: 1.25rem;
   font-weight: 400;
-  letter-spacing: var(--hb-caps-spacing);
-  text-transform: uppercase;
 }
 
 .hb-tile-text {
@@ -1168,10 +1097,8 @@ main .card {
 
 .hb-room-card .hb-room-name {
   margin-bottom: .6rem;
-  font-size: .95rem;
+  font-size: 1.35rem;
   font-weight: 400;
-  letter-spacing: var(--hb-caps-spacing);
-  text-transform: uppercase;
 }
 
 .hb-room-price {
@@ -1272,10 +1199,8 @@ main .card {
 
 .hb-account-label {
   margin-bottom: 1.25rem;
-  font-size: .7rem;
+  font-size: 1rem;
   font-weight: 500;
-  letter-spacing: var(--hb-caps-spacing);
-  text-transform: uppercase;
   color: var(--hb-muted);
 }
 
@@ -1296,10 +1221,8 @@ main .card {
 
 .hb-next-stay dt {
   margin-bottom: .3rem;
-  font-size: .68rem;
+  font-size: .9rem;
   font-weight: 500;
-  letter-spacing: .16em;
-  text-transform: uppercase;
   color: var(--hb-muted);
 }
 
@@ -1379,11 +1302,9 @@ main .card {
 }
 
 .hb-ecrin-title {
-  margin-bottom: 1.5rem;
-  font-size: .72rem;
-  font-weight: 500;
-  letter-spacing: var(--hb-caps-spacing);
-  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+  font-size: 1.35rem;
+  font-weight: 400;
   color: var(--hb-ink);
 }
 
@@ -1416,10 +1337,8 @@ main .card {
 
 .hb-results-title {
   margin: 0;
-  font-size: clamp(1.2rem, 1rem + .8vw, 1.6rem);
-  font-weight: 300;
-  letter-spacing: .12em;
-  text-transform: uppercase;
+  font-size: clamp(1.3rem, 1.1rem + .8vw, 1.75rem);
+  font-weight: 400;
 }
 
 .hb-results-dates {
@@ -1449,20 +1368,16 @@ main .card {
 }
 
 .hb-result-type {
-  margin-bottom: .5rem;
-  font-size: .68rem;
+  margin-bottom: .35rem;
+  font-size: .95rem;
   font-weight: 500;
-  letter-spacing: var(--hb-caps-spacing);
-  text-transform: uppercase;
   color: var(--hb-muted);
 }
 
 .hb-result-card .hb-result-title {
   margin-bottom: 1.25rem;
-  font-size: 1.1rem;
+  font-size: 1.4rem;
   font-weight: 400;
-  letter-spacing: .14em;
-  text-transform: uppercase;
 }
 
 .hb-result-card dl {
@@ -1474,10 +1389,8 @@ main .card {
 
 .hb-result-card dt {
   align-self: center;
-  font-size: .68rem;
+  font-size: .9rem;
   font-weight: 500;
-  letter-spacing: .14em;
-  text-transform: uppercase;
   color: var(--hb-muted);
 }
 
@@ -1502,10 +1415,8 @@ main .card {
 
 .hb-result-total small {
   display: block;
-  font-size: .68rem;
+  font-size: .9rem;
   font-weight: 500;
-  letter-spacing: .14em;
-  text-transform: uppercase;
   color: var(--hb-muted);
 }
 
@@ -1564,11 +1475,6 @@ main .card {
   inset: 0;
   z-index: -1;
   background-color: rgba(var(--hb-forest-rgb), .9);
-}
-
-/* Sur photo, le libellé laiton n'atteindrait pas 4,5:1 : il passe en texte lin. */
-.hb-auth-panel--photo .hb-kicker {
-  color: var(--hb-on-dark);
 }
 
 .hb-auth-panel .hb-auth-quote {
@@ -1669,10 +1575,8 @@ main .card {
 
 .hb-prose-section h2 {
   margin-bottom: .85rem;
-  font-size: .95rem;
-  font-weight: 500;
-  letter-spacing: .16em;
-  text-transform: uppercase;
+  font-size: 1.4rem;
+  font-weight: 400;
 }
 
 .hb-prose-section p:last-child,
@@ -1682,16 +1586,6 @@ main .card {
 
 .hb-prose-section li + li {
   margin-top: .35rem;
-}
-
-.hb-draft-notice {
-  max-width: 46rem;
-  margin-top: 2.5rem;
-  padding: 1rem 1.25rem;
-  font-weight: 500;
-  color: var(--hb-ink);
-  background-color: var(--hb-surface);
-  border-left: 2px solid var(--hb-accent);
 }
 
 /* ---------- Spa : bloc d'accueil, catalogue, catégorie (étape 8a) ----------
@@ -1708,10 +1602,6 @@ main .card {
 
 .hb-spa-teaser .hb-section-head {
   margin-bottom: 1.25rem;
-}
-
-.hb-spa-teaser .hb-kicker {
-  margin-bottom: .75rem;
 }
 
 .hb-spa-teaser .hb-spa-teaser-lead {
@@ -1746,11 +1636,6 @@ main .card {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.5rem;
   }
-}
-
-/* Avis « catalogue provisoire » placé avant le contenu. */
-.hb-draft-notice--top {
-  margin: 0 0 2.5rem;
 }
 
 /* Catalogue : une carte par catégorie, lien étendu à toute la carte (.hb-card-link). */
@@ -1794,22 +1679,18 @@ main .card {
 }
 
 .hb-spa-card-count {
-  margin-bottom: .75rem;
-  font-size: .72rem;
+  margin-bottom: .5rem;
+  font-size: .95rem;
   font-weight: 500;
-  letter-spacing: var(--hb-caps-spacing);
-  text-transform: uppercase;
   color: var(--hb-accent-text);
 }
 
 .hb-spa-card .hb-spa-card-title,
 .hb-spa-service .hb-spa-service-name {
   margin-bottom: .6rem;
-  font-size: .95rem;
+  font-size: 1.35rem;
   font-weight: 400;
-  letter-spacing: .14em;
-  line-height: 1.4;
-  text-transform: uppercase;
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
@@ -1855,10 +1736,8 @@ main .card {
 }
 
 .hb-spa-facts dt {
-  font-size: .72rem;
+  font-size: .9rem;
   font-weight: 500;
-  letter-spacing: var(--hb-caps-spacing);
-  text-transform: uppercase;
   color: var(--hb-muted);
 }
 
@@ -1891,10 +1770,8 @@ main .card {
 
 .hb-spa-other h2 {
   margin-bottom: 1.25rem;
-  font-size: .95rem;
-  font-weight: 500;
-  letter-spacing: .16em;
-  text-transform: uppercase;
+  font-size: 1.35rem;
+  font-weight: 400;
 }
 
 .hb-spa-other ul {
@@ -2003,9 +1880,8 @@ main .card {
 
 .hb-footer-brand {
   margin: 0;
-  font-size: .85rem;
-  letter-spacing: .3em;
-  text-transform: uppercase;
+  font-family: var(--hb-font-serif);
+  font-size: 1.3rem;
   color: var(--hb-on-dark);
 }
 
@@ -2025,9 +1901,7 @@ main .card {
 }
 
 .hb-footer a {
-  font-size: .72rem;
-  letter-spacing: var(--hb-caps-spacing);
-  text-transform: uppercase;
+  font-size: .9rem;
   color: var(--hb-on-dark);
   text-decoration: none;
 }
@@ -2036,18 +1910,9 @@ main .card {
   color: var(--hb-accent-light);
 }
 
-.hb-footer-note {
-  max-width: 16rem;
-  font-family: var(--hb-font-serif);
-  font-size: .8rem;
-  font-style: italic;
-  color: var(--hb-accent-light);
-}
-
 .hb-footer-copy {
   margin: 1.5rem 0 0;
   font-size: .75rem;
-  letter-spacing: .08em;
 }
 
 @media (min-width: 768px) {

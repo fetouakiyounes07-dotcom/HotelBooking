@@ -4,10 +4,10 @@
 }
 
 <div class="hb-auth" data-reveal>
-    <partial name="_AuthPanel" model="@((Kicker: "De retour", Quote: "La porte est restée entrouverte.", Text: "Vos séjours et vos soins vous attendent de l'autre côté.", Image: "img/auth-login.jpg", ImageAlt: "Galerie couverte du riad : murs vert olive, lanternes de laiton allumées, banquette aux coussins terre cuite et olivier en jarre."))" />
+    <partial name="_AuthPanel" model="@((Label: "De retour", Quote: "La porte est restée entrouverte.", Text: "Vos séjours et vos soins vous attendent de l'autre côté.", Image: "img/auth-login.jpg", ImageAlt: "Galerie couverte du riad : murs vert olive, lanternes de laiton allumées, banquette aux coussins terre cuite et olivier en jarre."))" />
 
     <div class="hb-auth-form">
-        <h1>Bon retour au <span class="hb-title-em">riad</span></h1>
+        <h1>Bon retour au riad</h1>
         <p class="hb-auth-intro">Votre e-mail, votre mot de passe. Et vous voilà chez vous.</p>
 
         <form asp-controller="Account" asp-action="Login" method="post" asp-antiforgery="true" novalidate>

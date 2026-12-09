@@ -12,17 +12,12 @@
 </p>
 
 <header class="hb-page-header" data-reveal>
-    <p class="hb-kicker">
-        <span class="hb-kicker-label">Spa</span>
-    </p>
     <h1 class="hb-page-title">@category.Name</h1>
     @if (!string.IsNullOrWhiteSpace(category.Description))
     {
         <p class="hb-page-lead">@category.Description</p>
     }
 </header>
-
-<partial name="_DraftNotice" />
 
 @if (category.Services.Count == 0)
 {

@@ -4,10 +4,10 @@
 }
 
 <div class="hb-auth" data-reveal>
-    <partial name="_AuthPanel" model="@((Kicker: "Première visite", Quote: "Ici, on vous attendait.", Text: "Un compte, et vos nuits comme vos soins se réservent en quelques gestes.", Image: "img/auth-register.jpg", ImageAlt: "Niche voûtée vert olive : lanterne ciselée allumée près d'un olivier en pot, sur un rebord de zellige."))" />
+    <partial name="_AuthPanel" model="@((Label: "Première visite", Quote: "Ici, on vous attendait.", Text: "Un compte, et vos nuits comme vos soins se réservent en quelques gestes.", Image: "img/auth-register.jpg", ImageAlt: "Niche voûtée vert olive : lanterne ciselée allumée près d'un olivier en pot, sur un rebord de zellige."))" />
 
     <div class="hb-auth-form hb-auth-form--wide">
-        <h1>Faites partie de la <span class="hb-title-em">maison</span></h1>
+        <h1>Faites partie de la maison</h1>
         <p class="hb-auth-intro">Quelques lignes suffisent. Les confirmations suivront par e-mail.</p>
 
         <form asp-controller="Account" asp-action="Register" method="post" asp-antiforgery="true" novalidate>
