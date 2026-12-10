@@ -1860,6 +1860,65 @@ main .card {
   color: var(--hb-muted);
 }
 
+/* ---------- Restaurant : réservation de table (étape 8e) ----------
+   Reprend le cadre du formulaire du spa (.hb-spa-request). Libellés en Inter, casse normale ;
+   titres en Playfair Display (règle générale h1-h6). Texte #2b2019 et secondaire #5e5246 sur sable / lin. */
+
+.hb-restaurant-party .form-control {
+  max-width: 8rem;
+}
+
+.hb-restaurant-phone {
+  margin-bottom: 1.5rem;
+  color: var(--hb-muted);
+}
+
+.hb-restaurant-phone-number {
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--hb-ink);
+  white-space: nowrap;
+}
+
+.hb-restaurant-details {
+  display: grid;
+  gap: 1rem;
+  max-width: 40rem;
+  margin: 0 0 2rem;
+  padding: 1.5rem 1.25rem;
+  background-color: var(--hb-surface);
+  border: 1px solid var(--hb-line);
+  border-top: 2px solid var(--hb-accent);
+}
+
+.hb-restaurant-details dt {
+  font-size: .9rem;
+  font-weight: 500;
+  color: var(--hb-muted);
+}
+
+.hb-restaurant-details dd {
+  margin: 0;
+  font-size: 1.05rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--hb-ink);
+}
+
+.hb-restaurant-bookings tbody th {
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.hb-restaurant-bookings form {
+  margin: 0;
+}
+
+@media (min-width: 576px) {
+  .hb-restaurant-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 2rem;
+  }
+}
+
 /* ---------- Pied de page ---------- */
 
 .hb-footer {

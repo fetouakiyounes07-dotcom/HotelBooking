@@ -73,6 +73,11 @@ public sealed class RestaurantAvailabilityService : IRestaurantAvailabilityServi
         return RestaurantAvailabilityResult.Success(tables);
     }
 
+    public Task<int?> GetLargestActiveTableCapacityAsync(CancellationToken cancellationToken = default)
+        => _db.RestaurantTables.AsNoTracking()
+            .Where(RestaurantRules.IsBookableFor(1))
+            .MaxAsync(t => (int?)t.Capacity, cancellationToken);
+
     public async Task<bool> IsTableAvailableAsync(
         int tableId,
         DateOnly date,

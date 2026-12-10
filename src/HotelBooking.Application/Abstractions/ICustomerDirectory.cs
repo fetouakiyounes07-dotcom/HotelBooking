@@ -8,4 +8,10 @@ public interface ICustomerDirectory
     /// (administrateur, employé, ou fiche détachée).
     /// </summary>
     Task<int?> GetCustomerIdByUserIdAsync(int userId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Téléphone de la fiche client (Customer.Phone), ou null si la fiche n'existe pas.
+    /// Affiché au client, jamais journalisé.
+    /// </summary>
+    Task<string?> GetPhoneAsync(int customerId, CancellationToken cancellationToken = default);
 }

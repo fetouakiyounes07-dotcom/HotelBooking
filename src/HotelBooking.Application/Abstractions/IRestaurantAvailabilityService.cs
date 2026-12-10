@@ -14,6 +14,13 @@ public interface IRestaurantAvailabilityService
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Capacité de la plus grande table active, ou null s'il n'y en a aucune. Un groupe plus nombreux
+    /// est refusé (NoTableLargeEnough) : c'est la limite du nombre de personnes du formulaire.
+    /// Même filtre que RestaurantRules.IsBookableFor.
+    /// </summary>
+    Task<int?> GetLargestActiveTableCapacityAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Aucune réservation occupante de la table ne chevauche le créneau. Appelée dans la transaction
     /// Serializable de la réservation : elle lit dans cette transaction (même DbContext).
     /// </summary>

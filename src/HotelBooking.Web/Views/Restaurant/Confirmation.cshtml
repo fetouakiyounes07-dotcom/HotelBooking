@@ -1,0 +1,72 @@
+@using HotelBooking.Domain.Rules
+@using HotelBooking.Web.Formatting
+@using HotelBooking.Web.Models.Restaurant
+@using System.Globalization
+@model RestaurantConfirmationViewModel
+@{
+    var booking = Model.Booking;
+    ViewData["Title"] = $"Table {booking.Reference}";
+}
+
+@if (Model.JustBooked)
+{
+    <div class="alert alert-success" role="status">
+        @RestaurantMessages.Booked Votre référence : <strong>@booking.Reference</strong>.
+    </div>
+}
+
+<header class="hb-page-header">
+    <h1 class="hb-page-title">@ViewData["Title"]</h1>
+</header>
+
+<dl class="hb-restaurant-details">
+    <div>
+        <dt>Statut</dt>
+        <dd><span class="badge @DisplayFormat.RestaurantStatusBadge(booking.Status)">@DisplayFormat.RestaurantStatus(booking.Status)</span></dd>
+    </div>
+    <div>
+        <dt>Date</dt>
+        <dd><time datetime="@booking.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@DisplayFormat.Date(booking.Date)</time></dd>
+    </div>
+    <div>
+        <dt>Créneau</dt>
+        <dd>@DisplayFormat.RestaurantSlot(booking.StartTime)</dd>
+    </div>
+    <div>
+        <dt>Convives</dt>
+        <dd>@DisplayFormat.Persons(booking.PartySize)</dd>
+    </div>
+    <div>
+        <dt>Table</dt>
+        <dd>@booking.TableName</dd>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(booking.Notes))
+    {
+        <div>
+            <dt>Précisions</dt>
+            <dd>@booking.Notes</dd>
+        </div>
+    }
+    <div>
+        <dt>Réservée le</dt>
+        <dd>@DisplayFormat.DateTimeUtc(booking.CreatedAtUtc)</dd>
+    </div>
+</dl>
+
+<div class="hb-spa-request-actions">
+    @if (Model.CanCancel)
+    {
+        <form asp-action="Cancel" asp-route-id="@booking.Id" method="post" asp-antiforgery="true">
+            <button type="submit" class="btn btn-outline-secondary">Annuler cette réservation</button>
+        </form>
+    }
+    <a class="hb-link-quiet" asp-action="MyBookings">Mes tables réservées</a>
+    <a class="hb-link-quiet" asp-action="Index">Réserver une autre table</a>
+</div>
+
+@if (!Model.CanCancel && booking.Status == HotelBooking.Domain.Enums.RestaurantBookingStatus.Confirmed)
+{
+    <p class="hb-note">
+        L'annulation en ligne n'est plus possible moins de @RestaurantRules.CancellationNoticeHours heures avant l'heure prévue : appelez l'hôtel.
+    </p>
+}

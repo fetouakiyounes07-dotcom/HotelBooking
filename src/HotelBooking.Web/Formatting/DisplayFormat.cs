@@ -111,4 +111,26 @@ public static class DisplayFormat
         SpaRequestStatus.Cancelled => "bg-secondary",
         _ => "bg-light text-dark"
     };
+
+    /// <summary>Nombre de personnes : « 1 personne », « 4 personnes ».</summary>
+    public static string Persons(int count) => count > 1 ? $"{count} personnes" : $"{count} personne";
+
+    /// <summary>Créneau du restaurant, début et fin : « 19:30 – 21:00 ».</summary>
+    public static string RestaurantSlot(TimeOnly start)
+        => $"{Time(start)} – {Time(Domain.Rules.RestaurantRules.SlotEnd(start))}";
+
+    public static string RestaurantStatus(RestaurantBookingStatus status) => status switch
+    {
+        RestaurantBookingStatus.Confirmed => "Confirmée",
+        RestaurantBookingStatus.Cancelled => "Annulée",
+        _ => status.ToString()
+    };
+
+    /// <summary>Classes de badge (Bootstrap 5.1) : blanc sur #198754 (4,53:1), sur #6c757d (4,69:1).</summary>
+    public static string RestaurantStatusBadge(RestaurantBookingStatus status) => status switch
+    {
+        RestaurantBookingStatus.Confirmed => "bg-success",
+        RestaurantBookingStatus.Cancelled => "bg-secondary",
+        _ => "bg-light text-dark"
+    };
 }

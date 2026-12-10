@@ -92,6 +92,21 @@ public class RestaurantAvailabilityServiceTests : IClassFixture<SqlServerDatabas
     }
 
     [Fact]
+    public async Task Largest_active_table_ignores_inactive_tables()
+    {
+        await using (var db = _fixture.CreateContext())
+        {
+            db.RestaurantTables.Add(new RestaurantTable { Name = "Salon fermé", Capacity = 12, IsActive = false });
+            await db.SaveChangesAsync();
+        }
+
+        await using var context = _fixture.CreateContext();
+        var service = new RestaurantAvailabilityService(context, new FixedTimeProvider(2067));
+
+        (await service.GetLargestActiveTableCapacityAsync()).Should().Be(8);
+    }
+
+    [Fact]
     public async Task Refuses_a_party_larger_than_every_active_table()
     {
         var result = await SearchAsync(new DateOnly(2066, 7, 1), "19:00", 9);

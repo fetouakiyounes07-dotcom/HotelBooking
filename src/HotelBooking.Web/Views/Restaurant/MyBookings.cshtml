@@ -1,0 +1,71 @@
+@using HotelBooking.Web.Formatting
+@using HotelBooking.Web.Models.Restaurant
+@using System.Globalization
+@model RestaurantBookingListViewModel
+@{
+    ViewData["Title"] = "Mes tables réservées";
+    var bookings = Model.Bookings;
+}
+
+@if (Model.SuccessMessage is { } success)
+{
+    <div class="alert alert-success" role="status">@success</div>
+}
+@if (Model.ErrorMessage is { } error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (bookings.TotalCount == 0)
+{
+    <p>Aucune table réservée pour l'instant. Un dîner au riad, peut-être ?</p>
+    <p><a class="btn btn-primary" asp-controller="Restaurant" asp-action="Index">Réserver une table</a></p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle hb-restaurant-bookings">
+            <caption class="visually-hidden">Vos réservations de table, de la plus récente à la plus ancienne</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Référence</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Créneau</th>
+                    <th scope="col">Convives</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var booking in bookings.Items)
+                {
+                    <tr>
+                        <th scope="row">
+                            <a asp-action="Confirmation" asp-route-reference="@booking.Reference">@booking.Reference</a>
+                        </th>
+                        <td><time datetime="@booking.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@DisplayFormat.Date(booking.Date)</time></td>
+                        <td>@DisplayFormat.RestaurantSlot(booking.StartTime)</td>
+                        <td>@DisplayFormat.Persons(booking.PartySize)</td>
+                        <td><span class="badge @DisplayFormat.RestaurantStatusBadge(booking.Status)">@DisplayFormat.RestaurantStatus(booking.Status)</span></td>
+                        <td>
+                            @if (Model.CanCancel(booking))
+                            {
+                                <form asp-action="Cancel" asp-route-id="@booking.Id" method="post" asp-antiforgery="true">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                        Annuler<span class="visually-hidden"> la réservation @booking.Reference</span>
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <partial name="_Pager" model="@(new PagerViewModel(bookings.Page, bookings.TotalPages, "Restaurant", "MyBookings", new Dictionary<string, string>()))" />
+
+    <p class="hb-note"><a class="hb-link-quiet" asp-controller="Restaurant" asp-action="Index">Réserver une autre table</a></p>
+}

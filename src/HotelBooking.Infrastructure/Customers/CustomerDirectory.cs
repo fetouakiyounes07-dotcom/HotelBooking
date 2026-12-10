@@ -19,4 +19,10 @@ public sealed class CustomerDirectory : ICustomerDirectory
             .Where(c => c.UserId == userId)
             .Select(c => (int?)c.Id)
             .SingleOrDefaultAsync(cancellationToken);
+
+    public Task<string?> GetPhoneAsync(int customerId, CancellationToken cancellationToken = default)
+        => _db.Customers.AsNoTracking()
+            .Where(c => c.Id == customerId)
+            .Select(c => (string?)c.Phone)
+            .SingleOrDefaultAsync(cancellationToken);
 }

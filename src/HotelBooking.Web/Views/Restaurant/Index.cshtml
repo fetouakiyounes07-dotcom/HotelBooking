@@ -1,0 +1,115 @@
+@using HotelBooking.Domain.Rules
+@using HotelBooking.Web.Formatting
+@using HotelBooking.Web.Models.Restaurant
+@using System.Globalization
+@model RestaurantBookingViewModel
+@{
+    ViewData["Title"] = "Réserver une table";
+    var serviceStart = DisplayFormat.Time(RestaurantRules.ServiceStart);
+    var serviceEnd = DisplayFormat.Time(RestaurantRules.ServiceEnd);
+    var duration = DisplayFormat.Duration(RestaurantRules.SlotDurationMinutes);
+}
+
+<header class="hb-page-header">
+    <h1 class="hb-page-title">Le restaurant</h1>
+    <p class="hb-page-lead">
+        Service de @serviceStart à @serviceEnd. La table vous est gardée @duration.
+    </p>
+</header>
+
+<section class="hb-spa-request hb-restaurant-form" aria-labelledby="restaurant-form-title">
+    <h2 id="restaurant-form-title" class="hb-spa-request-title">@ViewData["Title"]</h2>
+    <p id="restaurant-form-intro" class="hb-spa-request-intro">
+        Choisissez un jour, une heure et le nombre de convives : nous vous attribuons une table.
+        Vous pourrez annuler en ligne jusqu'à @RestaurantRules.CancellationNoticeHours heures avant l'heure prévue.
+    </p>
+
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+    <form asp-action="Index" method="post" asp-antiforgery="true" novalidate
+          aria-describedby="restaurant-form-intro" class="hb-spa-request-form">
+        <div class="hb-spa-request-when">
+            <div>
+                <label asp-for="Date" class="form-label"></label>
+                <input asp-for="Date" type="date" class="form-control"
+                       min="@Model.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
+                       aria-required="true" autocomplete="off" />
+                <span asp-validation-for="Date" class="text-danger"></span>
+            </div>
+            <div>
+                <label asp-for="StartTime" class="form-label"></label>
+                <select asp-for="StartTime" class="form-select" aria-required="true" aria-describedby="restaurant-time-hint">
+                    <option value="">Choisir une heure</option>
+                    @foreach (var slot in RestaurantBookingViewModel.Slots)
+                    {
+                        var value = slot.ToString("HH:mm", CultureInfo.InvariantCulture);
+                        if (Model.StartTime == slot)
+                        {
+                            <option value="@value" selected>@DisplayFormat.RestaurantSlot(slot)</option>
+                        }
+                        else
+                        {
+                            <option value="@value">@DisplayFormat.RestaurantSlot(slot)</option>
+                        }
+                    }
+                </select>
+                <span id="restaurant-time-hint" class="form-text">Un créneau toutes les @RestaurantRules.SlotStepMinutes minutes.</span>
+                <span asp-validation-for="StartTime" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3 hb-restaurant-party">
+            <label asp-for="PartySize" class="form-label"></label>
+            @if (Model.MaxPartySize is { } maxPartySize)
+            {
+                @* Même borne et même message côté navigateur (validation discrète) que côté serveur. *@
+                <input asp-for="PartySize" type="number" class="form-control"
+                       step="1" inputmode="numeric" aria-required="true" aria-describedby="restaurant-party-hint"
+                       data-val-range="@RestaurantMessages.PartySizeOutOfRange(maxPartySize)"
+                       data-val-range-min="1" data-val-range-max="@maxPartySize" />
+                <span id="restaurant-party-hint" class="form-text">
+                    Jusqu'à @maxPartySize personnes. Au-delà, contactez l'hôtel.
+                </span>
+            }
+            else
+            {
+                <input asp-for="PartySize" type="number" class="form-control"
+                       step="1" inputmode="numeric" aria-required="true" aria-describedby="restaurant-party-hint" />
+                <span id="restaurant-party-hint" class="form-text">
+                    Pour réserver, contactez l'hôtel.
+                </span>
+            }
+            <span asp-validation-for="PartySize" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Notes" class="form-label"></label>
+            <textarea asp-for="Notes" class="form-control" rows="4" maxlength="@RestaurantRules.MaxNotesLength"
+                      aria-describedby="restaurant-notes-hint"></textarea>
+            <span id="restaurant-notes-hint" class="form-text">
+                Allergies, chaise haute, occasion particulière… @RestaurantRules.MaxNotesLength caractères maximum.
+            </span>
+            <span asp-validation-for="Notes" class="text-danger"></span>
+        </div>
+
+        <p class="hb-restaurant-phone">
+            @if (string.IsNullOrWhiteSpace(Model.ContactPhone))
+            {
+                <text>Aucun téléphone n'est enregistré sur votre fiche client : la réception pourra l'ajouter.</text>
+            }
+            else
+            {
+                <text>En cas d'imprévu, nous vous appellerons au <span class="hb-restaurant-phone-number">@Model.ContactPhone</span>, le numéro de votre fiche client.</text>
+            }
+        </p>
+
+        <div class="hb-spa-request-actions">
+            <button type="submit" class="btn btn-primary">Réserver la table</button>
+            <a class="hb-link-quiet" asp-action="MyBookings">Mes tables réservées</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

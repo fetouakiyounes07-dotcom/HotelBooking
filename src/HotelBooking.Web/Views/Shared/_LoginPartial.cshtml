@@ -22,6 +22,10 @@
                 <a class="nav-link" asp-controller="Spa" asp-action="MyRequests"
                    aria-current="@AriaCurrent("Spa", "MyRequests")"><span class="visually-hidden">Mes demandes de </span>Soins</a>
             </li>
+            <li class="nav-item">
+                <a class="nav-link" asp-controller="Restaurant" asp-action="MyBookings"
+                   aria-current="@AriaCurrent("Restaurant", "MyBookings")"><span class="visually-hidden">Mes </span>Tables<span class="visually-hidden"> réservées</span></a>
+            </li>
         }
         <li class="nav-item dropdown hb-nav-account">
             <button type="button" id="hb-account-toggle" class="nav-link btn btn-link dropdown-toggle"
