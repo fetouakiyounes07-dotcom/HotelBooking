@@ -33,28 +33,28 @@ public class SpaServiceConfiguration : IEntityTypeConfiguration<SpaService>
 
         builder.HasIndex(s => new { s.CategoryId, s.Name }).IsUnique();
 
-        // Seed provisoire : 2 prestations par catégorie, intitulés, descriptions et tarifs « à compléter ».
+        // Catalogue réel du spa, tarifs en dirhams (MAD). Les identifiants 1 à 5 gardent leur catégorie.
         builder.HasData(
-            Service(1, SeedData.SpaMassagesId, "Massage 1 (à compléter)", 60),
-            Service(2, SeedData.SpaMassagesId, "Massage 2 (à compléter)", 90),
-            Service(3, SeedData.SpaHammamsId, "Hammam 1 (à compléter)", 45),
-            Service(4, SeedData.SpaHammamsId, "Hammam 2 (à compléter)", 60),
-            Service(5, SeedData.SpaFaceBodyId, "Soin 1 (à compléter)", 60),
-            Service(6, SeedData.SpaFaceBodyId, "Soin 2 (à compléter)", 75),
-            Service(7, SeedData.SpaHairBeautyId, "Prestation beauté 1 (à compléter)", 30),
-            Service(8, SeedData.SpaHairBeautyId, "Prestation beauté 2 (à compléter)", 60),
-            Service(9, SeedData.SpaSportsId, "Activité 1 (à compléter)", 45),
-            Service(10, SeedData.SpaSportsId, "Activité 2 (à compléter)", 60));
+            Service(1, SeedData.SpaMassagesId, "Massage Relaxant à l'Huile d'Argan", 60, 550m,
+                "Massage du corps entier aux huiles essentielles de fleur d'oranger."),
+            Service(2, SeedData.SpaMassagesId, "Massage Tonifiant Deep Tissue", 60, 650m,
+                "Massage profond ciblé sur les tensions musculaires."),
+            Service(3, SeedData.SpaHammamsId, "Hammam Traditionnel Marocain", 45, 350m,
+                "Gommage au savon noir beldi, gant de kessa et ghassoul."),
+            Service(4, SeedData.SpaHammamsId, "Rituel Royal Hammam & Massage", 90, 750m,
+                "Hammam complet suivi d'un massage relaxant à l'huile d'argan chaude."),
+            Service(5, SeedData.SpaFaceBodyId, "Soin du Visage Éclat Orient", 50, 480m,
+                "Nettoyage doux, masque d'argile blanche et massage à l'eau de rose."));
     }
 
-    private static SpaService Service(int id, int categoryId, string name, int durationMinutes) => new()
+    private static SpaService Service(int id, int categoryId, string name, int durationMinutes, decimal price, string description) => new()
     {
         Id = id,
         CategoryId = categoryId,
         Name = name,
-        Description = SeedData.SpaPlaceholderServiceDescription,
+        Description = description,
         DurationMinutes = durationMinutes,
-        Price = SeedData.SpaPlaceholderPrice,
+        Price = price,
         IsActive = true
     };
 }

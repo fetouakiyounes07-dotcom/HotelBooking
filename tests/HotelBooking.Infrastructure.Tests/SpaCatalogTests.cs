@@ -36,7 +36,7 @@ public class SpaCatalogTests : IClassFixture<SqlServerDatabaseFixture>
     {
         var massages = (await GetCategoriesAsync()).Single(c => c.Name == "Massages");
 
-        massages.Services.Select(s => s.Name).Should().Equal("Massage 1 (à compléter)", "Massage 2 (à compléter)");
+        massages.Services.Select(s => s.Name).Should().Equal("Massage Relaxant à l'Huile d'Argan", "Massage Tonifiant Deep Tissue");
         massages.Services.Should().OnlyContain(s => s.DurationMinutes >= 15 && s.DurationMinutes <= 240 && s.Price >= 0);
     }
 

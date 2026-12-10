@@ -54,7 +54,7 @@ public class SpaBookingRequestRepositoryTests : IClassFixture<SqlServerDatabaseF
 
         result.Succeeded.Should().BeTrue();
         result.Request!.Status.Should().Be(SpaRequestStatus.Pending);
-        result.Request.ServiceName.Should().Be("Massage 1 (à compléter)");
+        result.Request.ServiceName.Should().Be("Massage Relaxant à l'Huile d'Argan");
         result.Request.CategoryName.Should().Be("Massages");
 
         await using var db = _fixture.CreateContext();

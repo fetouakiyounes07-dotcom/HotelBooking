@@ -18,7 +18,7 @@ public class SpaCategoryConfiguration : IEntityTypeConfiguration<SpaCategory>
         builder.HasIndex(c => c.Name).IsUnique();
         builder.HasIndex(c => c.SortOrder);
 
-        // Seed provisoire : noms de catégories définitifs, descriptions « à compléter ».
+        // Noms définitifs ; aucune description de catégorie n'est fournie pour l'instant.
         builder.HasData(
             Category(SeedData.SpaMassagesId, "Massages", 10),
             Category(SeedData.SpaHammamsId, "Hammams", 20),
@@ -32,6 +32,6 @@ public class SpaCategoryConfiguration : IEntityTypeConfiguration<SpaCategory>
         Id = id,
         Name = name,
         SortOrder = sortOrder,
-        Description = SeedData.SpaPlaceholderCategoryDescription
+        Description = null
     };
 }

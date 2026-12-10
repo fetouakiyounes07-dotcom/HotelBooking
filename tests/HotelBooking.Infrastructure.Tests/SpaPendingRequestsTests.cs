@@ -9,7 +9,7 @@ namespace HotelBooking.Infrastructure.Tests;
 
 /// <summary>
 /// Liste des demandes en attente pour le back-office. Base propre à la classe : aucune autre demande que
-/// celles créées ici. S'appuie sur le seed : prestations du spa 1 (« Massage 1 (à compléter) ») et suivantes.
+/// celles créées ici. S'appuie sur le seed : prestations du spa 1 (« Massage Relaxant à l'Huile d'Argan ») et suivantes.
 /// </summary>
 public class SpaPendingRequestsTests : IClassFixture<SqlServerDatabaseFixture>, IAsyncLifetime
 {
@@ -119,7 +119,7 @@ public class SpaPendingRequestsTests : IClassFixture<SqlServerDatabaseFixture>, 
         item.RequestedTime.Should().Be(new TimeOnly(14, 30));
         item.CustomerId.Should().Be(_customerId);
         item.CustomerName.Should().Be("Alice Durand");
-        item.ServiceName.Should().Be("Massage 1 (à compléter)");
+        item.ServiceName.Should().Be("Massage Relaxant à l'Huile d'Argan");
         item.DurationMinutes.Should().BePositive();
         item.Notes.Should().Be("Pression douce");
     }

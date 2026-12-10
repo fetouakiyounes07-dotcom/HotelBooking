@@ -16,7 +16,7 @@ namespace HotelBooking.Infrastructure.Tests;
 
 /// <summary>
 /// Confirmation et refus d'une demande de soin, puis e-mail au client.
-/// S'appuie sur le seed (prestation 1 « Massage 1 (à compléter) ») ; chaque test crée son client, sa demande
+/// S'appuie sur le seed (prestation 1 « Massage Relaxant à l'Huile d'Argan ») ; chaque test crée son client, sa demande
 /// et son compte du personnel. La base est partagée par la classe.
 /// </summary>
 public class SpaRequestDecisionTests : IClassFixture<SqlServerDatabaseFixture>
@@ -247,7 +247,7 @@ public class SpaRequestDecisionTests : IClassFixture<SqlServerDatabaseFixture>
         message.To.Should().Be(email);
         message.Subject.Should().Be("Votre demande de soin est confirmée");
         message.Body.Should().Contain("Bonjour Alice Durand,")
-            .And.Contain("Soin : Massage 1 (à compléter)")
+            .And.Contain("Soin : Massage Relaxant à l'Huile d'Argan")
             .And.Contain("Date : 15 décembre 2026")
             .And.Contain("Heure : 14:30")
             .And.NotContain("Motif")
@@ -269,7 +269,7 @@ public class SpaRequestDecisionTests : IClassFixture<SqlServerDatabaseFixture>
         var message = sender.Sent.Should().ContainSingle().Subject;
         message.To.Should().Be(email);
         message.Subject.Should().Be("Votre demande de soin n'a pas pu être acceptée");
-        message.Body.Should().Contain("Soin : Massage 1 (à compléter)")
+        message.Body.Should().Contain("Soin : Massage Relaxant à l'Huile d'Argan")
             .And.Contain("Date : 15 décembre 2026")
             .And.Contain("Heure : 14:30")
             .And.Contain("Motif : Praticienne absente ce jour-là");

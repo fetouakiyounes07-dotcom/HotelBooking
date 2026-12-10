@@ -4,7 +4,7 @@ using HotelBooking.Web.Formatting;
 
 namespace HotelBooking.Web.Tests;
 
-/// <summary>Pages Spa et Category : un tarif nul s'affiche « Sur demande », jamais « 0,00 € ».</summary>
+/// <summary>Pages Spa et Category : un tarif nul s'affiche « Sur demande », jamais « 0,00 ».</summary>
 public sealed class SpaPriceDisplayTests
 {
     [Theory]
@@ -21,11 +21,11 @@ public sealed class SpaPriceDisplayTests
     [Theory]
     [InlineData("0.01")]
     [InlineData("85.50")]
-    public void SpaPrice_positive_is_shown_in_euros(string price)
+    public void SpaPrice_positive_is_shown_in_dirhams(string price)
     {
         var amount = decimal.Parse(price, System.Globalization.CultureInfo.InvariantCulture);
 
-        DisplayFormat.SpaPrice(amount).Should().Be(DisplayFormat.Euros(amount));
+        DisplayFormat.SpaPrice(amount).Should().Be(DisplayFormat.Dirhams(amount));
     }
 
     /// <summary>

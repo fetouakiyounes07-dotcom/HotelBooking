@@ -854,35 +854,30 @@ namespace HotelBooking.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = 1,
-                            Description = "Présentation de la catégorie à compléter (texte provisoire).",
                             Name = "Massages",
                             SortOrder = 10
                         },
                         new
                         {
                             Id = 2,
-                            Description = "Présentation de la catégorie à compléter (texte provisoire).",
                             Name = "Hammams",
                             SortOrder = 20
                         },
                         new
                         {
                             Id = 3,
-                            Description = "Présentation de la catégorie à compléter (texte provisoire).",
                             Name = "Soins du visage et du corps",
                             SortOrder = 30
                         },
                         new
                         {
                             Id = 4,
-                            Description = "Présentation de la catégorie à compléter (texte provisoire).",
                             Name = "Coiffure et beauté",
                             SortOrder = 40
                         },
                         new
                         {
                             Id = 5,
-                            Description = "Présentation de la catégorie à compléter (texte provisoire).",
                             Name = "Activités sportives",
                             SortOrder = 50
                         });
@@ -937,101 +932,51 @@ namespace HotelBooking.Infrastructure.Persistence.Migrations
                         {
                             Id = 1,
                             CategoryId = 1,
-                            Description = "Description à compléter (texte provisoire).",
+                            Description = "Massage du corps entier aux huiles essentielles de fleur d'oranger.",
                             DurationMinutes = 60,
                             IsActive = true,
-                            Name = "Massage 1 (à compléter)",
-                            Price = 0.00m
+                            Name = "Massage Relaxant à l'Huile d'Argan",
+                            Price = 550m
                         },
                         new
                         {
                             Id = 2,
                             CategoryId = 1,
-                            Description = "Description à compléter (texte provisoire).",
-                            DurationMinutes = 90,
+                            Description = "Massage profond ciblé sur les tensions musculaires.",
+                            DurationMinutes = 60,
                             IsActive = true,
-                            Name = "Massage 2 (à compléter)",
-                            Price = 0.00m
+                            Name = "Massage Tonifiant Deep Tissue",
+                            Price = 650m
                         },
                         new
                         {
                             Id = 3,
                             CategoryId = 2,
-                            Description = "Description à compléter (texte provisoire).",
+                            Description = "Gommage au savon noir beldi, gant de kessa et ghassoul.",
                             DurationMinutes = 45,
                             IsActive = true,
-                            Name = "Hammam 1 (à compléter)",
-                            Price = 0.00m
+                            Name = "Hammam Traditionnel Marocain",
+                            Price = 350m
                         },
                         new
                         {
                             Id = 4,
                             CategoryId = 2,
-                            Description = "Description à compléter (texte provisoire).",
-                            DurationMinutes = 60,
+                            Description = "Hammam complet suivi d'un massage relaxant à l'huile d'argan chaude.",
+                            DurationMinutes = 90,
                             IsActive = true,
-                            Name = "Hammam 2 (à compléter)",
-                            Price = 0.00m
+                            Name = "Rituel Royal Hammam & Massage",
+                            Price = 750m
                         },
                         new
                         {
                             Id = 5,
                             CategoryId = 3,
-                            Description = "Description à compléter (texte provisoire).",
-                            DurationMinutes = 60,
+                            Description = "Nettoyage doux, masque d'argile blanche et massage à l'eau de rose.",
+                            DurationMinutes = 50,
                             IsActive = true,
-                            Name = "Soin 1 (à compléter)",
-                            Price = 0.00m
-                        },
-                        new
-                        {
-                            Id = 6,
-                            CategoryId = 3,
-                            Description = "Description à compléter (texte provisoire).",
-                            DurationMinutes = 75,
-                            IsActive = true,
-                            Name = "Soin 2 (à compléter)",
-                            Price = 0.00m
-                        },
-                        new
-                        {
-                            Id = 7,
-                            CategoryId = 4,
-                            Description = "Description à compléter (texte provisoire).",
-                            DurationMinutes = 30,
-                            IsActive = true,
-                            Name = "Prestation beauté 1 (à compléter)",
-                            Price = 0.00m
-                        },
-                        new
-                        {
-                            Id = 8,
-                            CategoryId = 4,
-                            Description = "Description à compléter (texte provisoire).",
-                            DurationMinutes = 60,
-                            IsActive = true,
-                            Name = "Prestation beauté 2 (à compléter)",
-                            Price = 0.00m
-                        },
-                        new
-                        {
-                            Id = 9,
-                            CategoryId = 5,
-                            Description = "Description à compléter (texte provisoire).",
-                            DurationMinutes = 45,
-                            IsActive = true,
-                            Name = "Activité 1 (à compléter)",
-                            Price = 0.00m
-                        },
-                        new
-                        {
-                            Id = 10,
-                            CategoryId = 5,
-                            Description = "Description à compléter (texte provisoire).",
-                            DurationMinutes = 60,
-                            IsActive = true,
-                            Name = "Activité 2 (à compléter)",
-                            Price = 0.00m
+                            Name = "Soin du Visage Éclat Orient",
+                            Price = 480m
                         });
                 });
 

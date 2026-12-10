@@ -4,7 +4,7 @@ using HotelBooking.Domain.Enums;
 namespace HotelBooking.Web.Formatting;
 
 /// <summary>
-/// Formats d'affichage du front-office (fr-FR, euros), appliqués dans les vues sans changer
+/// Formats d'affichage du front-office (fr-FR ; euros pour les chambres, dirhams pour le spa), appliqués dans les vues sans changer
 /// la culture de la requête (la liaison des dates reste au format ISO yyyy-MM-dd).
 /// </summary>
 public static class DisplayFormat
@@ -17,7 +17,13 @@ public static class DisplayFormat
     public const string OnRequest = "Sur demande";
 
     /// <summary>Tarif d'une prestation du spa : « Sur demande » si le prix est 0, sinon le montant en euros.</summary>
-    public static string SpaPrice(decimal price) => price == 0m ? OnRequest : Euros(price);
+    public static string SpaPrice(decimal price) => price == 0m ? OnRequest : Dirhams(price);
+
+    /// <summary>Montant en dirhams marocains (MAD), entier si possible : « 350 MAD ».</summary>
+    public static string Dirhams(decimal amount)
+        => amount == decimal.Truncate(amount)
+            ? string.Create(French, $"{amount:N0} MAD")
+            : string.Create(French, $"{amount:N2} MAD");
 
     public static string Date(DateOnly date) => date.ToString("d MMMM yyyy", French);
 
