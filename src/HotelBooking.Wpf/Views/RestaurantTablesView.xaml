@@ -1,0 +1,121 @@
+<UserControl x:Class="HotelBooking.Wpf.Views.RestaurantTablesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:HotelBooking.Wpf.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:RestaurantTablesViewModel}"
+             d:DesignHeight="650" d:DesignWidth="1000">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- En-tête -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <Button DockPanel.Dock="Right" Content="_Actualiser" Command="{Binding RefreshCommand}"
+                    Padding="12,4" VerticalAlignment="Center" />
+            <StackPanel>
+                <TextBlock Text="Tables du restaurant" FontSize="22" FontWeight="SemiBold" Foreground="#2F3A33" />
+                <TextBlock Text="{Binding CountLabel}" Foreground="#5C665F" Margin="0,2,0,0" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Messages -->
+        <StackPanel Grid.Row="1">
+            <Border Background="#E8F3EA" BorderBrush="#3D7A4C" BorderThickness="1" CornerRadius="4"
+                    Padding="10,8" Margin="0,0,0,12"
+                    Visibility="{Binding HasStatus, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Foreground="#1F4D2B"
+                           AutomationProperties.LiveSetting="Polite" />
+            </Border>
+            <Border Background="#FBEAEA" BorderBrush="#C9473F" BorderThickness="1" CornerRadius="4"
+                    Padding="10,8" Margin="0,0,0,12"
+                    Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" Foreground="#8A231D"
+                           AutomationProperties.LiveSetting="Assertive" />
+            </Border>
+        </StackPanel>
+
+        <!-- Liste et formulaire -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="20" />
+                <ColumnDefinition Width="320" />
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0">
+                <DataGrid ItemsSource="{Binding Tables}" SelectedItem="{Binding SelectedTable, Mode=TwoWay}"
+                          AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
+                          CanUserSortColumns="False" CanUserReorderColumns="False" HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E6E1D8"
+                          RowHeaderWidth="0" Background="White" BorderBrush="#D9D4CA"
+                          AutomationProperties.Name="Tables du restaurant">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Nom" Binding="{Binding Name}" Width="100" />
+                        <DataGridTextColumn Header="Couverts" Binding="{Binding Capacity}" Width="90" />
+                        <DataGridCheckBoxColumn Header="Disponible" Binding="{Binding IsActive}" Width="100" />
+                        <DataGridTextColumn Header="Réservations à venir" Binding="{Binding UpcomingBookingCount}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock Text="Aucune table enregistrée." HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Foreground="#5C665F"
+                           Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
+            </Grid>
+
+            <Border Grid.Column="2" Padding="16" Background="White" BorderBrush="#D9D4CA" BorderThickness="1"
+                    CornerRadius="6" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Text="{Binding FormTitle}" FontSize="16" FontWeight="SemiBold" Foreground="#2F3A33"
+                               Margin="0,0,0,12" />
+
+                    <Label Content="_Nom" Target="{Binding ElementName=NameBox}" Padding="0,0,0,4" />
+                    <TextBox x:Name="NameBox" Text="{Binding TableName, UpdateSourceTrigger=PropertyChanged}"
+                             MaxLength="{Binding NameMaxLength, Mode=OneWay}" Padding="6,4" />
+                    <TextBlock Text="{Binding NameError}" Foreground="#8A231D" TextWrapping="Wrap" Margin="0,2,0,8" />
+
+                    <Label Content="_Capacité (couverts)" Target="{Binding ElementName=CapacityBox}" Padding="0,0,0,4" />
+                    <TextBox x:Name="CapacityBox" Text="{Binding CapacityText, UpdateSourceTrigger=PropertyChanged}"
+                             Padding="6,4" />
+                    <TextBlock Text="{Binding CapacityError}" Foreground="#8A231D" TextWrapping="Wrap" Margin="0,2,0,12" />
+
+                    <Button Content="_Enregistrer" Command="{Binding SaveCommand}" Padding="16,6" Margin="0,0,0,8" />
+                    <Button Content="_Nouvelle table" Command="{Binding NewCommand}" Padding="16,6" Margin="0,0,0,8" />
+                    <Button Content="{Binding ToggleActiveLabel}" Command="{Binding ToggleActiveCommand}"
+                            Padding="16,6" Margin="0,0,0,8"
+                            Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}}" />
+                    <Button Content="_Supprimer" Command="{Binding DeleteCommand}" Padding="16,6"
+                            Foreground="#8A231D"
+                            Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Réservations à venir de la table sélectionnée -->
+        <Border Grid.Row="3" Margin="0,16,0,0" Padding="16" Background="White"
+                BorderBrush="#D9D4CA" BorderThickness="1" CornerRadius="6"
+                Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel>
+                <TextBlock Text="{Binding UpcomingBookingsLabel}" FontWeight="SemiBold" Foreground="#2F3A33" Margin="0,0,0,8" />
+                <DataGrid ItemsSource="{Binding UpcomingBookings}" AutoGenerateColumns="False" IsReadOnly="True"
+                          CanUserSortColumns="False" HeadersVisibility="Column" RowHeaderWidth="0"
+                          MaxHeight="180" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E6E1D8"
+                          Background="White" BorderBrush="#D9D4CA"
+                          AutomationProperties.Name="Réservations à venir de la table">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Date" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="110" />
+                        <DataGridTextColumn Header="Heure" Binding="{Binding StartTime, StringFormat=HH\\:mm}" Width="80" />
+                        <DataGridTextColumn Header="Référence" Binding="{Binding Reference}" Width="130" />
+                        <DataGridTextColumn Header="Couverts" Binding="{Binding PartySize}" Width="90" />
+                        <DataGridTextColumn Header="Client" Binding="{Binding CustomerName}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

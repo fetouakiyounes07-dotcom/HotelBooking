@@ -5,13 +5,15 @@ using Microsoft.Extensions.Logging;
 namespace HotelBooking.Wpf.ViewModels;
 
 /// <summary>
-/// Fenêtre principale : écran de connexion tant que personne n'est connecté, puis écran « Demandes de soins ».
-/// Chaque connexion repart de ViewModels neufs (aucune donnée de la session précédente ne reste affichée).
+/// Fenêtre principale : écran de connexion tant que personne n'est connecté, puis les écrans du personnel
+/// (demandes de soins, tables du restaurant). Chaque écran repart de ViewModels neufs : aucune donnée
+/// de la session précédente ne reste affichée.
 /// </summary>
 public sealed class MainViewModel : ObservableObject
 {
     private readonly Func<LoginViewModel> _createLogin;
     private readonly Func<SpaRequestsViewModel> _createSpaRequests;
+    private readonly Func<RestaurantTablesViewModel> _createRestaurantTables;
     private readonly IStaffSession _session;
     private readonly ILogger<MainViewModel> _logger;
 
@@ -20,21 +22,27 @@ public sealed class MainViewModel : ObservableObject
     public MainViewModel(
         Func<LoginViewModel> createLogin,
         Func<SpaRequestsViewModel> createSpaRequests,
+        Func<RestaurantTablesViewModel> createRestaurantTables,
         IStaffSession session,
         ILogger<MainViewModel> logger)
     {
         _createLogin = createLogin;
         _createSpaRequests = createSpaRequests;
+        _createRestaurantTables = createRestaurantTables;
         _session = session;
         _logger = logger;
 
         LogoutCommand = new RelayCommand(Logout, () => IsSignedIn);
+        ShowSpaRequestsCommand = new RelayCommand(ShowSpaRequests, () => IsSignedIn);
+        ShowRestaurantTablesCommand = new RelayCommand(ShowRestaurantTables, () => IsSignedIn);
         ShowLogin();
     }
 
     public RelayCommand LogoutCommand { get; }
+    public RelayCommand ShowSpaRequestsCommand { get; }
+    public RelayCommand ShowRestaurantTablesCommand { get; }
 
-    /// <summary>ViewModel de l'écran affiché (LoginViewModel ou SpaRequestsViewModel).</summary>
+    /// <summary>ViewModel de l'écran affiché.</summary>
     public ObservableObject CurrentView
     {
         get => _currentView;
@@ -45,8 +53,35 @@ public sealed class MainViewModel : ObservableObject
 
     public string? StaffDisplayName => _session.Current?.DisplayName;
 
-    /// <summary>Tâche du premier chargement de la liste après connexion (attendue par les tests).</summary>
+    /// <summary>Tâche du premier chargement de la liste des demandes (attendue par les tests).</summary>
     public Task SpaRequestsLoading { get; private set; } = Task.CompletedTask;
+
+    /// <summary>Tâche du premier chargement des tables (attendue par les tests).</summary>
+    public Task RestaurantTablesLoading { get; private set; } = Task.CompletedTask;
+
+    public void ShowSpaRequests()
+    {
+        if (!IsSignedIn)
+        {
+            return;
+        }
+
+        var screen = _createSpaRequests();
+        CurrentView = screen;
+        SpaRequestsLoading = screen.LoadAsync(1);
+    }
+
+    public void ShowRestaurantTables()
+    {
+        if (!IsSignedIn)
+        {
+            return;
+        }
+
+        var screen = _createRestaurantTables();
+        CurrentView = screen;
+        RestaurantTablesLoading = screen.LoadAsync();
+    }
 
     private void ShowLogin()
     {
@@ -68,10 +103,8 @@ public sealed class MainViewModel : ObservableObject
             login.SignedIn -= OnSignedIn;
         }
 
-        var spaRequests = _createSpaRequests();
-        CurrentView = spaRequests;
+        ShowSpaRequests();
         RaiseSessionChanged();
-        SpaRequestsLoading = spaRequests.LoadAsync(1);
     }
 
     private void Logout()
@@ -87,5 +120,7 @@ public sealed class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(IsSignedIn));
         OnPropertyChanged(nameof(StaffDisplayName));
         LogoutCommand.RaiseCanExecuteChanged();
+        ShowSpaRequestsCommand.RaiseCanExecuteChanged();
+        ShowRestaurantTablesCommand.RaiseCanExecuteChanged();
     }
 }

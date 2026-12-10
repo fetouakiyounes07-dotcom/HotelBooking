@@ -144,11 +144,13 @@ public sealed class TestHost : IDisposable
         services.AddSingleton<IUserAccountService>(Accounts);
         services.AddSingleton<ISpaBookingRequestRepository>(SpaBackOffice);
         services.AddSingleton<ISpaRequestDecisionService>(SpaBackOffice);
+        services.AddSingleton<HotelBooking.Application.Abstractions.IRestaurantTableManagement>(RestaurantTables);
         Provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
     }
 
     public FakeUserAccountService Accounts { get; } = new();
     public FakeSpaBackOffice SpaBackOffice { get; } = new();
+    public FakeRestaurantTables RestaurantTables { get; } = new();
     public StaffSession Session { get; } = new();
     public ServiceProvider Provider { get; }
     public IServiceScopeFactory ScopeFactory => Provider.GetRequiredService<IServiceScopeFactory>();

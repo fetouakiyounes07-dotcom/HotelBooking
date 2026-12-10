@@ -38,6 +38,7 @@ public static class DependencyInjection
         services.AddScoped<IRestaurantReferenceGenerator, SqlReferenceGenerator>();
         services.AddScoped<IRestaurantAvailabilityService, RestaurantAvailabilityService>();
         services.AddScoped<IRestaurantBookingService, RestaurantBookingService>();
+        services.AddScoped<IRestaurantTableManagement, RestaurantTableManagement>();
         services.AddScoped<IRoomCatalog, RoomCatalog>();
         services.AddScoped<ISpaCatalog, SpaCatalog>();
         services.AddScoped<ISpaBookingRequestRepository, SpaBookingRequestRepository>();
