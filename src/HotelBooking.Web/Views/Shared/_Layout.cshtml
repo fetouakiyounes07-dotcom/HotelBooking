@@ -66,6 +66,10 @@
                                aria-current="@AriaCurrent("Restaurant", "Index")">Le restaurant</a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Gnaoua"
+                               aria-current="@AriaCurrent("Home", "Gnaoua")">Soirées Gnaoua</a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy"
                                aria-current="@AriaCurrent("Home", "Privacy")">Confidentialité</a>
                         </li>
@@ -103,6 +107,7 @@
                         <li><a asp-area="" asp-controller="Spa" asp-action="Index">Spa</a></li>
                         <li><a asp-area="" asp-controller="Restaurant" asp-action="Index">Restaurant</a></li>
                         <li><a asp-area="" asp-controller="Reservations" asp-action="Index">Mes réservations</a></li>
+                        <li><a asp-area="" asp-controller="Home" asp-action="Gnaoua">Soirées Gnaoua</a></li>
                         <li><a asp-area="" asp-controller="Home" asp-action="Privacy">Confidentialité</a></li>
                     </ul>
                 </nav>
