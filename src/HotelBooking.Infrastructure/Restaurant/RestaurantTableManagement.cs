@@ -10,7 +10,8 @@ using Microsoft.EntityFrameworkCore;
 namespace HotelBooking.Infrastructure.Restaurant;
 
 /// <summary>
-/// Gestion des tables du restaurant. Une table qui a reçu des réservations ne se supprime pas : elle se désactive.
+/// Gestion des tables du restaurant, réservée aux comptes Admin actifs (vérifié en base à chaque opération).
+/// Une table qui a reçu des réservations ne se supprime pas : elle se désactive.
 /// « À venir » = réservations confirmées dont la date est aujourd'hui ou plus tard (date locale de l'hôtel).
 /// </summary>
 public sealed class RestaurantTableManagement : IRestaurantTableManagement
@@ -24,8 +25,14 @@ public sealed class RestaurantTableManagement : IRestaurantTableManagement
         _timeProvider = timeProvider;
     }
 
-    public async Task<IReadOnlyList<RestaurantTableDto>> GetTablesAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<RestaurantTableDto>> GetTablesAsync(
+        int staffUserId, CancellationToken cancellationToken = default)
     {
+        if (!await IsAdministratorAsync(staffUserId, cancellationToken))
+        {
+            return Array.Empty<RestaurantTableDto>();
+        }
+
         var today = _timeProvider.HotelToday();
         return await _db.RestaurantTables.AsNoTracking()
             .OrderBy(t => t.Name)
@@ -43,8 +50,13 @@ public sealed class RestaurantTableManagement : IRestaurantTableManagement
     }
 
     public async Task<IReadOnlyList<RestaurantTableBookingDto>> GetUpcomingBookingsAsync(
-        int tableId, CancellationToken cancellationToken = default)
+        int staffUserId, int tableId, CancellationToken cancellationToken = default)
     {
+        if (!await IsAdministratorAsync(staffUserId, cancellationToken))
+        {
+            return Array.Empty<RestaurantTableBookingDto>();
+        }
+
         var today = _timeProvider.HotelToday();
         return await _db.RestaurantBookings.AsNoTracking()
             .Where(b => b.RestaurantTableId == tableId
@@ -64,9 +76,13 @@ public sealed class RestaurantTableManagement : IRestaurantTableManagement
     }
 
     public async Task<RestaurantTableResult> CreateAsync(
-        RestaurantTableRequest request, CancellationToken cancellationToken = default)
+        int staffUserId, RestaurantTableRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if (!await IsAdministratorAsync(staffUserId, cancellationToken))
+        {
+            return RestaurantTableResult.Failure(RestaurantTableError.NotAuthorized);
+        }
 
         var error = Validate(request);
         if (error is not null)
@@ -88,9 +104,13 @@ public sealed class RestaurantTableManagement : IRestaurantTableManagement
     }
 
     public async Task<RestaurantTableResult> UpdateAsync(
-        int tableId, RestaurantTableRequest request, CancellationToken cancellationToken = default)
+        int staffUserId, int tableId, RestaurantTableRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if (!await IsAdministratorAsync(staffUserId, cancellationToken))
+        {
+            return RestaurantTableResult.Failure(RestaurantTableError.NotAuthorized);
+        }
 
         var table = await FindAsync(tableId, cancellationToken);
         if (table is null)
@@ -131,8 +151,13 @@ public sealed class RestaurantTableManagement : IRestaurantTableManagement
     }
 
     public async Task<RestaurantTableResult> SetActiveAsync(
-        int tableId, bool isActive, CancellationToken cancellationToken = default)
+        int staffUserId, int tableId, bool isActive, CancellationToken cancellationToken = default)
     {
+        if (!await IsAdministratorAsync(staffUserId, cancellationToken))
+        {
+            return RestaurantTableResult.Failure(RestaurantTableError.NotAuthorized);
+        }
+
         var table = await FindAsync(tableId, cancellationToken);
         if (table is null)
         {
@@ -154,8 +179,14 @@ public sealed class RestaurantTableManagement : IRestaurantTableManagement
         return RestaurantTableResult.Success(await ToDtoAsync(table, today, cancellationToken));
     }
 
-    public async Task<RestaurantTableResult> DeleteAsync(int tableId, CancellationToken cancellationToken = default)
+    public async Task<RestaurantTableResult> DeleteAsync(
+        int staffUserId, int tableId, CancellationToken cancellationToken = default)
     {
+        if (!await IsAdministratorAsync(staffUserId, cancellationToken))
+        {
+            return RestaurantTableResult.Failure(RestaurantTableError.NotAuthorized);
+        }
+
         var table = await FindAsync(tableId, cancellationToken);
         if (table is null)
         {
@@ -172,6 +203,11 @@ public sealed class RestaurantTableManagement : IRestaurantTableManagement
 
         return RestaurantTableResult.Success();
     }
+
+    /// <summary>Compte actif, de rôle Admin. Lu en base à chaque opération : un rôle retiré prend effet tout de suite.</summary>
+    private Task<bool> IsAdministratorAsync(int staffUserId, CancellationToken cancellationToken)
+        => _db.Users.AsNoTracking().AnyAsync(
+            u => u.Id == staffUserId && u.IsActive && u.Role == UserRole.Admin, cancellationToken);
 
     private Task<RestaurantTable?> FindAsync(int tableId, CancellationToken cancellationToken)
         => _db.RestaurantTables.SingleOrDefaultAsync(t => t.Id == tableId, cancellationToken);

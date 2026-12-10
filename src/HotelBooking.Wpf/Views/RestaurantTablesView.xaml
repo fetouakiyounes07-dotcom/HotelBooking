@@ -27,6 +27,12 @@
 
         <!-- Messages -->
         <StackPanel Grid.Row="1">
+            <Border Background="#FBF3E4" BorderBrush="#C9953F" BorderThickness="1" CornerRadius="4"
+                    Padding="10,8" Margin="0,0,0,12"
+                    Visibility="{Binding ShowAccessDenied, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding AccessMessage}" TextWrapping="Wrap" Foreground="#5C4A1E"
+                           AutomationProperties.LiveSetting="Polite" />
+            </Border>
             <Border Background="#E8F3EA" BorderBrush="#3D7A4C" BorderThickness="1" CornerRadius="4"
                     Padding="10,8" Margin="0,0,0,12"
                     Visibility="{Binding HasStatus, Converter={StaticResource BoolToVisibility}}">

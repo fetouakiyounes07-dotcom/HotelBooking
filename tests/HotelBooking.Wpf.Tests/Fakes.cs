@@ -158,5 +158,8 @@ public sealed class TestHost : IDisposable
     public void SignInEmployee(int userId = 7)
         => Session.SignIn(new StaffUser(userId, "Camille Martin", UserRole.Employee));
 
+    public void SignInAdmin(int userId = 1)
+        => Session.SignIn(new StaffUser(userId, "Camille Martin", UserRole.Admin));
+
     public void Dispose() => Provider.Dispose();
 }

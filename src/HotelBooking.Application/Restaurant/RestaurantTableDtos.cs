@@ -18,7 +18,8 @@ public enum RestaurantTableError
     NameAlreadyUsed,
     CapacityBelowUpcomingParty,
     HasUpcomingBookings,
-    HasBookings
+    HasBookings,
+    NotAuthorized
 }
 
 public sealed record RestaurantTableResult(bool Succeeded, RestaurantTableError? Error, RestaurantTableDto? Table)

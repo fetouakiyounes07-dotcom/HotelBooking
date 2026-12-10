@@ -31,7 +31,7 @@ public sealed class FakeRestaurantTables : IRestaurantTableManagement
         list.Add(new RestaurantTableBookingDto(list.Count + 1, reference, date, start, partySize, "Alice Durand"));
     }
 
-    public Task<IReadOnlyList<RestaurantTableDto>> GetTablesAsync(CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<RestaurantTableDto>> GetTablesAsync(int staffUserId, CancellationToken cancellationToken = default)
     {
         if (ThrowOnLoad is not null)
         {
@@ -43,13 +43,13 @@ public sealed class FakeRestaurantTables : IRestaurantTableManagement
     }
 
     public Task<IReadOnlyList<RestaurantTableBookingDto>> GetUpcomingBookingsAsync(
-        int tableId, CancellationToken cancellationToken = default)
+        int staffUserId, int tableId, CancellationToken cancellationToken = default)
     {
         IReadOnlyList<RestaurantTableBookingDto> bookings = UpcomingBookingsOf(tableId).ToList();
         return Task.FromResult(bookings);
     }
 
-    public Task<RestaurantTableResult> CreateAsync(RestaurantTableRequest request, CancellationToken cancellationToken = default)
+    public Task<RestaurantTableResult> CreateAsync(int staffUserId, RestaurantTableRequest request, CancellationToken cancellationToken = default)
     {
         var error = ValidationError(request);
         var name = RestaurantRules.NormalizeTableName(request.Name);
@@ -67,7 +67,7 @@ public sealed class FakeRestaurantTables : IRestaurantTableManagement
         return Task.FromResult(RestaurantTableResult.Success(ToDto(_rows.Single(r => r.Id == id))));
     }
 
-    public Task<RestaurantTableResult> UpdateAsync(int tableId, RestaurantTableRequest request, CancellationToken cancellationToken = default)
+    public Task<RestaurantTableResult> UpdateAsync(int staffUserId, int tableId, RestaurantTableRequest request, CancellationToken cancellationToken = default)
     {
         var row = _rows.SingleOrDefault(r => r.Id == tableId);
         if (row is null)
@@ -97,7 +97,7 @@ public sealed class FakeRestaurantTables : IRestaurantTableManagement
         return Task.FromResult(RestaurantTableResult.Success(ToDto(row)));
     }
 
-    public Task<RestaurantTableResult> SetActiveAsync(int tableId, bool isActive, CancellationToken cancellationToken = default)
+    public Task<RestaurantTableResult> SetActiveAsync(int staffUserId, int tableId, bool isActive, CancellationToken cancellationToken = default)
     {
         var row = _rows.SingleOrDefault(r => r.Id == tableId);
         if (row is null)
@@ -114,7 +114,7 @@ public sealed class FakeRestaurantTables : IRestaurantTableManagement
         return Task.FromResult(RestaurantTableResult.Success(ToDto(row)));
     }
 
-    public Task<RestaurantTableResult> DeleteAsync(int tableId, CancellationToken cancellationToken = default)
+    public Task<RestaurantTableResult> DeleteAsync(int staffUserId, int tableId, CancellationToken cancellationToken = default)
     {
         var row = _rows.SingleOrDefault(r => r.Id == tableId);
         if (row is null)

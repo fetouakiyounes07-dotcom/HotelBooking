@@ -2,8 +2,10 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using HotelBooking.Application.Abstractions;
 using HotelBooking.Application.Restaurant;
+using HotelBooking.Domain.Enums;
 using HotelBooking.Domain.Rules;
 using HotelBooking.Wpf.Mvvm;
+using HotelBooking.Wpf.Session;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -11,6 +13,7 @@ namespace HotelBooking.Wpf.ViewModels;
 
 /// <summary>
 /// Tables du restaurant : liste, création, modification, désactivation, suppression et réservations à venir.
+/// Réservé aux comptes Admin : un autre compte voit un message d'accès et aucun appel au service n'est fait.
 /// Une opération = une portée DI (DbContext neuf). Journaux : identifiants uniquement, jamais le nom des clients.
 /// </summary>
 public sealed class RestaurantTablesViewModel : ObservableObject
@@ -19,6 +22,9 @@ public sealed class RestaurantTablesViewModel : ObservableObject
         "Impossible de charger les tables du restaurant (base de données injoignable). Réessayez avec « Actualiser ».";
 
     public const string OperationErrorMessage = "L'opération n'a pas pu aboutir (erreur technique). Réessayez.";
+
+    public const string NotAdminMessage =
+        "Cette section est réservée aux administrateurs. Connectez-vous avec un compte Admin pour gérer les tables du restaurant.";
 
     public const string BookingsErrorMessage = "Impossible de charger les réservations à venir de cette table.";
 
@@ -42,6 +48,7 @@ public sealed class RestaurantTablesViewModel : ObservableObject
         $"La capacité doit être comprise entre {RestaurantRules.MinTableCapacity} et {RestaurantRules.MaxTableCapacity} couverts.";
 
     private readonly IServiceScopeFactory _scopeFactory;
+    private readonly IStaffSession _session;
     private readonly ILogger<RestaurantTablesViewModel> _logger;
 
     private RestaurantTableDto? _selectedTable;
@@ -51,17 +58,31 @@ public sealed class RestaurantTablesViewModel : ObservableObject
     private string? _errorMessage;
     private bool _isBusy;
 
-    public RestaurantTablesViewModel(IServiceScopeFactory scopeFactory, ILogger<RestaurantTablesViewModel> logger)
+    public RestaurantTablesViewModel(
+        IServiceScopeFactory scopeFactory,
+        IStaffSession session,
+        ILogger<RestaurantTablesViewModel> logger)
     {
         _scopeFactory = scopeFactory;
+        _session = session;
         _logger = logger;
 
-        RefreshCommand = new AsyncRelayCommand(RefreshAsync, () => !IsBusy);
-        NewCommand = new RelayCommand(StartNew, () => !IsBusy);
-        SaveCommand = new AsyncRelayCommand(SaveAsync, () => !IsBusy && IsFormValid);
-        ToggleActiveCommand = new AsyncRelayCommand(ToggleActiveAsync, () => !IsBusy && SelectedTable is not null);
-        DeleteCommand = new AsyncRelayCommand(DeleteAsync, () => !IsBusy && SelectedTable is not null);
+        RefreshCommand = new AsyncRelayCommand(RefreshAsync, () => CanManage && !IsBusy);
+        NewCommand = new RelayCommand(StartNew, () => CanManage && !IsBusy);
+        SaveCommand = new AsyncRelayCommand(SaveAsync, () => CanManage && !IsBusy && IsFormValid);
+        ToggleActiveCommand = new AsyncRelayCommand(ToggleActiveAsync, () => CanManage && !IsBusy && SelectedTable is not null);
+        DeleteCommand = new AsyncRelayCommand(DeleteAsync, () => CanManage && !IsBusy && SelectedTable is not null);
     }
+
+    /// <summary>Vrai pour le compte Admin connecté. Lu à chaque appel : une session sans Admin ne gère rien.</summary>
+    public bool IsAdmin => _session.Current?.Role == UserRole.Admin;
+
+    /// <summary>Vrai si l'écran doit afficher le message d'accès réservé.</summary>
+    public bool ShowAccessDenied => !IsAdmin;
+
+    public string? AccessMessage => ShowAccessDenied ? NotAdminMessage : null;
+
+    private bool CanManage => IsAdmin;
 
     public ObservableCollection<RestaurantTableDto> Tables { get; } = new();
 
@@ -217,11 +238,23 @@ public sealed class RestaurantTablesViewModel : ObservableObject
     /// <summary>Recharge la liste et garde la table sélectionnée, si elle existe encore.</summary>
     public async Task LoadAsync(int? selectTableId = null)
     {
+        if (!IsAdmin)
+        {
+            Tables.Clear();
+            UpcomingBookings.Clear();
+            SelectedTable = null;
+            RefreshListProperties();
+            RaiseCommandsCanExecuteChanged();
+            return;
+        }
+
         IsBusy = true;
         try
         {
+            var staffUserId = _session.Current!.UserId;
             await using var scope = _scopeFactory.CreateAsyncScope();
-            var tables = await scope.ServiceProvider.GetRequiredService<IRestaurantTableManagement>().GetTablesAsync();
+            var tables = await scope.ServiceProvider.GetRequiredService<IRestaurantTableManagement>()
+                .GetTablesAsync(staffUserId);
 
             Tables.Clear();
             foreach (var table in tables)
@@ -267,12 +300,13 @@ public sealed class RestaurantTablesViewModel : ObservableObject
         TryReadCapacity(out var capacity);
         var request = new RestaurantTableRequest(RestaurantRules.NormalizeTableName(TableName), capacity);
         var editingId = SelectedTable?.Id;
+        var staffUserId = _session.Current?.UserId ?? 0;
 
         await RunAsync(
             editingId,
             service => editingId is null
-                ? service.CreateAsync(request)
-                : service.UpdateAsync(editingId.Value, request),
+                ? service.CreateAsync(staffUserId, request)
+                : service.UpdateAsync(staffUserId, editingId.Value, request),
             result => editingId is null
                 ? $"Table {result.Table?.Name} créée."
                 : $"Table {result.Table?.Name} modifiée.",
@@ -288,9 +322,10 @@ public sealed class RestaurantTablesViewModel : ObservableObject
         }
 
         var activate = !table.IsActive;
+        var staffUserId = _session.Current?.UserId ?? 0;
         await RunAsync(
             table.Id,
-            service => service.SetActiveAsync(table.Id, activate),
+            service => service.SetActiveAsync(staffUserId, table.Id, activate),
             _ => activate ? $"Table {table.Name} réactivée." : $"Table {table.Name} désactivée.",
             _ => table.Id);
     }
@@ -303,9 +338,10 @@ public sealed class RestaurantTablesViewModel : ObservableObject
             return;
         }
 
+        var staffUserId = _session.Current?.UserId ?? 0;
         await RunAsync(
             table.Id,
-            service => service.DeleteAsync(table.Id),
+            service => service.DeleteAsync(staffUserId, table.Id),
             _ => $"Table {table.Name} supprimée.",
             _ => null);
     }
@@ -321,6 +357,12 @@ public sealed class RestaurantTablesViewModel : ObservableObject
         Func<RestaurantTableResult, int?> nextSelection)
     {
         ClearMessages();
+        if (!IsAdmin)
+        {
+            ErrorMessage = NotAdminMessage;
+            return;
+        }
+
         RestaurantTableResult? result = null;
         IsBusy = true;
         try
@@ -363,11 +405,17 @@ public sealed class RestaurantTablesViewModel : ObservableObject
 
     private async Task LoadUpcomingBookingsAsync(int tableId)
     {
+        if (!IsAdmin)
+        {
+            return;
+        }
+
         try
         {
+            var staffUserId = _session.Current!.UserId;
             await using var scope = _scopeFactory.CreateAsyncScope();
             var bookings = await scope.ServiceProvider.GetRequiredService<IRestaurantTableManagement>()
-                .GetUpcomingBookingsAsync(tableId);
+                .GetUpcomingBookingsAsync(staffUserId, tableId);
 
             // La sélection a pu changer pendant le chargement : on ignore alors ce résultat.
             if (SelectedTable?.Id == tableId)
@@ -412,6 +460,7 @@ public sealed class RestaurantTablesViewModel : ObservableObject
         RestaurantTableError.CapacityBelowUpcomingParty => CapacityBelowUpcomingPartyMessage,
         RestaurantTableError.HasUpcomingBookings => HasUpcomingBookingsMessage,
         RestaurantTableError.HasBookings => HasBookingsMessage,
+        RestaurantTableError.NotAuthorized => NotAdminMessage,
         _ => OperationErrorMessage
     };
 
@@ -429,6 +478,9 @@ public sealed class RestaurantTablesViewModel : ObservableObject
 
     private void RaiseCommandsCanExecuteChanged()
     {
+        OnPropertyChanged(nameof(IsAdmin));
+        OnPropertyChanged(nameof(ShowAccessDenied));
+        OnPropertyChanged(nameof(AccessMessage));
         RefreshCommand.RaiseCanExecuteChanged();
         NewCommand.RaiseCanExecuteChanged();
         SaveCommand.RaiseCanExecuteChanged();

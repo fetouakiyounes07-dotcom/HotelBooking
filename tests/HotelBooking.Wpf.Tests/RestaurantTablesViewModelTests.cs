@@ -14,7 +14,8 @@ public sealed class RestaurantTablesViewModelTests : IDisposable
 
     public RestaurantTablesViewModelTests()
     {
-        _viewModel = new RestaurantTablesViewModel(_host.ScopeFactory, _logger);
+        _host.SignInAdmin();
+        _viewModel = new RestaurantTablesViewModel(_host.ScopeFactory, _host.Session, _logger);
     }
 
     public void Dispose() => _host.Dispose();
@@ -126,6 +127,23 @@ public sealed class RestaurantTablesViewModelTests : IDisposable
         _viewModel.StatusMessage.Should().Be("Table T5 désactivée.");
         _viewModel.Tables.Should().ContainSingle(t => t.Id == id && !t.IsActive);
         _viewModel.ToggleActiveLabel.Should().Be("Réactiver");
+    }
+
+    [Fact]
+    public async Task Employee_sees_the_access_message_and_cannot_read_or_change_any_table()
+    {
+        Store.AddTable("T8", 4);
+        _host.Session.SignOut();
+        _host.SignInEmployee();
+        var screen = new RestaurantTablesViewModel(_host.ScopeFactory, _host.Session, _logger);
+
+        await screen.LoadAsync();
+
+        screen.ShowAccessDenied.Should().BeTrue();
+        screen.AccessMessage.Should().Be(RestaurantTablesViewModel.NotAdminMessage);
+        screen.Tables.Should().BeEmpty();
+        screen.NewCommand.CanExecute(null).Should().BeFalse();
+        screen.RefreshCommand.CanExecute(null).Should().BeFalse();
     }
 
     [Fact]

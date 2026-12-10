@@ -17,7 +17,7 @@ public sealed class MainViewModelTests : IDisposable
         _viewModel = new MainViewModel(
             () => new LoginViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<LoginViewModel>()),
             () => new SpaRequestsViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<SpaRequestsViewModel>()),
-            () => new RestaurantTablesViewModel(_host.ScopeFactory, new RecordingLogger<RestaurantTablesViewModel>()),
+            () => new RestaurantTablesViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<RestaurantTablesViewModel>()),
             _host.Session,
             new RecordingLogger<MainViewModel>());
     }
@@ -68,10 +68,10 @@ public sealed class MainViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task Staff_can_switch_between_the_spa_requests_and_the_restaurant_tables_screens()
+    public async Task Administrator_can_switch_between_the_spa_requests_and_the_restaurant_tables_screens()
     {
         _host.RestaurantTables.AddTable("T1", 2);
-        await SignInAsync(UserRole.Employee);
+        await SignInAsync(UserRole.Admin);
 
         _viewModel.ShowRestaurantTablesCommand.Execute(null);
         await _viewModel.RestaurantTablesLoading;
@@ -81,6 +81,21 @@ public sealed class MainViewModelTests : IDisposable
 
         _viewModel.ShowSpaRequestsCommand.Execute(null);
         _viewModel.CurrentView.Should().BeOfType<SpaRequestsViewModel>();
+    }
+
+    [Fact]
+    public async Task Employee_who_opens_the_restaurant_tables_screen_sees_a_clear_access_message()
+    {
+        _host.RestaurantTables.AddTable("T1", 2);
+        await SignInAsync(UserRole.Employee);
+
+        _viewModel.ShowRestaurantTablesCommand.Execute(null);
+        await _viewModel.RestaurantTablesLoading;
+
+        var tables = _viewModel.CurrentView.Should().BeOfType<RestaurantTablesViewModel>().Subject;
+        tables.ShowAccessDenied.Should().BeTrue();
+        tables.AccessMessage.Should().Be(RestaurantTablesViewModel.NotAdminMessage);
+        tables.Tables.Should().BeEmpty();
     }
 
     [Fact]
