@@ -1,4 +1,4 @@
-﻿@using HotelBooking.Domain.Rules
+@using HotelBooking.Domain.Rules
 @{
     ViewData["Title"] = "Politique de confidentialité";
 }
@@ -6,41 +6,78 @@
 <header class="hb-page-header" data-reveal>
     <h1 class="hb-page-title">@ViewData["Title"]</h1>
     <p class="hb-page-lead">
-        Ce que nous gardons, pourquoi. Et ce que nous ne gardons pas.
+        Ce que nous gardons, pourquoi, et ce que nous ne gardons pas.
     </p>
-    <p class="small fst-italic text-muted mt-3 mb-0" role="note">
-        Cette page doit encore être relue par un juriste avant la mise en ligne. Les responsables du traitement,
-        les contacts, les durées de conservation et les sous-traitants restent à confirmer.
+    <p class="small text-muted mt-3 mb-0" role="note">
+        Une relecture juridique est prévue avant la mise en production de ce site.
     </p>
 </header>
 
 <div class="hb-prose">
-    <section class="hb-prose-section" aria-labelledby="privacy-collected">
+    <section class="hb-prose-section" aria-labelledby="privacy-accounts">
         <div>
-            <h2 id="privacy-collected">Données collectées</h2>
-            <p>À la création d'un compte client :</p>
+            <h2 id="privacy-accounts">Votre compte client</h2>
+            <p>À la création d'un compte, nous collectons :</p>
             <ul>
                 <li>votre prénom et votre nom ;</li>
                 <li>votre adresse e-mail, qui sert aussi d'identifiant de connexion ;</li>
                 <li>votre numéro de téléphone ;</li>
                 <li>votre mot de passe, enregistré uniquement sous forme hachée (voir plus bas).</li>
             </ul>
-            <p>Lors d'une réservation : la chambre, les dates d'arrivée et de départ, le nombre d'adultes et d'enfants,
-                le tarif par nuit et le montant total (figés au moment de la réservation), la référence, le statut
-                et la date de création de la réservation.</p>
+            <p>Une inscription crée toujours une fiche client nouvelle : un compte n'est jamais rattaché à une fiche
+                existante.</p>
+        </div>
+    </section>
+
+    <section class="hb-prose-section" aria-labelledby="privacy-rooms">
+        <div>
+            <h2 id="privacy-rooms">Réservations de chambre</h2>
+            <p>Pour chaque réservation, nous conservons : la chambre, les dates d'arrivée et de départ, le nombre
+                d'adultes et d'enfants, le tarif par nuit et le montant total (figés au moment de la réservation),
+                la référence, le statut et la date de création.</p>
+        </div>
+    </section>
+
+    <section class="hb-prose-section" aria-labelledby="privacy-restaurant">
+        <div>
+            <h2 id="privacy-restaurant">Réservations de table</h2>
+            <p>Pour chaque réservation de table, nous conservons : la date, l'heure, le nombre de couverts, la table
+                attribuée, la référence, le statut, les dates de création et d'annulation éventuelle, ainsi que la
+                demande particulière que vous avez indiquée, le cas échéant.</p>
+        </div>
+    </section>
+
+    <section class="hb-prose-section" aria-labelledby="privacy-spa">
+        <div>
+            <h2 id="privacy-spa">Demandes de soins au spa</h2>
+            <p>Une demande de soin comprend la prestation choisie, la date et l'heure souhaitées, la demande
+                particulière éventuelle et son statut. Le personnel de l'hôtel la confirme ou la refuse : la date
+                de décision et le membre du personnel concerné sont alors enregistrés.</p>
         </div>
     </section>
 
     <section class="hb-prose-section" aria-labelledby="privacy-use">
         <div>
-            <h2 id="privacy-use">Utilisation</h2>
+            <h2 id="privacy-use">Pourquoi nous les utilisons</h2>
             <p>Ces données servent uniquement à :</p>
             <ul>
                 <li>vous identifier lors de la connexion à votre espace client ;</li>
-                <li>enregistrer vos réservations et vous permettre de les consulter ;</li>
-                <li>vous envoyer l'e-mail de confirmation de chaque réservation ;</li>
-                <li>permettre à l'équipe de l'hôtel de préparer et de gérer votre séjour.</li>
+                <li>enregistrer vos réservations et demandes, et vous permettre de les consulter ;</li>
+                <li>vous envoyer les e-mails qui les concernent ;</li>
+                <li>permettre à l'équipe de l'hôtel de préparer et de gérer votre séjour, votre table ou votre soin.</li>
             </ul>
+        </div>
+    </section>
+
+    <section class="hb-prose-section" aria-labelledby="privacy-emails">
+        <div>
+            <h2 id="privacy-emails">Les e-mails</h2>
+            <p>Selon ce que vous avez fait, un e-mail vous est envoyé à l'adresse de votre compte : confirmation d'une
+                réservation de chambre ou de table, annulation d'une table, décision sur une demande de soin. Il
+                reprend les informations de votre réservation. Le site n'envoie aucun e-mail publicitaire ni lettre
+                d'information.</p>
+            <p>Les e-mails sont préparés au moment de l'envoi, à partir des informations enregistrées. Ils ne
+                contiennent jamais les remarques libres que vous avez pu saisir.</p>
         </div>
     </section>
 
@@ -48,27 +85,9 @@
         <div>
             <h2 id="privacy-passwords">Mots de passe</h2>
             <p>Votre mot de passe n'est jamais enregistré en clair. Seule une empreinte hachée et salée est conservée :
-                elle permet de vérifier le mot de passe saisi à la connexion, mais pas de le retrouver.
-                Personne, y compris le personnel de l'hôtel, ne peut donc lire votre mot de passe.
-                Il doit comporter au moins @UserAccountRules.MinPasswordLength caractères.</p>
-        </div>
-    </section>
-
-    <section class="hb-prose-section" aria-labelledby="privacy-emails">
-        <div>
-            <h2 id="privacy-emails">E-mails</h2>
-            <p>Après chaque réservation, un e-mail de confirmation est envoyé à l'adresse de votre compte.
-                Il récapitule la référence, le statut, les dates, la chambre, les occupants, le tarif par nuit
-                et le montant total. Le site n'envoie pas d'e-mails publicitaires ni de lettre d'information.</p>
-        </div>
-    </section>
-
-    <section class="hb-prose-section" aria-labelledby="privacy-logs">
-        <div>
-            <h2 id="privacy-logs">Journaux techniques</h2>
-            <p>Le fonctionnement du site est consigné dans des journaux techniques (par exemple : page demandée,
-                code de réponse, durée de traitement, identifiants internes). Ces journaux ne contiennent pas de
-                données personnelles en clair : ni nom, ni adresse e-mail, ni numéro de téléphone, ni mot de passe.</p>
+                elle permet de vérifier le mot de passe saisi à la connexion, mais pas de le retrouver. Personne, y
+                compris le personnel de l'hôtel, ne peut donc lire votre mot de passe. Il doit comporter au moins
+                @UserAccountRules.MinPasswordLength caractères.</p>
         </div>
     </section>
 
@@ -77,8 +96,8 @@
             <h2 id="privacy-cookies">Cookies</h2>
             <p>Le site n'utilise que des cookies nécessaires à son fonctionnement :</p>
             <ul>
-                <li>un cookie de session, qui vous garde connecté (pendant 8 heures d'inactivité au plus,
-                    ou au-delà de la fermeture du navigateur si vous cochez « Rester connecté ») ;</li>
+                <li>un cookie de session, qui vous garde connecté (pendant 8 heures d'inactivité au plus, ou au-delà
+                    de la fermeture du navigateur si vous cochez « Rester connecté ») ;</li>
                 <li>un cookie de sécurité qui protège les formulaires contre les envois frauduleux.</li>
             </ul>
             <p>Aucun cookie de mesure d'audience ni de publicité n'est déposé. Les polices de caractères et les scripts
@@ -86,20 +105,49 @@
         </div>
     </section>
 
+    <section class="hb-prose-section" aria-labelledby="privacy-logs">
+        <div>
+            <h2 id="privacy-logs">Journaux techniques</h2>
+            <p>Le fonctionnement du site est consigné dans des journaux techniques : page demandée, code de réponse,
+                durée de traitement, identifiants internes. Ces journaux ne contiennent ni nom, ni adresse e-mail,
+                ni numéro de téléphone, ni mot de passe, ni remarque libre.</p>
+            <p>Les e-mails en attente d'envoi sont gardés dans la base de données de l'hôtel. Seuls leur type, l'identifiant
+                de la réservation ou de la demande et l'état de l'envoi y figurent. Si l'envoi échoue, il est repris jusqu'à six
+                fois, à intervalles croissants ; au-delà, il est marqué comme non envoyé et l'équipe peut le consulter.</p>
+        </div>
+    </section>
+
+    <section class="hb-prose-section" aria-labelledby="privacy-security">
+        <div>
+            <h2 id="privacy-security">Sécurité</h2>
+            <p>L'accès à l'outil de gestion est réservé au personnel de l'hôtel, avec un compte nominatif. Les cookies
+                de session ne sont pas accessibles depuis les scripts de la page et ne sont transmis que par une
+                connexion sécurisée. Les identifiants d'accès à la base de données ne figurent pas dans le code du site.</p>
+        </div>
+    </section>
+
+    <section class="hb-prose-section" aria-labelledby="privacy-retention">
+        <div>
+            <h2 id="privacy-retention">Durée de conservation</h2>
+            <p>Les durées de conservation des réservations, des demandes, des comptes et des journaux seront précisées
+                avant la mise en production.</p>
+        </div>
+    </section>
+
     <section class="hb-prose-section" aria-labelledby="privacy-sharing">
         <div>
             <h2 id="privacy-sharing">Accès et partage</h2>
             <p>Vos données sont accessibles au personnel de l'hôtel, depuis l'outil de gestion interne, pour traiter
-                vos réservations. Elles ne sont ni vendues ni cédées. L'e-mail de confirmation transite par le serveur
-                de messagerie utilisé par l'hôtel.</p>
+                vos réservations et vos demandes. Elles ne sont ni vendues ni cédées. Les e-mails transitent par le
+                serveur de messagerie utilisé par l'hôtel.</p>
         </div>
     </section>
 
     <section class="hb-prose-section" aria-labelledby="privacy-rights">
         <div>
             <h2 id="privacy-rights">Vos droits</h2>
-            <p>Conformément au Règlement général sur la protection des données (RGPD), vous pouvez demander l'accès
-                à vos données, leur rectification ou leur effacement, ainsi que la limitation de leur traitement.
+            <p>Conformément au Règlement général sur la protection des données (RGPD), vous pouvez demander l'accès à
+                vos données, leur rectification ou leur effacement, ainsi que la limitation de leur traitement.
                 Adressez votre demande à l'hôtel ; vous pouvez aussi saisir la CNIL.</p>
         </div>
     </section>
