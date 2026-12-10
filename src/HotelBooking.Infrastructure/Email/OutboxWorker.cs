@@ -62,7 +62,8 @@ public sealed class OutboxWorker : BackgroundService
         }
     }
 
-    private async Task ProcessDueMessagesAsync(CancellationToken cancellationToken)
+    /// <summary>Traite les messages dont la prochaine tentative est échue. Public pour les tests.</summary>
+    public async Task ProcessDueMessagesAsync(CancellationToken cancellationToken)
     {
         var now = _timeProvider.GetUtcNow().UtcDateTime;
 

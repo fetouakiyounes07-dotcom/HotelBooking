@@ -41,7 +41,6 @@ public static class DependencyInjection
         services.AddScoped<IRoomCatalog, RoomCatalog>();
         services.AddScoped<ISpaCatalog, SpaCatalog>();
         services.AddScoped<ISpaBookingRequestRepository, SpaBookingRequestRepository>();
-        // Dépend d'IEmailQueue, enregistrée par AddEmailNotifications.
         services.AddScoped<ISpaRequestDecisionService, SpaRequestDecisionService>();
         services.AddScoped<ICustomerDirectory, CustomerDirectory>();
 
@@ -55,7 +54,7 @@ public static class DependencyInjection
 
     /// <summary>
     /// E-mails en arrière-plan (confirmation de réservation, décision sur une demande de soin) : file bornée
-    /// en mémoire (IEmailQueue), worker qui la vide, envoi SMTP et composition dans la portée du DbContext.
+    /// dans la table OutboxMessages (même transaction que la décision), worker qui l'envoie, SMTP et composition dans la portée du DbContext.
     /// Utilisé par le front-office et le back-office. L'appelant enregistre et valide SmtpOptions (section « Smtp »).
     /// </summary>
     public static IServiceCollection AddEmailNotifications(this IServiceCollection services)
