@@ -212,12 +212,20 @@ public sealed class RestaurantTablesViewModel : ObservableObject
         {
             if (SetProperty(ref _isBusy, value))
             {
+                OnPropertyChanged(nameof(ShowEmptyState));
+                OnPropertyChanged(nameof(ShowLoadingState));
                 RaiseCommandsCanExecuteChanged();
             }
         }
     }
 
     public bool IsEmpty => Tables.Count == 0;
+
+    /// <summary>Message « aucune table » : seulement pour un Admin, une fois le chargement terminé.</summary>
+    public bool ShowEmptyState => IsAdmin && IsEmpty && !IsBusy;
+
+    /// <summary>Message de chargement : pendant tout appel au service.</summary>
+    public bool ShowLoadingState => IsBusy;
 
     public string CountLabel => Tables.Count switch
     {
@@ -473,6 +481,7 @@ public sealed class RestaurantTablesViewModel : ObservableObject
     private void RefreshListProperties()
     {
         OnPropertyChanged(nameof(IsEmpty));
+        OnPropertyChanged(nameof(ShowEmptyState));
         OnPropertyChanged(nameof(CountLabel));
     }
 

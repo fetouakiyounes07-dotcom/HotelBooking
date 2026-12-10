@@ -21,38 +21,36 @@
             <Button DockPanel.Dock="Right" Content="_Actualiser" Command="{Binding RefreshCommand}"
                     Padding="12,4" VerticalAlignment="Center" />
             <StackPanel>
-                <TextBlock Text="Demandes de soins" FontSize="22" FontWeight="SemiBold" Foreground="#2F3A33" />
-                <TextBlock Text="{Binding CountLabel}" Foreground="#5C665F" Margin="0,2,0,0" />
+                <TextBlock Text="Demandes de soins" Style="{StaticResource HbPageTitle}" />
+                <TextBlock Text="{Binding CountLabel}" Style="{StaticResource HbMuted}" Margin="0,2,0,0" />
             </StackPanel>
         </DockPanel>
 
         <!-- Messages -->
         <StackPanel Grid.Row="1">
-            <Border Background="#E8F3EA" BorderBrush="#3D7A4C" BorderThickness="1" CornerRadius="4"
-                    Padding="10,8" Margin="0,0,0,12"
+            <Border Style="{StaticResource HbSuccessMessage}"
                     Visibility="{Binding HasStatus, Converter={StaticResource BoolToVisibility}}">
-                <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Foreground="#1F4D2B"
+                <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource HbSuccessText}"
                            AutomationProperties.LiveSetting="Polite" />
             </Border>
-            <Border Background="#FBEAEA" BorderBrush="#C9473F" BorderThickness="1" CornerRadius="4"
-                    Padding="10,8" Margin="0,0,0,12"
+            <Border Style="{StaticResource HbErrorMessage}"
                     Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
-                <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" Foreground="#8A231D"
+                <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource HbErrorText}"
                            AutomationProperties.LiveSetting="Assertive" />
             </Border>
         </StackPanel>
 
-        <!-- Liste -->
+        <!-- Liste, avec ses états : chargement, vide -->
         <Grid Grid.Row="2">
             <DataGrid ItemsSource="{Binding Requests}" SelectedItem="{Binding SelectedRequest, Mode=TwoWay}"
                       AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
                       CanUserSortColumns="False" CanUserReorderColumns="False" HeadersVisibility="Column"
                       GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E6E1D8"
-                      RowHeaderWidth="0" Background="White" BorderBrush="#D9D4CA"
+                      RowHeaderWidth="0" Background="White" BorderBrush="{StaticResource HbBorderBrush}"
                       AutomationProperties.Name="Demandes de soins en attente">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Date" Binding="{Binding RequestedDate, StringFormat=dd/MM/yyyy}" Width="100" />
-                    <DataGridTextColumn Header="Heure" Binding="{Binding RequestedTime, StringFormat=HH\\:mm}" Width="70" />
+                    <DataGridTextColumn Header="Heure" Binding="{Binding RequestedTime, StringFormat=HH\:mm}" Width="70" />
                     <DataGridTextColumn Header="Client" Binding="{Binding CustomerName}" Width="2*" />
                     <DataGridTextColumn Header="Prestation" Binding="{Binding ServiceName}" Width="2*" />
                     <DataGridTextColumn Header="Durée" Binding="{Binding DurationMinutes, StringFormat={}{0} min}" Width="70" />
@@ -65,21 +63,22 @@
                     </DataGridTextColumn>
                 </DataGrid.Columns>
             </DataGrid>
-            <TextBlock Text="Aucune demande en attente." HorizontalAlignment="Center" VerticalAlignment="Center"
-                       Foreground="#5C665F"
-                       Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
+            <TextBlock Text="Chargement des demandes…" Style="{StaticResource HbEmptyText}"
+                       Visibility="{Binding ShowLoadingState, Converter={StaticResource BoolToVisibility}}"
+                       AutomationProperties.LiveSetting="Polite" />
+            <TextBlock Text="Aucune demande en attente." Style="{StaticResource HbEmptyText}"
+                       Visibility="{Binding ShowEmptyState, Converter={StaticResource BoolToVisibility}}" />
         </Grid>
 
         <!-- Pagination -->
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
             <Button Content="‹ Précédente" Command="{Binding PreviousPageCommand}" Padding="10,2" />
-            <TextBlock Text="{Binding PageLabel}" VerticalAlignment="Center" Margin="12,0" />
+            <TextBlock Text="{Binding PageLabel}" VerticalAlignment="Center" Margin="12,0" Style="{StaticResource HbMuted}" />
             <Button Content="Suivante ›" Command="{Binding NextPageCommand}" Padding="10,2" />
         </StackPanel>
 
         <!-- Décision -->
-        <Border Grid.Row="4" Margin="0,16,0,0" Padding="16" Background="White"
-                BorderBrush="#D9D4CA" BorderThickness="1" CornerRadius="6">
+        <Border Grid.Row="4" Margin="0,16,0,0" Style="{StaticResource HbCard}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -92,12 +91,12 @@
                              MaxLength="{Binding DeclineReasonMaxLength, Mode=OneWay}"
                              AcceptsReturn="True" TextWrapping="Wrap" Height="56" Padding="6,4"
                              VerticalScrollBarVisibility="Auto" />
-                    <TextBlock Foreground="#5C665F" Margin="0,4,0,0">
+                    <TextBlock Style="{StaticResource HbMuted}" Margin="0,4,0,0">
                         <Run Text="{Binding DeclineReasonLength, Mode=OneWay}" /><Run Text=" / " /><Run Text="{Binding DeclineReasonMaxLength, Mode=OneWay}" /><Run Text=" caractères" />
                     </TextBlock>
-                    <TextBlock Text="{Binding DeclineReasonError}" Foreground="#8A231D" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding DeclineReasonError}" Style="{StaticResource HbErrorText}" />
                     <TextBlock Text="Sélectionnez une demande dans la liste pour la confirmer ou la refuser."
-                               Foreground="#5C665F" Margin="0,4,0,0" />
+                               Style="{StaticResource HbMuted}" Margin="0,4,0,0" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <Button Content="_Confirmer" Command="{Binding ConfirmCommand}" Padding="16,6" Margin="0,0,0,8" MinWidth="120" />

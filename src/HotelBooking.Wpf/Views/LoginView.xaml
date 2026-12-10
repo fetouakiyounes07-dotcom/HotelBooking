@@ -9,10 +9,10 @@
              d:DesignHeight="500" d:DesignWidth="800">
     <Grid>
         <Border Width="380" Padding="32" VerticalAlignment="Center" HorizontalAlignment="Center"
-                Background="White" BorderBrush="#D9D4CA" BorderThickness="1" CornerRadius="6">
+                Style="{StaticResource HbCard}">
             <StackPanel>
-                <TextBlock Text="Back-office" FontSize="24" FontWeight="SemiBold" Foreground="#2F3A33" />
-                <TextBlock Text="Connexion réservée au personnel de l'hôtel." Margin="0,4,0,20" Foreground="#5C665F" />
+                <TextBlock Text="Back-office" Style="{StaticResource HbPageTitle}" FontSize="24" />
+                <TextBlock Text="Connexion réservée au personnel de l'hôtel." Style="{StaticResource HbMuted}" Margin="0,4,0,20" />
 
                 <Label Content="_E-mail" Target="{Binding ElementName=EmailBox}" Padding="0,0,0,4" />
                 <TextBox x:Name="EmailBox" Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}"
@@ -21,16 +21,16 @@
                 <Label Content="_Mot de passe" Target="{Binding ElementName=PasswordBox}" Padding="0,0,0,4" />
                 <PasswordBox x:Name="PasswordBox" PasswordChanged="OnPasswordChanged" Padding="6,4" Margin="0,0,0,16" />
 
-                <Border Background="#FBEAEA" BorderBrush="#C9473F" BorderThickness="1" CornerRadius="4"
-                        Padding="10,8" Margin="0,0,0,16"
+                <Border Style="{StaticResource HbErrorMessage}" Margin="0,0,0,16"
                         Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" Foreground="#8A231D"
+                    <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource HbErrorText}"
                                AutomationProperties.LiveSetting="Assertive" />
                 </Border>
 
                 <Button Content="Se connecter" Command="{Binding LoginCommand}" IsDefault="True"
                         Padding="12,6" HorizontalAlignment="Stretch" />
-                <TextBlock Text="Vérification en cours…" Margin="0,8,0,0" Foreground="#5C665F"
+                <TextBlock Text="Vérification en cours…" Style="{StaticResource HbMuted}" Margin="0,8,0,0"
+                           AutomationProperties.LiveSetting="Polite"
                            Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
             </StackPanel>
         </Border>

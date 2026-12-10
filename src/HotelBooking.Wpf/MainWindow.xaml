@@ -8,7 +8,7 @@
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
         Title="HotelBooking – Back-office" Height="720" Width="1100" MinHeight="520" MinWidth="820"
-        WindowStartupLocation="CenterScreen" Background="#F6F3EE">
+        WindowStartupLocation="CenterScreen" Background="{StaticResource HbWindowBrush}">
     <Window.Resources>
         <DataTemplate DataType="{x:Type vm:LoginViewModel}">
             <views:LoginView />
@@ -22,13 +22,14 @@
     </Window.Resources>
 
     <DockPanel>
-        <Border DockPanel.Dock="Top" Background="#2F3A33" Padding="24,10">
+        <!-- Barre supérieure : marque à gauche, navigation et session à droite (seulement connecté) -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource HbInkBrush}" Padding="24,10">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
                             Visibility="{Binding IsSignedIn, Converter={StaticResource BoolToVisibility}}">
                     <Button Content="Demandes de soins" Command="{Binding ShowSpaRequestsCommand}" Padding="10,2" Margin="0,0,8,0" />
-                <Button Content="Tables du restaurant" Command="{Binding ShowRestaurantTablesCommand}" Padding="10,2" Margin="0,0,16,0" />
-                <TextBlock Text="{Binding StaffDisplayName}" Foreground="White" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <Button Content="Tables du restaurant" Command="{Binding ShowRestaurantTablesCommand}" Padding="10,2" Margin="0,0,16,0" />
+                    <TextBlock Text="{Binding StaffDisplayName}" Foreground="White" VerticalAlignment="Center" Margin="0,0,12,0" />
                     <Button Content="_Déconnexion" Command="{Binding LogoutCommand}" Padding="10,2" />
                 </StackPanel>
                 <TextBlock Text="HotelBooking · Back-office" Foreground="White" FontSize="16" FontWeight="SemiBold"

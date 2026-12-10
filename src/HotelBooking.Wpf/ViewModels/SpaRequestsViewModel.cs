@@ -157,6 +157,8 @@ public sealed class SpaRequestsViewModel : ObservableObject
         {
             if (SetProperty(ref _isBusy, value))
             {
+                OnPropertyChanged(nameof(ShowEmptyState));
+                OnPropertyChanged(nameof(ShowLoadingState));
                 RaiseCommandsCanExecuteChanged();
             }
         }
@@ -194,12 +196,19 @@ public sealed class SpaRequestsViewModel : ObservableObject
             if (SetProperty(ref _totalCount, value))
             {
                 OnPropertyChanged(nameof(IsEmpty));
+                OnPropertyChanged(nameof(ShowEmptyState));
                 OnPropertyChanged(nameof(CountLabel));
             }
         }
     }
 
     public bool IsEmpty => TotalCount == 0;
+
+    /// <summary>Message « aucune demande » : seulement une fois le chargement terminé.</summary>
+    public bool ShowEmptyState => IsEmpty && !IsBusy;
+
+    /// <summary>Message de chargement : pendant tout appel au service.</summary>
+    public bool ShowLoadingState => IsBusy;
 
     public string PageLabel => TotalPages <= 1 ? "Page 1 sur 1" : $"Page {Page} sur {TotalPages}";
 

@@ -4,5 +4,63 @@
              ShutdownMode="OnMainWindowClose">
     <Application.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
+        <!-- Couleurs du back-office (charte sobre, identique sur tous les écrans) -->
+        <SolidColorBrush x:Key="HbInkBrush" Color="#2F3A33" />
+        <SolidColorBrush x:Key="HbWindowBrush" Color="#F6F3EE" />
+        <SolidColorBrush x:Key="HbCardBrush" Color="White" />
+        <SolidColorBrush x:Key="HbBorderBrush" Color="#D9D4CA" />
+        <SolidColorBrush x:Key="HbTextMutedBrush" Color="#5C665F" />
+        <SolidColorBrush x:Key="HbSuccessBackgroundBrush" Color="#E8F3EA" />
+        <SolidColorBrush x:Key="HbSuccessBorderBrush" Color="#3D7A4C" />
+        <SolidColorBrush x:Key="HbSuccessTextBrush" Color="#1F4D2B" />
+        <SolidColorBrush x:Key="HbErrorBackgroundBrush" Color="#FBEAEA" />
+        <SolidColorBrush x:Key="HbErrorBorderBrush" Color="#C9473F" />
+        <SolidColorBrush x:Key="HbErrorTextBrush" Color="#8A231D" />
+
+        <!-- Styles partagés -->
+        <Style x:Key="HbPageTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource HbInkBrush}" />
+        </Style>
+        <Style x:Key="HbMuted" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource HbTextMutedBrush}" />
+        </Style>
+        <Style x:Key="HbEmptyText" TargetType="TextBlock" BasedOn="{StaticResource HbMuted}">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="HbCard" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource HbCardBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource HbBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="16" />
+        </Style>
+        <Style x:Key="HbSuccessMessage" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource HbSuccessBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource HbSuccessBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+        <Style x:Key="HbErrorMessage" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource HbErrorBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource HbErrorBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+        <Style x:Key="HbSuccessText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource HbSuccessTextBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="HbErrorText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource HbErrorTextBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
     </Application.Resources>
 </Application>
