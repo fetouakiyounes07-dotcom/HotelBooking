@@ -25,7 +25,7 @@ public static class RestaurantMessages
     public const string NotesTooLong = "Les précisions ne doivent pas dépasser {1} caractères.";
 
     public const string Booked = "Votre table est réservée. Un e-mail de confirmation est en route.";
-    public const string Cancelled = "Votre réservation est annulée. Un e-mail de confirmation est en route.";
+    public const string Cancelled = "Votre réservation est annulée. Un e-mail d'annulation est en route.";
     public const string Busy = "Le service de réservation est momentanément occupé. Réessayez dans un instant.";
 
     /// <summary>Message d'un refus de réservation et champ du formulaire concerné (vide : message général).</summary>

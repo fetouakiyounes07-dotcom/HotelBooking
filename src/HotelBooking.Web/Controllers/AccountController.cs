@@ -144,7 +144,7 @@ public sealed class AccountController : Controller
             RegistrationError.InvalidEmail =>
                 (nameof(RegisterViewModel.Email), "L'adresse e-mail n'est pas valide."),
             RegistrationError.EmailAlreadyUsed =>
-                (nameof(RegisterViewModel.Email), "Un compte existe déjà avec cette adresse e-mail."),
+                (nameof(RegisterViewModel.Email), "Cette adresse ne peut pas être utilisée. Si vous avez déjà un compte, connectez-vous ; sinon, essayez une autre adresse."),
             RegistrationError.PasswordTooShort =>
                 (nameof(RegisterViewModel.Password),
                     $"Le mot de passe doit contenir au moins {UserAccountRules.MinPasswordLength} caractères."),

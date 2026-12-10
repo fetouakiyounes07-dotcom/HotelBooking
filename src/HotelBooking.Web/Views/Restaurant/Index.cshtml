@@ -32,7 +32,6 @@
             <div>
                 <label asp-for="Date" class="form-label"></label>
                 <input asp-for="Date" type="date" class="form-control"
-                       min="@Model.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
                        aria-required="true" autocomplete="off" />
                 <span asp-validation-for="Date" class="text-danger"></span>
             </div>
