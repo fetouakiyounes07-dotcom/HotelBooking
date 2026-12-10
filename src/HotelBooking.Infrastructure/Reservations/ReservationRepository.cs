@@ -1,3 +1,4 @@
+using HotelBooking.Application.Email;
 ﻿using System.Data;
 using HotelBooking.Application.Abstractions;
 using HotelBooking.Application.Common;
@@ -30,18 +31,21 @@ public sealed class ReservationRepository : IReservationRepository
     private readonly IReferenceGenerator _referenceGenerator;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<ReservationRepository> _logger;
+    private readonly IOutboxWriter _outbox;
 
     public ReservationRepository(
         HotelDbContext db,
         IAvailabilityService availability,
         IReferenceGenerator referenceGenerator,
         TimeProvider timeProvider,
+        IOutboxWriter outbox,
         ILogger<ReservationRepository> logger)
     {
         _db = db;
         _availability = availability;
         _referenceGenerator = referenceGenerator;
         _timeProvider = timeProvider;
+        _outbox = outbox;
         _logger = logger;
     }
 
@@ -210,6 +214,9 @@ public sealed class ReservationRepository : IReservationRepository
         };
 
         _db.Reservations.Add(reservation);
+        await _db.SaveChangesAsync(cancellationToken);
+        // E-mail de confirmation dans la même transaction : il existe si et seulement si la réservation existe.
+        _outbox.Add(EmailJob.ReservationConfirmation(reservation.Id));
         await _db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 

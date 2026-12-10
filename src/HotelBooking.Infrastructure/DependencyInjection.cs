@@ -62,9 +62,8 @@ public static class DependencyInjection
     {
         ArgumentNullException.ThrowIfNull(services);
 
-        services.TryAddSingleton<EmailQueue>();
-        services.TryAddSingleton<IEmailQueue>(sp => sp.GetRequiredService<EmailQueue>());
-        services.AddHostedService<EmailWorker>();
+        services.AddScoped<IOutboxWriter, OutboxWriter>();
+        services.AddHostedService<OutboxWorker>();
 
         services.AddScoped<IEmailSender, SmtpEmailSender>();
         services.AddScoped<ReservationConfirmationEmailProcessor>();

@@ -33,7 +33,6 @@ public sealed class RestaurantController : Controller
     private readonly IRestaurantBookingService _bookings;
     private readonly IRestaurantAvailabilityService _availability;
     private readonly ICustomerDirectory _customers;
-    private readonly IEmailQueue _emailQueue;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<RestaurantController> _logger;
 
@@ -41,14 +40,12 @@ public sealed class RestaurantController : Controller
         IRestaurantBookingService bookings,
         IRestaurantAvailabilityService availability,
         ICustomerDirectory customers,
-        IEmailQueue emailQueue,
         TimeProvider timeProvider,
         ILogger<RestaurantController> logger)
     {
         _bookings = bookings;
         _availability = availability;
         _customers = customers;
-        _emailQueue = emailQueue;
         _timeProvider = timeProvider;
         _logger = logger;
     }
@@ -149,9 +146,6 @@ public sealed class RestaurantController : Controller
             "Réservation de table {BookingId} ({Reference}) créée en ligne par le client {CustomerId}",
             booking.Id, booking.Reference, customerId);
 
-        // E-mail de confirmation : on dépose seulement l'identifiant dans la file, sans attendre le SMTP.
-        EnqueueEmail(EmailJob.RestaurantBookingConfirmed(booking.Id), booking.Id, customerId);
-
         // POST puis redirection (PRG) : un rafraîchissement de la confirmation ne réserve pas une seconde table.
         TempData[BookedReferenceKey] = booking.Reference;
         return RedirectToAction(nameof(Confirmation), new { reference = booking.Reference });
@@ -242,8 +236,6 @@ public sealed class RestaurantController : Controller
         _logger.LogInformation(
             "Réservation de table {BookingId} annulée en ligne par le client {CustomerId}", id, customerId);
 
-        EnqueueEmail(EmailJob.RestaurantBookingCancelled(id), id, customerId);
-
         TempData[SuccessKey] = RestaurantMessages.Cancelled;
         return RedirectToAction(nameof(MyBookings));
     }
@@ -254,16 +246,6 @@ public sealed class RestaurantController : Controller
         model.Today = _timeProvider.HotelToday();
         model.MaxPartySize = await _availability.GetLargestActiveTableCapacityAsync(cancellationToken);
         model.ContactPhone = await _customers.GetPhoneAsync(customerId, cancellationToken);
-    }
-
-    private void EnqueueEmail(EmailJob job, int bookingId, int customerId)
-    {
-        if (!_emailQueue.TryEnqueue(job))
-        {
-            _logger.LogWarning(
-                "File des e-mails pleine : pas d'e-mail ({Reason}) pour la réservation de table {BookingId} du client {CustomerId}",
-                job.Kind, bookingId, customerId);
-        }
     }
 
     private void AddBookingError(RestaurantBookingError error)

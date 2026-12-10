@@ -1,3 +1,4 @@
+using HotelBooking.Infrastructure.Email;
 using HotelBooking.Application.Abstractions;
 using HotelBooking.Domain.Entities;
 using HotelBooking.Domain.Enums;
@@ -53,7 +54,7 @@ public sealed class SqlServerDatabaseFixture : IAsyncLifetime
 
         IReferenceGenerator referenceGenerator = new SqlReferenceGenerator(db);
         return new ReservationRepository(db, availability, referenceGenerator, timeProvider,
-            NullLogger<ReservationRepository>.Instance);
+            new OutboxWriter(db, timeProvider), NullLogger<ReservationRepository>.Instance);
     }
 
     /// <summary>Service de réservation du restaurant câblé comme dans AddInfrastructure, sur le même DbContext.</summary>
@@ -63,7 +64,7 @@ public sealed class SqlServerDatabaseFixture : IAsyncLifetime
         TimeProvider timeProvider,
         ILogger<RestaurantBookingService>? logger = null)
         => new(db, new RestaurantAvailabilityService(db, timeProvider), new SqlReferenceGenerator(db), timeProvider,
-            logger ?? NullLogger<RestaurantBookingService>.Instance);
+            new OutboxWriter(db, timeProvider), logger ?? NullLogger<RestaurantBookingService>.Instance);
 
     /// <summary>Insère directement une réservation de table (hors service), par exemple annulée.</summary>
     public async Task<int> InsertRestaurantBookingAsync(

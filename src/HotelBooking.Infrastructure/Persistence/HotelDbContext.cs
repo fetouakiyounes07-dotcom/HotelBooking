@@ -23,6 +23,7 @@ public class HotelDbContext : DbContext
     public DbSet<SpaBookingRequest> SpaBookingRequests => Set<SpaBookingRequest>();
     public DbSet<RestaurantTable> RestaurantTables => Set<RestaurantTable>();
     public DbSet<RestaurantBooking> RestaurantBookings => Set<RestaurantBooking>();
+    public DbSet<HotelBooking.Infrastructure.Email.OutboxMessage> OutboxMessages => Set<HotelBooking.Infrastructure.Email.OutboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

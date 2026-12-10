@@ -30,7 +30,6 @@ public sealed class RestaurantControllerTests
     private readonly FakeBookingService _bookings = new();
     private readonly FakeAvailabilityService _availability = new();
     private readonly FakeCustomerDirectory _customers = new();
-    private readonly FakeEmailQueue _emails = new();
     private readonly CapturingLogger<RestaurantController> _logger = new();
 
     [Fact]
@@ -107,7 +106,6 @@ public sealed class RestaurantControllerTests
         var redirect = result.Should().BeOfType<RedirectToActionResult>().Subject;
         redirect.ActionName.Should().Be(nameof(RestaurantController.Confirmation));
         redirect.RouteValues!["reference"].Should().Be("RB-2026-0001");
-        _emails.Jobs.Should().Equal(EmailJob.RestaurantBookingConfirmed(501));
         _bookings.LastRequest.Should().Be(new CreateRestaurantBookingRequest(
             CustomerId, Today.AddDays(1), new TimeOnly(20, 0), 4, Notes));
     }
@@ -139,7 +137,6 @@ public sealed class RestaurantControllerTests
         result.Should().BeOfType<ViewResult>();
         controller.ModelState[string.Empty]!.Errors.Select(e => e.ErrorMessage).Should().Equal(
             "Toutes les tables sont prises sur ce créneau. Choisissez une autre heure ou un autre jour.");
-        _emails.Jobs.Should().BeEmpty();
     }
 
     [Fact]
@@ -186,7 +183,6 @@ public sealed class RestaurantControllerTests
         result.Should().BeOfType<RedirectToActionResult>().Which.ActionName.Should().Be(nameof(RestaurantController.MyBookings));
         controller.TempData.Values.Should().Contain(
             "Il est trop tard pour annuler en ligne : l'annulation se fait au plus tard 2 heures avant l'heure prévue. Appelez l'hôtel.");
-        _emails.Jobs.Should().BeEmpty();
     }
 
     [Fact]
@@ -197,7 +193,6 @@ public sealed class RestaurantControllerTests
         await controller.Cancel(501, CancellationToken.None);
 
         _bookings.LastCancel.Should().Be((501, CustomerId));
-        _emails.Jobs.Should().Equal(EmailJob.RestaurantBookingCancelled(501));
         controller.TempData.Values.Should().Contain(RestaurantMessages.Cancelled);
     }
 
@@ -218,13 +213,13 @@ public sealed class RestaurantControllerTests
         _bookings.ThrowLockTimeout = false;
         _bookings.NextBookResult = null;
         _bookings.NextCancelResult = null;
-        _emails.Accept = false;
         await CreateController().Book(ValidForm(), CancellationToken.None);
         await CreateController().Cancel(501, CancellationToken.None);
         _customers.CustomerId = null;
         await CreateController().Index(CancellationToken.None);
 
-        _logger.Entries.Should().HaveCount(11);
+        // 9 entrées : les 2 avertissements « file pleine » n'existent plus, l'e-mail passe par l'outbox.
+        _logger.Entries.Should().HaveCount(9);
         foreach (var entry in _logger.Entries)
         {
             entry.Properties.Select(p => p.Key)
@@ -259,7 +254,7 @@ public sealed class RestaurantControllerTests
         };
 
         var clock = new FixedTimeProvider(Today.ToDateTime(now ?? new TimeOnly(10, 0)));
-        return new RestaurantController(_bookings, _availability, _customers, _emails, clock, _logger)
+        return new RestaurantController(_bookings, _availability, _customers, clock, _logger)
         {
             ControllerContext = new ControllerContext { HttpContext = httpContext },
             TempData = new TempDataDictionary(httpContext, new MemoryTempDataProvider())
@@ -312,22 +307,6 @@ public sealed class RestaurantControllerTests
         public Task<bool> IsTableAvailableAsync(
             int tableId, DateOnly date, TimeOnly start, CancellationToken cancellationToken = default)
             => throw new NotSupportedException();
-    }
-
-    private sealed class FakeEmailQueue : IEmailQueue
-    {
-        public bool Accept { get; set; } = true;
-        public List<EmailJob> Jobs { get; } = new();
-
-        public bool TryEnqueue(EmailJob job)
-        {
-            if (Accept)
-            {
-                Jobs.Add(job);
-            }
-
-            return Accept;
-        }
     }
 
     private sealed class FakeBookingService : IRestaurantBookingService

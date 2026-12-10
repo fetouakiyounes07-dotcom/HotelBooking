@@ -1,3 +1,4 @@
+using HotelBooking.Application.Email;
 using System.Data;
 using System.Linq.Expressions;
 using HotelBooking.Application.Abstractions;
@@ -47,18 +48,21 @@ public sealed class RestaurantBookingService : IRestaurantBookingService
     private readonly IRestaurantReferenceGenerator _referenceGenerator;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<RestaurantBookingService> _logger;
+    private readonly IOutboxWriter _outbox;
 
     public RestaurantBookingService(
         HotelDbContext db,
         IRestaurantAvailabilityService availability,
         IRestaurantReferenceGenerator referenceGenerator,
         TimeProvider timeProvider,
+        IOutboxWriter outbox,
         ILogger<RestaurantBookingService> logger)
     {
         _db = db;
         _availability = availability;
         _referenceGenerator = referenceGenerator;
         _timeProvider = timeProvider;
+        _outbox = outbox;
         _logger = logger;
     }
 
@@ -238,6 +242,8 @@ public sealed class RestaurantBookingService : IRestaurantBookingService
             return CancelRestaurantBookingResult.Failure(CancelRestaurantBookingError.NotCancellable);
         }
 
+        _outbox.Add(EmailJob.RestaurantBookingCancelled(bookingId));
+        await _db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
         _logger.LogInformation("Réservation de table {BookingId} annulée", bookingId);
@@ -285,6 +291,8 @@ public sealed class RestaurantBookingService : IRestaurantBookingService
         };
 
         _db.RestaurantBookings.Add(booking);
+        await _db.SaveChangesAsync(cancellationToken);
+        _outbox.Add(EmailJob.RestaurantBookingConfirmed(booking.Id));
         await _db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 

@@ -31,7 +31,7 @@ public class SpaRequestDecisionTests : IClassFixture<SqlServerDatabaseFixture>
         _fixture = fixture;
     }
 
-    private static SpaRequestDecisionService CreateService(HotelDbContext db, IEmailQueue queue)
+    private static SpaRequestDecisionService CreateService(HotelDbContext db, IOutboxWriter queue)
         => new(db, queue, new FixedTimeProvider(2026, 12, 8), NullLogger<SpaRequestDecisionService>.Instance);
 
     private static SpaRequestDecisionEmailProcessor CreateProcessor(HotelDbContext db, IEmailSender sender)
@@ -356,14 +356,13 @@ public class SpaRequestDecisionTests : IClassFixture<SqlServerDatabaseFixture>
     }
 
     /// <summary>File en mémoire : garde les e-mails demandés, dans l'ordre.</summary>
-    private sealed class RecordingEmailQueue : IEmailQueue
+    private sealed class RecordingEmailQueue : IOutboxWriter
     {
         public List<EmailJob> Jobs { get; } = new();
 
-        public bool TryEnqueue(EmailJob job)
+        public void Add(EmailJob job)
         {
             Jobs.Add(job);
-            return true;
         }
     }
 

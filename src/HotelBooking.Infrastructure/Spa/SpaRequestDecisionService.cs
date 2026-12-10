@@ -19,18 +19,18 @@ namespace HotelBooking.Infrastructure.Spa;
 public sealed class SpaRequestDecisionService : ISpaRequestDecisionService
 {
     private readonly HotelDbContext _db;
-    private readonly IEmailQueue _emailQueue;
+    private readonly IOutboxWriter _outbox;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<SpaRequestDecisionService> _logger;
 
     public SpaRequestDecisionService(
         HotelDbContext db,
-        IEmailQueue emailQueue,
+        IOutboxWriter outbox,
         TimeProvider timeProvider,
         ILogger<SpaRequestDecisionService> logger)
     {
         _db = db;
-        _emailQueue = emailQueue;
+        _outbox = outbox;
         _timeProvider = timeProvider;
         _logger = logger;
     }
@@ -119,22 +119,18 @@ public sealed class SpaRequestDecisionService : ISpaRequestDecisionService
             return SpaRequestDecisionResult.Failure(SpaRequestDecisionError.TransitionNotAllowed);
         }
 
+        var job = target == SpaRequestStatus.Confirmed
+            ? EmailJob.SpaRequestConfirmed(requestId)
+            : EmailJob.SpaRequestDeclined(requestId);
+
+        // E-mail dans la même transaction que la décision : il existe si et seulement si la décision est enregistrée.
+        _outbox.Add(job);
+        await _db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
         _logger.LogInformation(
             "Demande de soin {SpaBookingRequestId} passée de {FromStatus} à {ToStatus} par le compte {UserId}",
             requestId, from, target, staffUserId);
-
-        var job = target == SpaRequestStatus.Confirmed
-            ? EmailJob.SpaRequestConfirmed(requestId)
-            : EmailJob.SpaRequestDeclined(requestId);
-
-        if (!_emailQueue.TryEnqueue(job))
-        {
-            _logger.LogWarning(
-                "File des e-mails pleine : pas d'e-mail ({EmailJobKind}) pour la demande de soin {SpaBookingRequestId}",
-                job.Kind, requestId);
-        }
 
         return SpaRequestDecisionResult.Success(target, decidedAtUtc);
     }

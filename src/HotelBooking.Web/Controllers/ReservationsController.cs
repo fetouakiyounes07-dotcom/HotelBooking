@@ -29,7 +29,6 @@ public sealed class ReservationsController : Controller
     private readonly IRoomCatalog _catalog;
     private readonly IAvailabilityService _availability;
     private readonly ICustomerDirectory _customers;
-    private readonly IEmailQueue _emailQueue;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<ReservationsController> _logger;
 
@@ -38,7 +37,6 @@ public sealed class ReservationsController : Controller
         IRoomCatalog catalog,
         IAvailabilityService availability,
         ICustomerDirectory customers,
-        IEmailQueue emailQueue,
         TimeProvider timeProvider,
         ILogger<ReservationsController> logger)
     {
@@ -46,7 +44,6 @@ public sealed class ReservationsController : Controller
         _catalog = catalog;
         _availability = availability;
         _customers = customers;
-        _emailQueue = emailQueue;
         _timeProvider = timeProvider;
         _logger = logger;
     }
@@ -157,14 +154,6 @@ public sealed class ReservationsController : Controller
         _logger.LogInformation(
             "Réservation {Reference} créée en ligne par le client {CustomerId}",
             result.Reservation.Reference, customerId);
-
-        // E-mail de confirmation : on ne fait que déposer l'identifiant dans la file, sans attendre le SMTP.
-        if (!_emailQueue.TryEnqueue(EmailJob.ReservationConfirmation(result.Reservation.Id)))
-        {
-            _logger.LogWarning(
-                "File des e-mails pleine : pas d'e-mail de confirmation pour la réservation {Reference} du client {CustomerId}",
-                result.Reservation.Reference, customerId);
-        }
 
         // POST puis redirection (PRG) : un rafraîchissement de la page de confirmation ne recrée rien.
         TempData[CreatedReferenceKey] = result.Reservation.Reference;
