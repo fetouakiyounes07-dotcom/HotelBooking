@@ -194,17 +194,15 @@ public class ReservationRepositoryTests : IClassFixture<SqlServerDatabaseFixture
         var checkIn = D(2030, 9, 1);
         var checkOut = D(2030, 9, 4);
 
-        // Chaque transaction attend, après sa vérification de disponibilité, que l'autre ait aussi vérifié :
-        // les deux voient la chambre libre avant que l'une n'insère. Une année de création différente par concurrent
-        // évite que l'index unique sur Reference ne bloque à lui seul la seconde insertion :
-        // seul Serializable empêche alors la double réservation.
-        using var gate = new CountdownEvent(competitors);
+        // Le verrou applicatif sérialise les créations : la seconde voit la chambre occupée après le commit
+        // de la première. Une année de création différente par concurrent évite que l'index unique sur Reference
+        // ne bloque à lui seul la seconde insertion.
 
         var results = await Task.WhenAll(Enumerable.Range(0, competitors).Select(i => Task.Run(async () =>
         {
             await using var db = _fixture.CreateContext();
             var repository = SqlServerDatabaseFixture.CreateRepository(
-                db, new FixedTimeProvider(2040 + i), inner => new GatedAvailabilityService(inner, gate));
+                db, new FixedTimeProvider(2040 + i));
             return await repository.CreateAsync(new CreateReservationRequest(
                 SeedIds.Customer1, SeedIds.Room203, checkIn, checkOut, 1, 0));
         })));

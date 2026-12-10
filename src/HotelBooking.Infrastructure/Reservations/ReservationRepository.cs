@@ -21,6 +21,10 @@ public sealed class ReservationRepository : IReservationRepository
     private const int SqlUniqueIndexViolation = 2601;
     private const int SqlUniqueConstraintViolation = 2627;
 
+    /// <summary>Verrou applicatif sérialisant les créations de réservations de chambres.</summary>
+    private const string CreationLockResource = "ReservationBooking";
+    private const int CreationLockTimeoutMilliseconds = 5000;
+
     private readonly HotelDbContext _db;
     private readonly IAvailabilityService _availability;
     private readonly IReferenceGenerator _referenceGenerator;
@@ -112,11 +116,44 @@ public sealed class ReservationRepository : IReservationRepository
             .Select(ToDto)
             .FirstOrDefaultAsync(cancellationToken);
 
+    private async Task AcquireCreationLockAsync(int roomId, CancellationToken cancellationToken)
+    {
+        var result = new SqlParameter("@result", SqlDbType.Int) { Direction = ParameterDirection.Output };
+        await _db.Database.ExecuteSqlRawAsync(
+            "EXEC @result = sp_getapplock @Resource = @resource, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = @timeout;",
+            new object[]
+            {
+                result,
+                new SqlParameter("@resource", SqlDbType.NVarChar, 255) { Value = CreationLockResource },
+                new SqlParameter("@timeout", SqlDbType.Int) { Value = CreationLockTimeoutMilliseconds }
+            },
+            cancellationToken);
+
+        // 0 : accordé immédiatement ; 1 : accordé après attente ; négatif : refusé.
+        var code = (int)result.Value;
+        if (code >= 0)
+        {
+            return;
+        }
+
+        _logger.LogError(
+            "Verrou {LockResource} non obtenu (code {LockResult}, délai {LockTimeoutMs} ms) : création, chambre {RoomId}",
+            CreationLockResource, code, CreationLockTimeoutMilliseconds, roomId);
+
+        throw new InvalidOperationException(
+            $"Création de réservation impossible : le verrou {CreationLockResource} n'a pas été obtenu.");
+    }
+
     private async Task<CreateReservationResult> CreateInSerializableTransactionAsync(
         CreateReservationRequest request,
         CancellationToken cancellationToken)
     {
         await using var transaction = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+
+        // Première instruction après l'ouverture : verrou applicatif, libéré au commit ou à l'annulation.
+        // Sans lui, des créations sur des chambres différentes s'interbloquent sur les verrous de plage partagés
+        // (lecture du maximum des références). Poser le verrou après la disponibilité provoque un interblocage.
+        await AcquireCreationLockAsync(request.RoomId, cancellationToken);
 
         var room = await _db.Rooms
             .Where(r => r.Id == request.RoomId)
