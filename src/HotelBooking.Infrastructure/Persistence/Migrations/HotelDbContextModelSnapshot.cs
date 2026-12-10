@@ -817,7 +817,7 @@ namespace HotelBooking.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("CK_SpaBookingRequests_DeclineReason", "[DeclineReason] IS NULL OR [Status] = 'Declined'");
 
-                            t.HasCheckConstraint("CK_SpaBookingRequests_RequestedTime", "[RequestedTime] BETWEEN '09:00' AND '20:00'");
+                            t.HasCheckConstraint("CK_SpaBookingRequests_RequestedTime", "[RequestedTime] BETWEEN '09:00' AND '19:30'");
                         });
                 });
 
@@ -854,30 +854,35 @@ namespace HotelBooking.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = 1,
+                            Description = "Des massages pour relâcher les tensions et retrouver le calme, à l'huile d'argan ou en profondeur.",
                             Name = "Massages",
                             SortOrder = 10
                         },
                         new
                         {
                             Id = 2,
+                            Description = "Le rituel marocain du hammam, au savon noir beldi et au ghassoul, seul ou suivi d'un massage.",
                             Name = "Hammams",
                             SortOrder = 20
                         },
                         new
                         {
                             Id = 3,
+                            Description = "Un soin du visage à l'argile blanche et à l'eau de rose, pour une peau nette et apaisée.",
                             Name = "Soins du visage et du corps",
                             SortOrder = 30
                         },
                         new
                         {
                             Id = 4,
+                            Description = "Coiffure et soins de beauté, bientôt proposés au spa.",
                             Name = "Coiffure et beauté",
                             SortOrder = 40
                         },
                         new
                         {
                             Id = 5,
+                            Description = "Activités sportives au spa, bientôt proposées.",
                             Name = "Activités sportives",
                             SortOrder = 50
                         });

@@ -74,7 +74,7 @@ public class SpaBookingRequestRepositoryTests : IClassFixture<SqlServerDatabaseF
 
         (await CreateAsync(new CreateSpaBookingRequest(customerId, MassageId, Today, new TimeOnly(9, 0), null)))
             .Succeeded.Should().BeTrue();
-        (await CreateAsync(new CreateSpaBookingRequest(customerId, MassageId, Today, new TimeOnly(20, 0), "   ")))
+        (await CreateAsync(new CreateSpaBookingRequest(customerId, MassageId, Today, new TimeOnly(19, 30), "   ")))
             .Succeeded.Should().BeTrue();
     }
 
@@ -89,7 +89,7 @@ public class SpaBookingRequestRepositoryTests : IClassFixture<SqlServerDatabaseF
 
     [Theory]
     [InlineData(8, 59)]
-    [InlineData(20, 1)]
+    [InlineData(19, 31)]
     public async Task Create_rejects_time_outside_opening_hours(int hour, int minute)
     {
         var result = await CreateAsync(new CreateSpaBookingRequest(

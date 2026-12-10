@@ -25,19 +25,19 @@ public class SpaBookingRulesTests
     [InlineData("08:59", false)]  // juste avant l'ouverture
     [InlineData("09:00", true)]   // ouverture, incluse
     [InlineData("14:30", true)]
-    [InlineData("20:00", true)]   // fermeture, incluse
-    [InlineData("20:01", false)]  // juste après la fermeture
+    [InlineData("19:30", true)]   // dernier départ, inclus
+    [InlineData("19:31", false)]  // juste après le dernier départ
     [InlineData("00:00", false)]
     [InlineData("23:59", false)]
-    public void IsWithinOpeningHours_accepts_09_00_to_20_00_inclusive(string time, bool expected)
+    public void IsWithinOpeningHours_accepts_09_00_to_19_30_inclusive(string time, bool expected)
         => SpaBookingRules.IsWithinOpeningHours(TimeOnly.Parse(time, System.Globalization.CultureInfo.InvariantCulture))
             .Should().Be(expected);
 
     [Fact]
-    public void Opening_hours_are_09_00_and_20_00()
+    public void Opening_hours_are_09_00_and_19_30()
     {
         SpaBookingRules.OpeningTime.Should().Be(new TimeOnly(9, 0));
-        SpaBookingRules.ClosingTime.Should().Be(new TimeOnly(20, 0));
+        SpaBookingRules.ClosingTime.Should().Be(new TimeOnly(19, 30));
     }
 
     [Theory]

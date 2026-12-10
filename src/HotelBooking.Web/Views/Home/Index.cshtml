@@ -27,7 +27,10 @@
 
     // Types réels lus en base : une seule requête pour la liste déroulante et les cartes.
     var roomTypes = await RoomCatalog.GetRoomTypesAsync(Context.RequestAborted);
-    var spaCategories = await SpaCatalog.GetCategoriesAsync(Context.RequestAborted);
+    // Seules les catégories ayant au moins une prestation sont proposées.
+    var spaCategories = (await SpaCatalog.GetCategoriesAsync(Context.RequestAborted))
+        .Where(c => c.Services.Count > 0)
+        .ToList();
 }
 
 <section class="hb-hero @(hasHeroImage ? "hb-hero--photo" : "hb-hero--art")" aria-labelledby="hero-title">

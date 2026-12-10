@@ -11,8 +11,8 @@ public static class SpaBookingRules
     /// <summary>Première heure de soin pouvant être demandée (incluse).</summary>
     public static readonly TimeOnly OpeningTime = new(9, 0);
 
-    /// <summary>Dernière heure de soin pouvant être demandée (incluse).</summary>
-    public static readonly TimeOnly ClosingTime = new(20, 0);
+    /// <summary>Dernière heure de soin pouvant être demandée (incluse) : un soin de 90 min finit à 21h00.</summary>
+    public static readonly TimeOnly ClosingTime = new(19, 30);
 
     /// <summary>Longueur maximale des précisions du client, alignée sur la colonne.</summary>
     public const int MaxNotesLength = 500;
