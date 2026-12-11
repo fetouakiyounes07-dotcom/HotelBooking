@@ -23,7 +23,7 @@ public sealed class ReservationRepository : IReservationRepository
     private const int SqlUniqueConstraintViolation = 2627;
 
     /// <summary>Verrou applicatif sérialisant les créations de réservations de chambres.</summary>
-    private const string CreationLockResource = "ReservationBooking";
+    public const string CreationLockResource = "ReservationBooking";
     private const int CreationLockTimeoutMilliseconds = 5000;
 
     private readonly HotelDbContext _db;
