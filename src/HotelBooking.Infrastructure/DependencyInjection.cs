@@ -49,6 +49,8 @@ public static class DependencyInjection
         services.AddScoped<IRoomTypeManagement, RoomTypeManagement>();
         services.AddScoped<IRoomAvailabilityManagement, RoomAvailabilityManagement>();
         services.AddScoped<IPaymentManagement, PaymentManagement>();
+        services.AddScoped<IDashboardQueries, HotelBooking.Infrastructure.Dashboard.DashboardQueries>();
+        services.AddScoped<IStaffManagement, HotelBooking.Infrastructure.Staff.StaffManagement>();
         services.AddScoped<IOperationalAlerts, OperationalAlerts>();
         services.AddScoped<ISpaCatalog, SpaCatalog>();
         services.AddScoped<ISpaBookingRequestRepository, SpaBookingRequestRepository>();

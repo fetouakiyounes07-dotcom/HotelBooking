@@ -1,0 +1,69 @@
+<UserControl x:Class="HotelBooking.Wpf.Views.StaffView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Padding="16">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <TextBlock Text="Employés" Style="{StaticResource HbPageTitle}" />
+            <TextBlock Text="{Binding AccessMessage}" Style="{StaticResource HbErrorText}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource HbErrorText}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource HbSuccessText}" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="320" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Colonne gauche : recherche, liste paginée, désactivation / réactivation -->
+            <DockPanel Grid.Column="0" Margin="0,0,12,0">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <Button DockPanel.Dock="Right" Content="Rechercher" Command="{Binding SearchCommand}" Padding="10,2" Margin="8,0,0,0" />
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" />
+                </DockPanel>
+                <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="0,0,0,8">
+                    <TextBlock DockPanel.Dock="Left" Text="{Binding CountLabel}" Style="{StaticResource HbMuted}" VerticalAlignment="Center" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="Précédente" Command="{Binding PreviousPageCommand}" Padding="10,2" Margin="0,0,8,0" />
+                        <TextBlock Text="{Binding PageLabel}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <Button Content="Suivante" Command="{Binding NextPageCommand}" Padding="10,2" />
+                    </StackPanel>
+                </DockPanel>
+                <Button DockPanel.Dock="Bottom" Content="{Binding ToggleActiveLabel}" Command="{Binding ToggleActiveCommand}"
+                        HorizontalAlignment="Left" Padding="12,4" Margin="0,8,0,0" />
+                <DataGrid ItemsSource="{Binding Members}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
+                          AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" CanUserAddRows="False">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Nom" Binding="{Binding Member.LastName}" Width="*" />
+                        <DataGridTextColumn Header="Prénom" Binding="{Binding Member.FirstName}" Width="*" />
+                        <DataGridTextColumn Header="E-mail" Binding="{Binding Member.Email}" Width="2*" />
+                        <DataGridTextColumn Header="Rôle" Binding="{Binding RoleLabel}" />
+                        <DataGridTextColumn Header="Statut" Binding="{Binding StatusLabel}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+
+            <!-- Colonne droite : création d'un compte -->
+            <Border Grid.Column="1" Style="{StaticResource HbCard}" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Text="Créer un compte" FontWeight="SemiBold" Margin="0,0,0,6" />
+                    <TextBlock Text="Nom" />
+                    <TextBox Text="{Binding NewLastName, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" Margin="0,2,0,6" />
+                    <TextBlock Text="Prénom" />
+                    <TextBox Text="{Binding NewFirstName, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" Margin="0,2,0,6" />
+                    <TextBlock Text="E-mail" />
+                    <TextBox Text="{Binding NewEmail, UpdateSourceTrigger=PropertyChanged}" MaxLength="256" Margin="0,2,0,6" />
+                    <TextBlock Text="Mot de passe provisoire" />
+                    <PasswordBox x:Name="NewPasswordBox" PasswordChanged="OnNewPasswordChanged" Margin="0,2,0,6" />
+                    <TextBlock Text="Rôle" />
+                    <ComboBox ItemsSource="{Binding RoleChoices}" DisplayMemberPath="Label" SelectedValuePath="Role"
+                              SelectedValue="{Binding NewRole}" Margin="0,2,0,6" />
+                    <TextBlock Text="{Binding FormError}" Style="{StaticResource HbErrorText}" TextWrapping="Wrap" />
+                    <Button Content="Créer le compte" Command="{Binding CreateCommand}"
+                            HorizontalAlignment="Left" Padding="12,4" Margin="0,8,0,0" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

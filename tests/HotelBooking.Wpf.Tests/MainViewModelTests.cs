@@ -23,6 +23,8 @@ public sealed class MainViewModelTests : IDisposable
             () => new RoomTypesViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<RoomTypesViewModel>()),
             () => new RoomAvailabilityViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<RoomAvailabilityViewModel>()),
             () => new PaymentsViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<PaymentsViewModel>()),
+            () => new DashboardViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<DashboardViewModel>()),
+            () => new StaffViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<StaffViewModel>()),
             _host.Session,
             new RecordingLogger<MainViewModel>());
     }
@@ -177,5 +179,19 @@ public sealed class MainViewModelTests : IDisposable
         await _viewModel.PaymentsLoading;
 
         _viewModel.CurrentView.Should().BeOfType<PaymentsViewModel>();
+    }
+
+    [Fact]
+    public async Task Showing_the_dashboard_and_staff_opens_their_screens()
+    {
+        _host.SignInAdmin();
+
+        _viewModel.ShowDashboard();
+        await _viewModel.DashboardLoading;
+        _viewModel.CurrentView.Should().BeOfType<DashboardViewModel>();
+
+        _viewModel.ShowStaff();
+        await _viewModel.StaffLoading;
+        _viewModel.CurrentView.Should().BeOfType<StaffViewModel>();
     }
 }

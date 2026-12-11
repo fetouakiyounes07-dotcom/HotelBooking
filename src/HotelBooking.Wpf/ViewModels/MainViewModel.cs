@@ -19,6 +19,8 @@ public sealed class MainViewModel : ObservableObject
     private readonly Func<RoomTypesViewModel> _createRoomTypes;
     private readonly Func<RoomAvailabilityViewModel> _createRoomAvailability;
     private readonly Func<PaymentsViewModel> _createPayments;
+    private readonly Func<DashboardViewModel> _createDashboard;
+    private readonly Func<StaffViewModel> _createStaff;
     private readonly IStaffSession _session;
     private readonly ILogger<MainViewModel> _logger;
 
@@ -33,6 +35,8 @@ public sealed class MainViewModel : ObservableObject
         Func<RoomTypesViewModel> createRoomTypes,
         Func<RoomAvailabilityViewModel> createRoomAvailability,
         Func<PaymentsViewModel> createPayments,
+        Func<DashboardViewModel> createDashboard,
+        Func<StaffViewModel> createStaff,
         IStaffSession session,
         ILogger<MainViewModel> logger)
     {
@@ -44,6 +48,8 @@ public sealed class MainViewModel : ObservableObject
         _createRoomTypes = createRoomTypes;
         _createRoomAvailability = createRoomAvailability;
         _createPayments = createPayments;
+        _createDashboard = createDashboard;
+        _createStaff = createStaff;
         _session = session;
         _logger = logger;
 
@@ -55,6 +61,8 @@ public sealed class MainViewModel : ObservableObject
         ShowRoomTypesCommand = new RelayCommand(ShowRoomTypes, () => IsSignedIn);
         ShowRoomAvailabilityCommand = new RelayCommand(ShowRoomAvailability, () => IsSignedIn);
         ShowPaymentsCommand = new RelayCommand(ShowPayments, () => IsSignedIn);
+        ShowDashboardCommand = new RelayCommand(ShowDashboard, () => IsSignedIn);
+        ShowStaffCommand = new RelayCommand(ShowStaff, () => IsSignedIn);
         ShowLogin();
     }
 
@@ -66,6 +74,8 @@ public sealed class MainViewModel : ObservableObject
     public RelayCommand ShowRoomTypesCommand { get; }
     public RelayCommand ShowRoomAvailabilityCommand { get; }
     public RelayCommand ShowPaymentsCommand { get; }
+    public RelayCommand ShowDashboardCommand { get; }
+    public RelayCommand ShowStaffCommand { get; }
 
     /// <summary>ViewModel de l'écran affiché.</summary>
     public ObservableObject CurrentView
@@ -98,6 +108,12 @@ public sealed class MainViewModel : ObservableObject
 
     /// <summary>Tâche du premier chargement des paiements et alertes (attendue par les tests).</summary>
     public Task PaymentsLoading { get; private set; } = Task.CompletedTask;
+
+    /// <summary>Tâche du premier chargement du tableau de bord (attendue par les tests).</summary>
+    public Task DashboardLoading { get; private set; } = Task.CompletedTask;
+
+    /// <summary>Tâche du premier chargement de la liste du personnel (attendue par les tests).</summary>
+    public Task StaffLoading { get; private set; } = Task.CompletedTask;
 
     public void ShowSpaRequests()
     {
@@ -183,6 +199,30 @@ public sealed class MainViewModel : ObservableObject
         PaymentsLoading = screen.LoadAsync();
     }
 
+    public void ShowDashboard()
+    {
+        if (!IsSignedIn)
+        {
+            return;
+        }
+
+        var screen = _createDashboard();
+        CurrentView = screen;
+        DashboardLoading = screen.LoadAsync();
+    }
+
+    public void ShowStaff()
+    {
+        if (!IsSignedIn)
+        {
+            return;
+        }
+
+        var screen = _createStaff();
+        CurrentView = screen;
+        StaffLoading = screen.LoadAsync();
+    }
+
     private void ShowLogin()
     {
         if (_currentView is LoginViewModel previous)
@@ -227,5 +267,7 @@ public sealed class MainViewModel : ObservableObject
         ShowRoomTypesCommand.RaiseCanExecuteChanged();
         ShowRoomAvailabilityCommand.RaiseCanExecuteChanged();
         ShowPaymentsCommand.RaiseCanExecuteChanged();
+        ShowDashboardCommand.RaiseCanExecuteChanged();
+        ShowStaffCommand.RaiseCanExecuteChanged();
     }
 }

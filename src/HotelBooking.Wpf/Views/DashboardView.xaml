@@ -1,0 +1,69 @@
+<UserControl x:Class="HotelBooking.Wpf.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Padding="16">
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="0,0,0,8">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock Text="{Binding DateTitle}" Style="{StaticResource HbPageTitle}" />
+                <TextBlock Text="{Binding AccessMessage}" Style="{StaticResource HbErrorText}" TextWrapping="Wrap" />
+            </StackPanel>
+            <Button DockPanel.Dock="Right" Content="Actualiser" Command="{Binding RefreshCommand}"
+                    VerticalAlignment="Center" Padding="10,2" />
+        </DockPanel>
+
+        <TextBlock DockPanel.Dock="Top" Text="{Binding ErrorMessage}" Style="{StaticResource HbErrorText}"
+                   TextWrapping="Wrap" Margin="0,0,0,8" />
+
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <Border Style="{StaticResource HbCard}" Width="250" Margin="0,0,12,12">
+                <StackPanel>
+                    <TextBlock Text="Occupation de ce soir" Style="{StaticResource HbMuted}" />
+                    <TextBlock Text="{Binding OccupancyLabel}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource HbCard}" Width="250" Margin="0,0,12,12">
+                <StackPanel>
+                    <TextBlock Text="Disponibilité" Style="{StaticResource HbMuted}" />
+                    <TextBlock Text="{Binding FreeLabel}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource HbCard}" Width="250" Margin="0,0,12,12">
+                <StackPanel>
+                    <TextBlock Text="Arrivées et départs" Style="{StaticResource HbMuted}" />
+                    <TextBlock Text="{Binding ArrivalsLabel}" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,0" />
+                    <TextBlock Text="{Binding DeparturesLabel}" FontSize="15" FontWeight="SemiBold" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource HbCard}" Width="250" Margin="0,0,12,12">
+                <StackPanel>
+                    <TextBlock Text="Réservations" Style="{StaticResource HbMuted}" />
+                    <TextBlock Text="{Binding NewReservationsLabel}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource HbCard}" Width="250" Margin="0,0,12,12">
+                <StackPanel>
+                    <TextBlock Text="Encaissements et soldes" Style="{StaticResource HbMuted}" />
+                    <TextBlock Text="{Binding CollectedTodayLabel}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    <TextBlock Text="{Binding OpenBalanceLabel}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource HbCard}" Width="250" Margin="0,0,12,12">
+                <StackPanel>
+                    <TextBlock Text="Alertes" Style="{StaticResource HbMuted}" />
+                    <TextBlock Text="{Binding AlertsLabel}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+        </WrapPanel>
+
+        <TextBlock DockPanel.Dock="Top" Text="Occupation des 7 prochains jours" FontWeight="SemiBold" Margin="0,0,0,4" />
+        <DataGrid ItemsSource="{Binding Days}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Jour" Binding="{Binding DateLabel}" Width="*" />
+                <DataGridTextColumn Header="Occupées" Binding="{Binding Occupied}" />
+                <DataGridTextColumn Header="Bloquées" Binding="{Binding Blocked}" />
+                <DataGridTextColumn Header="Libres" Binding="{Binding Free}" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>
