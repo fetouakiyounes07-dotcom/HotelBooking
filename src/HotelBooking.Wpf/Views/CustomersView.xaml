@@ -1,0 +1,92 @@
+<UserControl x:Class="HotelBooking.Wpf.Views.CustomersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:HotelBooking.Wpf.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:CustomersViewModel}"
+             d:DesignHeight="650" d:DesignWidth="1000">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- En-tête -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <Button DockPanel.Dock="Right" Content="_Actualiser" Command="{Binding RefreshCommand}"
+                    Padding="12,4" VerticalAlignment="Center" />
+            <StackPanel>
+                <TextBlock Text="Clients" Style="{StaticResource HbPageTitle}" />
+                <TextBlock Text="{Binding CountLabel}" Style="{StaticResource HbMuted}" Margin="0,2,0,0" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Messages : accès réservé, erreur -->
+        <StackPanel Grid.Row="1">
+            <Border Background="#FBF3E4" BorderBrush="#C9953F" BorderThickness="1" CornerRadius="4"
+                    Padding="10,8" Margin="0,0,0,12"
+                    Visibility="{Binding ShowAccessDenied, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding AccessMessage}" TextWrapping="Wrap" Foreground="#5C4A1E"
+                           AutomationProperties.LiveSetting="Polite" />
+            </Border>
+            <Border Style="{StaticResource HbErrorMessage}"
+                    Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource HbErrorText}"
+                           AutomationProperties.LiveSetting="Assertive" />
+            </Border>
+        </StackPanel>
+
+        <!-- Recherche : Entrée ou bouton -->
+        <Grid Grid.Row="2" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                     MaxLength="{Binding SearchTextMaxLength, Mode=OneWay}" Padding="6,4" Margin="0,0,8,0"
+                     AutomationProperties.Name="Rechercher un client par nom ou e-mail">
+                <TextBox.InputBindings>
+                    <KeyBinding Key="Enter" Command="{Binding SearchCommand}" />
+                </TextBox.InputBindings>
+            </TextBox>
+            <Button Grid.Column="1" Content="_Rechercher" Command="{Binding SearchCommand}" Padding="16,4" />
+        </Grid>
+
+        <!-- Liste, avec ses états : chargement, vide -->
+        <Grid Grid.Row="3">
+            <DataGrid ItemsSource="{Binding Customers}" AutoGenerateColumns="False" IsReadOnly="True"
+                      SelectionMode="Single" CanUserSortColumns="False" CanUserReorderColumns="False"
+                      HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                      HorizontalGridLinesBrush="#E6E1D8" RowHeaderWidth="0" Background="White"
+                      BorderBrush="{StaticResource HbBorderBrush}"
+                      AutomationProperties.Name="Liste des clients">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Nom" Binding="{Binding LastName}" Width="2*" />
+                    <DataGridTextColumn Header="Prénom" Binding="{Binding FirstName}" Width="2*" />
+                    <DataGridTextColumn Header="E-mail" Binding="{Binding Email}" Width="3*" />
+                    <DataGridTextColumn Header="Téléphone" Binding="{Binding Phone}" Width="2*" />
+                    <DataGridTextColumn Header="Pays" Binding="{Binding Country}" Width="*" />
+                    <DataGridTextColumn Header="Inscrit le" Binding="{Binding CreatedAtUtc, StringFormat=dd/MM/yyyy}" Width="110" />
+                    <DataGridTextColumn Header="Réservations" Binding="{Binding ReservationCount}" Width="110" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Text="Chargement des clients…" Style="{StaticResource HbEmptyText}"
+                       Visibility="{Binding ShowLoadingState, Converter={StaticResource BoolToVisibility}}"
+                       AutomationProperties.LiveSetting="Polite" />
+            <TextBlock Text="{Binding CountLabel}" Style="{StaticResource HbEmptyText}"
+                       Visibility="{Binding ShowEmptyState, Converter={StaticResource BoolToVisibility}}" />
+        </Grid>
+
+        <!-- Pagination -->
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button Content="‹ Précédente" Command="{Binding PreviousPageCommand}" Padding="10,2" />
+            <TextBlock Text="{Binding PageLabel}" VerticalAlignment="Center" Margin="12,0" Style="{StaticResource HbMuted}" />
+            <Button Content="Suivante ›" Command="{Binding NextPageCommand}" Padding="10,2" />
+        </StackPanel>
+    </Grid>
+</UserControl>

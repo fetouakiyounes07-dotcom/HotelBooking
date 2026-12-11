@@ -18,6 +18,7 @@ public sealed class MainViewModelTests : IDisposable
             () => new LoginViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<LoginViewModel>()),
             () => new SpaRequestsViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<SpaRequestsViewModel>()),
             () => new RestaurantTablesViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<RestaurantTablesViewModel>()),
+            () => new CustomersViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<CustomersViewModel>()),
             _host.Session,
             new RecordingLogger<MainViewModel>());
     }
@@ -54,6 +55,19 @@ public sealed class MainViewModelTests : IDisposable
         _viewModel.IsSignedIn.Should().BeTrue();
         _viewModel.StaffDisplayName.Should().Be("Camille Martin");
         _viewModel.LogoutCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Administrator_can_open_the_customers_screen()
+    {
+        _host.Customers.Add("Alice", "Durand", "alice@example.test");
+        await SignInAsync(UserRole.Admin);
+
+        _viewModel.ShowCustomersCommand.Execute(null);
+        await _viewModel.CustomersLoading;
+
+        var screen = _viewModel.CurrentView.Should().BeOfType<CustomersViewModel>().Subject;
+        screen.Customers.Should().ContainSingle();
     }
 
     [Fact]

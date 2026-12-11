@@ -14,6 +14,7 @@ public sealed class MainViewModel : ObservableObject
     private readonly Func<LoginViewModel> _createLogin;
     private readonly Func<SpaRequestsViewModel> _createSpaRequests;
     private readonly Func<RestaurantTablesViewModel> _createRestaurantTables;
+    private readonly Func<CustomersViewModel> _createCustomers;
     private readonly IStaffSession _session;
     private readonly ILogger<MainViewModel> _logger;
 
@@ -23,24 +24,28 @@ public sealed class MainViewModel : ObservableObject
         Func<LoginViewModel> createLogin,
         Func<SpaRequestsViewModel> createSpaRequests,
         Func<RestaurantTablesViewModel> createRestaurantTables,
+        Func<CustomersViewModel> createCustomers,
         IStaffSession session,
         ILogger<MainViewModel> logger)
     {
         _createLogin = createLogin;
         _createSpaRequests = createSpaRequests;
         _createRestaurantTables = createRestaurantTables;
+        _createCustomers = createCustomers;
         _session = session;
         _logger = logger;
 
         LogoutCommand = new RelayCommand(Logout, () => IsSignedIn);
         ShowSpaRequestsCommand = new RelayCommand(ShowSpaRequests, () => IsSignedIn);
         ShowRestaurantTablesCommand = new RelayCommand(ShowRestaurantTables, () => IsSignedIn);
+        ShowCustomersCommand = new RelayCommand(ShowCustomers, () => IsSignedIn);
         ShowLogin();
     }
 
     public RelayCommand LogoutCommand { get; }
     public RelayCommand ShowSpaRequestsCommand { get; }
     public RelayCommand ShowRestaurantTablesCommand { get; }
+    public RelayCommand ShowCustomersCommand { get; }
 
     /// <summary>ViewModel de l'écran affiché.</summary>
     public ObservableObject CurrentView
@@ -58,6 +63,9 @@ public sealed class MainViewModel : ObservableObject
 
     /// <summary>Tâche du premier chargement des tables (attendue par les tests).</summary>
     public Task RestaurantTablesLoading { get; private set; } = Task.CompletedTask;
+
+    /// <summary>Tâche du premier chargement des clients (attendue par les tests).</summary>
+    public Task CustomersLoading { get; private set; } = Task.CompletedTask;
 
     public void ShowSpaRequests()
     {
@@ -81,6 +89,18 @@ public sealed class MainViewModel : ObservableObject
         var screen = _createRestaurantTables();
         CurrentView = screen;
         RestaurantTablesLoading = screen.LoadAsync();
+    }
+
+    public void ShowCustomers()
+    {
+        if (!IsSignedIn)
+        {
+            return;
+        }
+
+        var screen = _createCustomers();
+        CurrentView = screen;
+        CustomersLoading = screen.LoadAsync(1);
     }
 
     private void ShowLogin()
@@ -122,5 +142,6 @@ public sealed class MainViewModel : ObservableObject
         LogoutCommand.RaiseCanExecuteChanged();
         ShowSpaRequestsCommand.RaiseCanExecuteChanged();
         ShowRestaurantTablesCommand.RaiseCanExecuteChanged();
+        ShowCustomersCommand.RaiseCanExecuteChanged();
     }
 }

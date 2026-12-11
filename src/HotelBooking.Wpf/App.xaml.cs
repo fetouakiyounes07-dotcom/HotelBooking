@@ -115,9 +115,11 @@ public partial class App : System.Windows.Application
         builder.Services.AddTransient<LoginViewModel>();
         builder.Services.AddTransient<SpaRequestsViewModel>();
         builder.Services.AddTransient<RestaurantTablesViewModel>();
+        builder.Services.AddTransient<CustomersViewModel>();
         builder.Services.AddSingleton<Func<LoginViewModel>>(sp => sp.GetRequiredService<LoginViewModel>);
         builder.Services.AddSingleton<Func<SpaRequestsViewModel>>(sp => sp.GetRequiredService<SpaRequestsViewModel>);
         builder.Services.AddSingleton<Func<RestaurantTablesViewModel>>(sp => sp.GetRequiredService<RestaurantTablesViewModel>);
+        builder.Services.AddSingleton<Func<CustomersViewModel>>(sp => sp.GetRequiredService<CustomersViewModel>);
         builder.Services.AddSingleton<MainViewModel>();
         builder.Services.AddSingleton<MainWindow>();
 
