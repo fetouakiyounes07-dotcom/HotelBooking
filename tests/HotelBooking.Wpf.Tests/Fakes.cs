@@ -146,6 +146,7 @@ public sealed class TestHost : IDisposable
         services.AddSingleton<ISpaRequestDecisionService>(SpaBackOffice);
         services.AddSingleton<HotelBooking.Application.Abstractions.IRestaurantTableManagement>(RestaurantTables);
         services.AddSingleton<ICustomerBackOffice>(Customers);
+        services.AddSingleton<HotelBooking.Application.Abstractions.IRoomTypeManagement>(RoomTypes);
         services.AddSingleton<IReservationBackOffice>(Reservations);
         services.AddSingleton<IReservationVoucherService>(Vouchers);
         services.AddSingleton<HotelBooking.Wpf.Dialogs.IVoucherFileDialog>(FileDialog);
@@ -158,6 +159,7 @@ public sealed class TestHost : IDisposable
     public FakeSpaBackOffice SpaBackOffice { get; } = new();
     public FakeRestaurantTables RestaurantTables { get; } = new();
     public FakeCustomers Customers { get; } = new();
+    public FakeRoomTypes RoomTypes { get; } = new();
     public FakeReservationBackOffice Reservations { get; } = new();
     public FakeReservationVouchers Vouchers { get; } = new();
     public FakeVoucherFileDialog FileDialog { get; } = new();

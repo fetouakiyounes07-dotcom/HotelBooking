@@ -1,0 +1,113 @@
+<UserControl x:Class="HotelBooking.Wpf.Views.RoomTypesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:HotelBooking.Wpf.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:RoomTypesViewModel}"
+             d:DesignHeight="650" d:DesignWidth="1000">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- En-tête -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <Button DockPanel.Dock="Right" Content="_Actualiser" Command="{Binding RefreshCommand}"
+                    Padding="12,4" VerticalAlignment="Center" />
+            <StackPanel>
+                <TextBlock Text="Types de chambre et tarifs" Style="{StaticResource HbPageTitle}" />
+                <TextBlock Text="{Binding CountLabel}" Style="{StaticResource HbMuted}" Margin="0,2,0,0" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Messages : accès réservé, succès, erreur -->
+        <StackPanel Grid.Row="1">
+            <Border Background="#FBF3E4" BorderBrush="#C9953F" BorderThickness="1" CornerRadius="4"
+                    Padding="10,8" Margin="0,0,0,12"
+                    Visibility="{Binding ShowAccessDenied, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding AccessMessage}" TextWrapping="Wrap" Foreground="#5C4A1E"
+                           AutomationProperties.LiveSetting="Polite" />
+            </Border>
+            <Border Style="{StaticResource HbSuccessMessage}"
+                    Visibility="{Binding HasStatus, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource HbSuccessText}"
+                           AutomationProperties.LiveSetting="Polite" />
+            </Border>
+            <Border Style="{StaticResource HbErrorMessage}"
+                    Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource HbErrorText}"
+                           AutomationProperties.LiveSetting="Assertive" />
+            </Border>
+        </StackPanel>
+
+        <!-- Liste et formulaire -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="20" />
+                <ColumnDefinition Width="340" />
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0">
+                <DataGrid ItemsSource="{Binding RoomTypes}" SelectedItem="{Binding SelectedRoomType, Mode=TwoWay}"
+                          AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
+                          CanUserSortColumns="False" CanUserReorderColumns="False" HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E6E1D8"
+                          RowHeaderWidth="0" Background="White" BorderBrush="{StaticResource HbBorderBrush}"
+                          AutomationProperties.Name="Types de chambre et tarifs">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Nom" Binding="{Binding Name}" Width="150" />
+                        <DataGridTextColumn Header="Capacité" Binding="{Binding Capacity}" Width="80" />
+                        <DataGridTextColumn Header="Tarif / nuit" Binding="{Binding PricePerNight, StringFormat={}{0:C2}}" Width="110" />
+                        <DataGridTextColumn Header="Chambres" Binding="{Binding RoomCount}" Width="85" />
+                        <DataGridTextColumn Header="Images" Binding="{Binding ImageCount}" Width="75" />
+                        <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock Text="Chargement des types de chambre…" Style="{StaticResource HbEmptyText}"
+                           Visibility="{Binding ShowLoadingState, Converter={StaticResource BoolToVisibility}}"
+                           AutomationProperties.LiveSetting="Polite" />
+                <TextBlock Text="Aucun type de chambre enregistré." Style="{StaticResource HbEmptyText}"
+                           Visibility="{Binding ShowEmptyState, Converter={StaticResource BoolToVisibility}}" />
+            </Grid>
+
+            <Border Grid.Column="2" VerticalAlignment="Top" Style="{StaticResource HbCard}">
+                <StackPanel>
+                    <TextBlock Text="{Binding FormTitle}" FontSize="16" FontWeight="SemiBold"
+                               Foreground="{StaticResource HbInkBrush}" Margin="0,0,0,12" />
+
+                    <Label Content="_Nom" Target="{Binding ElementName=NameBox}" Padding="0,0,0,4" />
+                    <TextBox x:Name="NameBox" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                             MaxLength="{Binding NameMaxLength, Mode=OneWay}" Padding="6,4" />
+                    <TextBlock Text="{Binding NameError}" Style="{StaticResource HbErrorText}" Margin="0,2,0,8" />
+
+                    <Label Content="_Capacité (personnes)" Target="{Binding ElementName=CapacityBox}" Padding="0,0,0,4" />
+                    <TextBox x:Name="CapacityBox" Text="{Binding CapacityText, UpdateSourceTrigger=PropertyChanged}"
+                             Padding="6,4" />
+                    <TextBlock Text="{Binding CapacityError}" Style="{StaticResource HbErrorText}" Margin="0,2,0,8" />
+
+                    <Label Content="_Tarif par nuit (€)" Target="{Binding ElementName=PriceBox}" Padding="0,0,0,4" />
+                    <TextBox x:Name="PriceBox" Text="{Binding PriceText, UpdateSourceTrigger=PropertyChanged}"
+                             Padding="6,4" />
+                    <TextBlock Text="{Binding PriceError}" Style="{StaticResource HbErrorText}" Margin="0,2,0,4" />
+                    <TextBlock Text="{x:Static vm:RoomTypesViewModel.PriceNoteMessage}"
+                               Style="{StaticResource HbMuted}" TextWrapping="Wrap" Margin="0,0,0,8" />
+
+                    <Label Content="_Description" Target="{Binding ElementName=DescriptionBox}" Padding="0,0,0,4" />
+                    <TextBox x:Name="DescriptionBox" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"
+                             MaxLength="{Binding DescriptionMaxLength, Mode=OneWay}"
+                             AcceptsReturn="True" TextWrapping="Wrap" Height="80" VerticalScrollBarVisibility="Auto"
+                             Padding="6,4" />
+                    <TextBlock Text="{Binding DescriptionError}" Style="{StaticResource HbErrorText}" Margin="0,2,0,12" />
+
+                    <Button Content="_Enregistrer" Command="{Binding SaveCommand}" Padding="16,6" Margin="0,0,0,8" />
+                    <Button Content="_Nouveau type" Command="{Binding NewCommand}" Padding="16,6" Margin="0,0,0,8" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

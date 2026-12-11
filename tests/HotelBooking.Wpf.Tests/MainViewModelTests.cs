@@ -20,6 +20,7 @@ public sealed class MainViewModelTests : IDisposable
             () => new RestaurantTablesViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<RestaurantTablesViewModel>()),
             () => new CustomersViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<CustomersViewModel>()),
             () => new ReservationsViewModel(_host.ScopeFactory, _host.Session, _host.FileDialog, _host.SaveDialog, new RecordingLogger<ReservationsViewModel>()),
+            () => new RoomTypesViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<RoomTypesViewModel>()),
             _host.Session,
             new RecordingLogger<MainViewModel>());
     }
@@ -69,6 +70,19 @@ public sealed class MainViewModelTests : IDisposable
 
         var screen = _viewModel.CurrentView.Should().BeOfType<CustomersViewModel>().Subject;
         screen.Customers.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Administrator_can_open_the_room_types_screen()
+    {
+        _host.RoomTypes.Add("Simple", 1, 75m);
+        await SignInAsync(UserRole.Admin);
+
+        _viewModel.ShowRoomTypesCommand.Execute(null);
+        await _viewModel.RoomTypesLoading;
+
+        var screen = _viewModel.CurrentView.Should().BeOfType<RoomTypesViewModel>().Subject;
+        screen.RoomTypes.Should().ContainSingle();
     }
 
     [Fact]

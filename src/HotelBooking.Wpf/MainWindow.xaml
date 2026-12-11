@@ -25,6 +25,9 @@
         <DataTemplate DataType="{x:Type vm:ReservationsViewModel}">
             <views:ReservationsView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:RoomTypesViewModel}">
+            <views:RoomTypesView />
+        </DataTemplate>
     </Window.Resources>
 
     <DockPanel>
@@ -36,6 +39,7 @@
                     <Button Content="Clients" Command="{Binding ShowCustomersCommand}" Padding="10,2" Margin="0,0,8,0" />
                     <Button Content="Réservations" Command="{Binding ShowReservationsCommand}" Padding="10,2" Margin="0,0,8,0" />
                     <Button Content="Demandes de soins" Command="{Binding ShowSpaRequestsCommand}" Padding="10,2" Margin="0,0,8,0" />
+                    <Button Content="Types et tarifs" Command="{Binding ShowRoomTypesCommand}" Padding="10,2" Margin="0,0,8,0" />
                     <Button Content="Tables du restaurant" Command="{Binding ShowRestaurantTablesCommand}" Padding="10,2" Margin="0,0,16,0" />
                     <TextBlock Text="{Binding StaffDisplayName}" Foreground="White" VerticalAlignment="Center" Margin="0,0,12,0" />
                     <Button Content="_Déconnexion" Command="{Binding LogoutCommand}" Padding="10,2" />
