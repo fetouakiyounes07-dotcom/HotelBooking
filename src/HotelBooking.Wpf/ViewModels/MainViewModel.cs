@@ -15,6 +15,7 @@ public sealed class MainViewModel : ObservableObject
     private readonly Func<SpaRequestsViewModel> _createSpaRequests;
     private readonly Func<RestaurantTablesViewModel> _createRestaurantTables;
     private readonly Func<CustomersViewModel> _createCustomers;
+    private readonly Func<ReservationsViewModel> _createReservations;
     private readonly IStaffSession _session;
     private readonly ILogger<MainViewModel> _logger;
 
@@ -25,6 +26,7 @@ public sealed class MainViewModel : ObservableObject
         Func<SpaRequestsViewModel> createSpaRequests,
         Func<RestaurantTablesViewModel> createRestaurantTables,
         Func<CustomersViewModel> createCustomers,
+        Func<ReservationsViewModel> createReservations,
         IStaffSession session,
         ILogger<MainViewModel> logger)
     {
@@ -32,6 +34,7 @@ public sealed class MainViewModel : ObservableObject
         _createSpaRequests = createSpaRequests;
         _createRestaurantTables = createRestaurantTables;
         _createCustomers = createCustomers;
+        _createReservations = createReservations;
         _session = session;
         _logger = logger;
 
@@ -39,6 +42,7 @@ public sealed class MainViewModel : ObservableObject
         ShowSpaRequestsCommand = new RelayCommand(ShowSpaRequests, () => IsSignedIn);
         ShowRestaurantTablesCommand = new RelayCommand(ShowRestaurantTables, () => IsSignedIn);
         ShowCustomersCommand = new RelayCommand(ShowCustomers, () => IsSignedIn);
+        ShowReservationsCommand = new RelayCommand(ShowReservations, () => IsSignedIn);
         ShowLogin();
     }
 
@@ -46,6 +50,7 @@ public sealed class MainViewModel : ObservableObject
     public RelayCommand ShowSpaRequestsCommand { get; }
     public RelayCommand ShowRestaurantTablesCommand { get; }
     public RelayCommand ShowCustomersCommand { get; }
+    public RelayCommand ShowReservationsCommand { get; }
 
     /// <summary>ViewModel de l'écran affiché.</summary>
     public ObservableObject CurrentView
@@ -66,6 +71,9 @@ public sealed class MainViewModel : ObservableObject
 
     /// <summary>Tâche du premier chargement des clients (attendue par les tests).</summary>
     public Task CustomersLoading { get; private set; } = Task.CompletedTask;
+
+    /// <summary>Tâche du premier chargement des réservations (attendue par les tests).</summary>
+    public Task ReservationsLoading { get; private set; } = Task.CompletedTask;
 
     public void ShowSpaRequests()
     {
@@ -101,6 +109,18 @@ public sealed class MainViewModel : ObservableObject
         var screen = _createCustomers();
         CurrentView = screen;
         CustomersLoading = screen.LoadAsync(1);
+    }
+
+    public void ShowReservations()
+    {
+        if (!IsSignedIn)
+        {
+            return;
+        }
+
+        var screen = _createReservations();
+        CurrentView = screen;
+        ReservationsLoading = screen.LoadAsync(1);
     }
 
     private void ShowLogin()
@@ -143,5 +163,6 @@ public sealed class MainViewModel : ObservableObject
         ShowSpaRequestsCommand.RaiseCanExecuteChanged();
         ShowRestaurantTablesCommand.RaiseCanExecuteChanged();
         ShowCustomersCommand.RaiseCanExecuteChanged();
+        ShowReservationsCommand.RaiseCanExecuteChanged();
     }
 }

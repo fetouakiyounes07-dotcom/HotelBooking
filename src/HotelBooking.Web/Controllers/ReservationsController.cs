@@ -29,6 +29,7 @@ public sealed class ReservationsController : Controller
     private readonly IRoomCatalog _catalog;
     private readonly IAvailabilityService _availability;
     private readonly ICustomerDirectory _customers;
+    private readonly IReservationVoucherService _vouchers;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<ReservationsController> _logger;
 
@@ -37,6 +38,7 @@ public sealed class ReservationsController : Controller
         IRoomCatalog catalog,
         IAvailabilityService availability,
         ICustomerDirectory customers,
+        IReservationVoucherService vouchers,
         TimeProvider timeProvider,
         ILogger<ReservationsController> logger)
     {
@@ -44,6 +46,7 @@ public sealed class ReservationsController : Controller
         _catalog = catalog;
         _availability = availability;
         _customers = customers;
+        _vouchers = vouchers;
         _timeProvider = timeProvider;
         _logger = logger;
     }
@@ -186,6 +189,35 @@ public sealed class ReservationsController : Controller
             && string.Equals(created, reservation.Reference, StringComparison.Ordinal);
 
         return View(reservation);
+    }
+
+    /// <summary>Bon de réservation PDF (QR Code) d'une réservation du client connecté.</summary>
+    [HttpGet]
+    public async Task<IActionResult> Voucher(string? reference, CancellationToken cancellationToken)
+    {
+        if (await GetCurrentCustomerIdAsync(cancellationToken) is not { } customerId)
+        {
+            return NoCustomerProfile();
+        }
+
+        if (string.IsNullOrWhiteSpace(reference) || reference.Trim().Length != ReservationReference.Length)
+        {
+            return ReservationNotFound();
+        }
+
+        var reservation = await _reservations.GetByReferenceAsync(reference, cancellationToken);
+        if (reservation is null || reservation.CustomerId != customerId)
+        {
+            return ReservationNotFound();
+        }
+
+        var file = await _vouchers.CreateForCustomerAsync(customerId, reservation.Id, cancellationToken);
+        if (file is null)
+        {
+            return ReservationNotFound();
+        }
+
+        return File(file.Content, "application/pdf", file.FileName);
     }
 
     /// <summary>

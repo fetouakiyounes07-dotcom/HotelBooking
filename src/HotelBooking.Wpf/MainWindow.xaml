@@ -22,6 +22,9 @@
         <DataTemplate DataType="{x:Type vm:CustomersViewModel}">
             <views:CustomersView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ReservationsViewModel}">
+            <views:ReservationsView />
+        </DataTemplate>
     </Window.Resources>
 
     <DockPanel>
@@ -31,6 +34,7 @@
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
                             Visibility="{Binding IsSignedIn, Converter={StaticResource BoolToVisibility}}">
                     <Button Content="Clients" Command="{Binding ShowCustomersCommand}" Padding="10,2" Margin="0,0,8,0" />
+                    <Button Content="Réservations" Command="{Binding ShowReservationsCommand}" Padding="10,2" Margin="0,0,8,0" />
                     <Button Content="Demandes de soins" Command="{Binding ShowSpaRequestsCommand}" Padding="10,2" Margin="0,0,8,0" />
                     <Button Content="Tables du restaurant" Command="{Binding ShowRestaurantTablesCommand}" Padding="10,2" Margin="0,0,16,0" />
                     <TextBlock Text="{Binding StaffDisplayName}" Foreground="White" VerticalAlignment="Center" Margin="0,0,12,0" />

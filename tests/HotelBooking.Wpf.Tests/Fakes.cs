@@ -146,6 +146,9 @@ public sealed class TestHost : IDisposable
         services.AddSingleton<ISpaRequestDecisionService>(SpaBackOffice);
         services.AddSingleton<HotelBooking.Application.Abstractions.IRestaurantTableManagement>(RestaurantTables);
         services.AddSingleton<ICustomerBackOffice>(Customers);
+        services.AddSingleton<IReservationBackOffice>(Reservations);
+        services.AddSingleton<IReservationVoucherService>(Vouchers);
+        services.AddSingleton<HotelBooking.Wpf.Dialogs.IVoucherFileDialog>(FileDialog);
         Provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
     }
 
@@ -153,6 +156,9 @@ public sealed class TestHost : IDisposable
     public FakeSpaBackOffice SpaBackOffice { get; } = new();
     public FakeRestaurantTables RestaurantTables { get; } = new();
     public FakeCustomers Customers { get; } = new();
+    public FakeReservationBackOffice Reservations { get; } = new();
+    public FakeReservationVouchers Vouchers { get; } = new();
+    public FakeVoucherFileDialog FileDialog { get; } = new();
     public StaffSession Session { get; } = new();
     public ServiceProvider Provider { get; }
     public IServiceScopeFactory ScopeFactory => Provider.GetRequiredService<IServiceScopeFactory>();

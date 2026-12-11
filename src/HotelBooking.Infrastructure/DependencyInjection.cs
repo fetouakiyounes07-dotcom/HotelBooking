@@ -9,6 +9,7 @@ using HotelBooking.Infrastructure.Reservations;
 using HotelBooking.Infrastructure.Restaurant;
 using HotelBooking.Infrastructure.Rooms;
 using HotelBooking.Infrastructure.Spa;
+using HotelBooking.Infrastructure.Vouchers;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -29,6 +30,8 @@ public static class DependencyInjection
         ArgumentNullException.ThrowIfNull(services);
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
 
+        VoucherPdfSettings.Configure();
+
         services.AddDbContext<HotelDbContext>(options => options.UseSqlServer(connectionString));
 
         services.TryAddSingleton(TimeProvider.System);
@@ -45,6 +48,8 @@ public static class DependencyInjection
         services.AddScoped<ISpaRequestDecisionService, SpaRequestDecisionService>();
         services.AddScoped<ICustomerDirectory, CustomerDirectory>();
         services.AddScoped<ICustomerBackOffice, CustomerBackOffice>();
+        services.AddScoped<IReservationBackOffice, ReservationBackOffice>();
+        services.AddScoped<IReservationVoucherService, ReservationVoucherService>();
 
         services.TryAddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
         services.AddScoped<IUserAccountService, UserAccountService>();

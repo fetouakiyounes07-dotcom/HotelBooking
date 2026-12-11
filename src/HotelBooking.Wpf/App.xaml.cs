@@ -6,6 +6,7 @@ using System.Windows.Threading;
 using HotelBooking.Infrastructure;
 using HotelBooking.Infrastructure.Email;
 using HotelBooking.Wpf.Configuration;
+using HotelBooking.Wpf.Dialogs;
 using HotelBooking.Wpf.Session;
 using HotelBooking.Wpf.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
@@ -112,14 +113,17 @@ public partial class App : System.Windows.Application
         builder.Services.AddEmailNotifications();
 
         builder.Services.AddSingleton<IStaffSession, StaffSession>();
+        builder.Services.AddSingleton<IVoucherFileDialog, SaveFileDialogService>();
         builder.Services.AddTransient<LoginViewModel>();
         builder.Services.AddTransient<SpaRequestsViewModel>();
         builder.Services.AddTransient<RestaurantTablesViewModel>();
         builder.Services.AddTransient<CustomersViewModel>();
+        builder.Services.AddTransient<ReservationsViewModel>();
         builder.Services.AddSingleton<Func<LoginViewModel>>(sp => sp.GetRequiredService<LoginViewModel>);
         builder.Services.AddSingleton<Func<SpaRequestsViewModel>>(sp => sp.GetRequiredService<SpaRequestsViewModel>);
         builder.Services.AddSingleton<Func<RestaurantTablesViewModel>>(sp => sp.GetRequiredService<RestaurantTablesViewModel>);
         builder.Services.AddSingleton<Func<CustomersViewModel>>(sp => sp.GetRequiredService<CustomersViewModel>);
+        builder.Services.AddSingleton<Func<ReservationsViewModel>>(sp => sp.GetRequiredService<ReservationsViewModel>);
         builder.Services.AddSingleton<MainViewModel>();
         builder.Services.AddSingleton<MainWindow>();
 
