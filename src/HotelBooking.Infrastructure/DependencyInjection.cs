@@ -13,6 +13,7 @@ using HotelBooking.Infrastructure.Payments;
 using HotelBooking.Infrastructure.Alerts;
 using HotelBooking.Infrastructure.Spa;
 using HotelBooking.Infrastructure.Vouchers;
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,7 +29,8 @@ public static class DependencyInjection
     /// Pas d'EnableRetryOnFailure : il est incompatible avec les transactions ouvertes par le code,
     /// les relances sont gérées par ReservationRepository et RestaurantBookingService.
     /// </summary>
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString)
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services, string connectionString, string publicBaseUrl = ReservationVoucherService.DefaultPublicBaseUrl)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
@@ -59,7 +61,10 @@ public static class DependencyInjection
         services.AddScoped<ICustomerDirectory, CustomerDirectory>();
         services.AddScoped<ICustomerBackOffice, CustomerBackOffice>();
         services.AddScoped<IReservationBackOffice, ReservationBackOffice>();
-        services.AddScoped<IReservationVoucherService, ReservationVoucherService>();
+        services.AddScoped<IReservationVoucherService>(sp => new ReservationVoucherService(
+            sp.GetRequiredService<HotelDbContext>(),
+            sp.GetRequiredService<ILogger<ReservationVoucherService>>(),
+            publicBaseUrl));
         services.AddScoped<IReservationExportService, ReservationExportService>();
 
         services.TryAddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();

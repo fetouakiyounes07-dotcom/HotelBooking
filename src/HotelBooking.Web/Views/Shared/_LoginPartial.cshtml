@@ -8,31 +8,32 @@
             ? "page"
             : null;
 }
-<ul class="navbar-nav">
+<ul class="navbar-nav hb-nav-user">
     @if (User.Identity?.IsAuthenticated == true)
     {
-        if (User.IsInRole(nameof(HotelBooking.Domain.Enums.UserRole.Customer)))
-        {
-            <li class="nav-item">
-                <a class="nav-link" asp-controller="Reservations" asp-action="Index"
-                   aria-current="@AriaCurrent("Reservations", "Index")">Mes réservations</a>
-            </li>
-            <li class="nav-item">
-                @* Libellé court dans la navigation ; le nom accessible reste complet. *@
-                <a class="nav-link" asp-controller="Spa" asp-action="MyRequests"
-                   aria-current="@AriaCurrent("Spa", "MyRequests")"><span class="visually-hidden">Mes demandes de </span>Soins</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" asp-controller="Restaurant" asp-action="Index"
-                   aria-current="@AriaCurrent("Restaurant", "Index")">Réserver une table</a>
-            </li>
-        }
         <li class="nav-item dropdown hb-nav-account">
             <button type="button" id="hb-account-toggle" class="nav-link btn btn-link dropdown-toggle"
                     data-bs-toggle="dropdown" aria-expanded="false" title="@User.Identity.Name">
                 <span class="visually-hidden">Compte : </span><span class="hb-nav-account-name">@User.Identity.Name</span>
             </button>
             <ul class="dropdown-menu dropdown-menu-end hb-dropdown" aria-labelledby="hb-account-toggle">
+                @if (User.IsInRole(nameof(HotelBooking.Domain.Enums.UserRole.Customer)))
+                {
+                    <li>
+                        <a class="dropdown-item" asp-controller="Reservations" asp-action="Index"
+                           aria-current="@AriaCurrent("Reservations", "Index")">Mes réservations</a>
+                    </li>
+                    <li>
+                        @* Libellé court dans le menu ; le nom accessible reste complet. *@
+                        <a class="dropdown-item" asp-controller="Spa" asp-action="MyRequests"
+                           aria-current="@AriaCurrent("Spa", "MyRequests")"><span class="visually-hidden">Mes demandes de </span>Soins</a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" asp-controller="Restaurant" asp-action="Index"
+                           aria-current="@AriaCurrent("Restaurant", "Index")">Réserver une table</a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                }
                 <li>
                     <form asp-controller="Account" asp-action="Logout" method="post" asp-antiforgery="true">
                         <button type="submit" class="dropdown-item">Déconnexion</button>

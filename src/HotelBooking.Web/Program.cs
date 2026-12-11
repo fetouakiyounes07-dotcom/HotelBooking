@@ -28,7 +28,12 @@ try
         throw new InvalidOperationException("Chaîne de connexion « ConnectionStrings:HotelBooking » introuvable.");
     }
 
-    builder.Services.AddInfrastructure(connectionString);
+    var publicBaseUrl = builder.Configuration["Vouchers:PublicBaseUrl"];
+    builder.Services.AddInfrastructure(
+        connectionString,
+        string.IsNullOrWhiteSpace(publicBaseUrl)
+            ? HotelBooking.Infrastructure.Vouchers.ReservationVoucherService.DefaultPublicBaseUrl
+            : publicBaseUrl);
 
     // E-mails (confirmation de réservation, décision sur une demande de soin) : la requête ne fait que déposer
     // le type et l'identifiant dans la file, l'envoi SMTP se fait en arrière-plan. Configuration validée dès le démarrage.

@@ -61,7 +61,7 @@
         </form>
     }
     <a class="hb-link-quiet" asp-action="MyBookings">Mes tables réservées</a>
-    <a class="hb-link-quiet" asp-action="Index">Réserver une autre table</a>
+    <a class="btn btn-outline-primary" asp-action="Index">Réserver une autre table</a>
 </div>
 
 @if (!Model.CanCancel && booking.Status == HotelBooking.Domain.Enums.RestaurantBookingStatus.Confirmed)

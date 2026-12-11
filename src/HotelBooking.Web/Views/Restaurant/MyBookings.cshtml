@@ -67,5 +67,5 @@ else
 
     <partial name="_Pager" model="@(new PagerViewModel(bookings.Page, bookings.TotalPages, "Restaurant", "MyBookings", new Dictionary<string, string>()))" />
 
-    <p class="hb-note"><a class="hb-link-quiet" asp-controller="Restaurant" asp-action="Index">Réserver une autre table</a></p>
+    <p class="hb-note"><a class="btn btn-outline-primary" asp-controller="Restaurant" asp-action="Index">Réserver une autre table</a></p>
 }

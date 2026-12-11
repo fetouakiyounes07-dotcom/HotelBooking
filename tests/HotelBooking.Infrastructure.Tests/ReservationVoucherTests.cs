@@ -108,11 +108,11 @@ public class ReservationVoucherTests : IClassFixture<SqlServerDatabaseFixture>
     }
 
     [Fact]
-    public void The_qr_payload_holds_only_the_reference_and_the_dates()
+    public void The_qr_payload_is_the_public_link_to_the_reservation_reference()
     {
-        var payload = VoucherQrPayload.Build("HB-2041-0001", new DateOnly(2041, 3, 1), new DateOnly(2041, 3, 3));
+        var payload = VoucherQrPayload.BuildLink("https://hotel.example/", "HB-2041-0001");
 
-        payload.Should().Be("HOTELBOOKING|HB-2041-0001|2041-03-01|2041-03-03");
+        payload.Should().Be("https://hotel.example/bon/HB-2041-0001");
         payload.Should().NotContain("@");
     }
 

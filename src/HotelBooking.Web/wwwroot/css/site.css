@@ -421,6 +421,22 @@ a:hover {
   }
 }
 
+/* Connexion / compte : hors du menu replié, toujours visible à droite du logo. */
+.hb-navbar .hb-nav-user {
+  flex-direction: row;
+  align-items: center;
+  margin-left: auto;
+  padding-left: 0;
+  margin-bottom: 0;
+  list-style: none;
+}
+
+/* Menu principal : les liens passent à la ligne au lieu de se chevaucher. */
+.hb-navbar .navbar-collapse > .navbar-nav.me-auto {
+  flex-wrap: wrap;
+  row-gap: .25rem;
+}
+
 /* ---------- Boutons ---------- */
 
 .btn {

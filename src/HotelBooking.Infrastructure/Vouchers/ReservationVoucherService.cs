@@ -16,13 +16,23 @@ public sealed class ReservationVoucherService : IReservationVoucherService
 {
     private const int QrPixelsPerModule = 8;
 
+    /// <summary>Adresse de base utilisée si aucune n'est configurée (développement local).</summary>
+    public const string DefaultPublicBaseUrl = "https://localhost:7115";
+
     private readonly HotelDbContext _db;
     private readonly ILogger<ReservationVoucherService> _logger;
+    private readonly string _publicBaseUrl;
 
     public ReservationVoucherService(HotelDbContext db, ILogger<ReservationVoucherService> logger)
+        : this(db, logger, DefaultPublicBaseUrl)
+    {
+    }
+
+    public ReservationVoucherService(HotelDbContext db, ILogger<ReservationVoucherService> logger, string publicBaseUrl)
     {
         _db = db;
         _logger = logger;
+        _publicBaseUrl = publicBaseUrl;
     }
 
     public Task<ReservationVoucherFile?> CreateForCustomerAsync(
@@ -82,7 +92,7 @@ public sealed class ReservationVoucherService : IReservationVoucherService
             row.NightlyPrice,
             row.TotalAmount,
             row.Status,
-            QrPng(VoucherQrPayload.Build(row.Reference, row.CheckIn, row.CheckOut)));
+            QrPng(VoucherQrPayload.BuildLink(_publicBaseUrl, row.Reference)));
 
         var pdf = ReservationVoucherPdf.Render(data);
         _logger.LogInformation("Bon de réservation {Reference} généré", row.Reference);
