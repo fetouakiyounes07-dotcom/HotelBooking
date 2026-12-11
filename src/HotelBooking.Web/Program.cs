@@ -1,5 +1,6 @@
 using HotelBooking.Infrastructure;
 using HotelBooking.Infrastructure.Email;
+using HotelBooking.Web.Logging;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Serilog;
@@ -15,9 +16,11 @@ try
 
     // Serilog structuré. Rien de personnel n'est journalisé : les services ne loguent que des identifiants,
     // et la journalisation des requêtes ne garde que la méthode, le chemin (sans query string) et le statut.
+    var logDirectory = FrontOfficeLogging.LogDirectory(builder.Environment.ContentRootPath);
     builder.Host.UseSerilog((context, services, configuration) => configuration
         .ReadFrom.Configuration(context.Configuration)
-        .ReadFrom.Services(services));
+        .ReadFrom.Services(services)
+        .WriteTo.AddDailyFile(logDirectory));
 
     var connectionString = builder.Configuration.GetConnectionString("HotelBooking");
     if (string.IsNullOrWhiteSpace(connectionString))
