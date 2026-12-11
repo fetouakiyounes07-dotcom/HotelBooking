@@ -21,6 +21,7 @@ public sealed class MainViewModelTests : IDisposable
             () => new CustomersViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<CustomersViewModel>()),
             () => new ReservationsViewModel(_host.ScopeFactory, _host.Session, _host.FileDialog, _host.SaveDialog, new RecordingLogger<ReservationsViewModel>()),
             () => new RoomTypesViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<RoomTypesViewModel>()),
+            () => new RoomAvailabilityViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<RoomAvailabilityViewModel>()),
             _host.Session,
             new RecordingLogger<MainViewModel>());
     }
@@ -83,6 +84,19 @@ public sealed class MainViewModelTests : IDisposable
 
         var screen = _viewModel.CurrentView.Should().BeOfType<RoomTypesViewModel>().Subject;
         screen.RoomTypes.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Administrator_can_open_the_room_availability_screen()
+    {
+        _host.RoomAvailability.AddRoom("101");
+        await SignInAsync(UserRole.Admin);
+
+        _viewModel.ShowRoomAvailabilityCommand.Execute(null);
+        await _viewModel.RoomAvailabilityLoading;
+
+        var screen = _viewModel.CurrentView.Should().BeOfType<RoomAvailabilityViewModel>().Subject;
+        screen.Rooms.Should().ContainSingle();
     }
 
     [Fact]

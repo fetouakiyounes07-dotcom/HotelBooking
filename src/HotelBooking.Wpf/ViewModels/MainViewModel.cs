@@ -17,6 +17,7 @@ public sealed class MainViewModel : ObservableObject
     private readonly Func<CustomersViewModel> _createCustomers;
     private readonly Func<ReservationsViewModel> _createReservations;
     private readonly Func<RoomTypesViewModel> _createRoomTypes;
+    private readonly Func<RoomAvailabilityViewModel> _createRoomAvailability;
     private readonly IStaffSession _session;
     private readonly ILogger<MainViewModel> _logger;
 
@@ -29,6 +30,7 @@ public sealed class MainViewModel : ObservableObject
         Func<CustomersViewModel> createCustomers,
         Func<ReservationsViewModel> createReservations,
         Func<RoomTypesViewModel> createRoomTypes,
+        Func<RoomAvailabilityViewModel> createRoomAvailability,
         IStaffSession session,
         ILogger<MainViewModel> logger)
     {
@@ -38,6 +40,7 @@ public sealed class MainViewModel : ObservableObject
         _createCustomers = createCustomers;
         _createReservations = createReservations;
         _createRoomTypes = createRoomTypes;
+        _createRoomAvailability = createRoomAvailability;
         _session = session;
         _logger = logger;
 
@@ -47,6 +50,7 @@ public sealed class MainViewModel : ObservableObject
         ShowCustomersCommand = new RelayCommand(ShowCustomers, () => IsSignedIn);
         ShowReservationsCommand = new RelayCommand(ShowReservations, () => IsSignedIn);
         ShowRoomTypesCommand = new RelayCommand(ShowRoomTypes, () => IsSignedIn);
+        ShowRoomAvailabilityCommand = new RelayCommand(ShowRoomAvailability, () => IsSignedIn);
         ShowLogin();
     }
 
@@ -56,6 +60,7 @@ public sealed class MainViewModel : ObservableObject
     public RelayCommand ShowCustomersCommand { get; }
     public RelayCommand ShowReservationsCommand { get; }
     public RelayCommand ShowRoomTypesCommand { get; }
+    public RelayCommand ShowRoomAvailabilityCommand { get; }
 
     /// <summary>ViewModel de l'écran affiché.</summary>
     public ObservableObject CurrentView
@@ -82,6 +87,9 @@ public sealed class MainViewModel : ObservableObject
 
     /// <summary>Tâche du premier chargement des types de chambre (attendue par les tests).</summary>
     public Task RoomTypesLoading { get; private set; } = Task.CompletedTask;
+
+    /// <summary>Tâche du premier chargement des chambres et disponibilités (attendue par les tests).</summary>
+    public Task RoomAvailabilityLoading { get; private set; } = Task.CompletedTask;
 
     public void ShowSpaRequests()
     {
@@ -143,6 +151,18 @@ public sealed class MainViewModel : ObservableObject
         RoomTypesLoading = screen.LoadAsync();
     }
 
+    public void ShowRoomAvailability()
+    {
+        if (!IsSignedIn)
+        {
+            return;
+        }
+
+        var screen = _createRoomAvailability();
+        CurrentView = screen;
+        RoomAvailabilityLoading = screen.LoadAsync();
+    }
+
     private void ShowLogin()
     {
         if (_currentView is LoginViewModel previous)
@@ -185,5 +205,6 @@ public sealed class MainViewModel : ObservableObject
         ShowCustomersCommand.RaiseCanExecuteChanged();
         ShowReservationsCommand.RaiseCanExecuteChanged();
         ShowRoomTypesCommand.RaiseCanExecuteChanged();
+        ShowRoomAvailabilityCommand.RaiseCanExecuteChanged();
     }
 }
