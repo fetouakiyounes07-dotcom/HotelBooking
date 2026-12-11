@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using HotelBooking.Application.Abstractions;
+using HotelBooking.Application.Exports;
 using HotelBooking.Application.Reservations;
 using HotelBooking.Domain.Enums;
 using HotelBooking.Wpf.Dialogs;
@@ -39,12 +40,17 @@ public sealed class ReservationsViewModel : ObservableObject
         "Le bon de réservation n'a pas pu être généré. Réessayez, ou consultez le journal.";
     public const string VoucherNotFoundMessage =
         "Cette réservation est introuvable : la liste a peut-être changé. Actualisez-la.";
+    public const string ExportUnavailableMessage =
+        "L'export n'a pas pu être généré. Vérifiez votre accès administrateur.";
+    public const string ExportErrorMessage =
+        "L'export a échoué. Réessayez, ou consultez le journal.";
 
     private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
 
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IStaffSession _session;
     private readonly IVoucherFileDialog _fileDialog;
+    private readonly IFileSaveDialog _exportDialog;
     private readonly ILogger<ReservationsViewModel> _logger;
 
     private ReservationRow? _selectedReservation;
@@ -59,17 +65,21 @@ public sealed class ReservationsViewModel : ObservableObject
         IServiceScopeFactory scopeFactory,
         IStaffSession session,
         IVoucherFileDialog fileDialog,
+        IFileSaveDialog exportDialog,
         ILogger<ReservationsViewModel> logger)
     {
         _scopeFactory = scopeFactory;
         _session = session;
         _fileDialog = fileDialog;
+        _exportDialog = exportDialog;
         _logger = logger;
 
         RefreshCommand = new AsyncRelayCommand(() => LoadAsync(Page), () => CanUse);
         PreviousPageCommand = new AsyncRelayCommand(() => LoadAsync(Page - 1), () => CanUse && Page > 1);
         NextPageCommand = new AsyncRelayCommand(() => LoadAsync(Page + 1), () => CanUse && Page < TotalPages);
         DownloadVoucherCommand = new AsyncRelayCommand(DownloadVoucherAsync, () => CanUse && SelectedReservation is not null);
+        ExportExcelCommand = new AsyncRelayCommand(() => ExportAsync(ReservationExportFormat.Excel), () => CanUse);
+        ExportCsvCommand = new AsyncRelayCommand(() => ExportAsync(ReservationExportFormat.Csv), () => CanUse);
     }
 
     /// <summary>Vrai pour le compte Admin connecté, lu à chaque appel.</summary>
@@ -87,6 +97,8 @@ public sealed class ReservationsViewModel : ObservableObject
     public AsyncRelayCommand PreviousPageCommand { get; }
     public AsyncRelayCommand NextPageCommand { get; }
     public AsyncRelayCommand DownloadVoucherCommand { get; }
+    public AsyncRelayCommand ExportExcelCommand { get; }
+    public AsyncRelayCommand ExportCsvCommand { get; }
 
     public ReservationRow? SelectedReservation
     {
@@ -286,6 +298,57 @@ public sealed class ReservationsViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// Exporte toutes les réservations au format demandé et l'enregistre à l'emplacement choisi.
+    /// Annuler la boîte d'enregistrement n'écrit rien. Les données personnelles ne sont jamais journalisées.
+    /// </summary>
+    private async Task ExportAsync(ReservationExportFormat format)
+    {
+        var staff = _session.Current;
+        if (staff is null || staff.Role != UserRole.Admin)
+        {
+            return;
+        }
+
+        ErrorMessage = null;
+        StatusMessage = null;
+        IsBusy = true;
+        try
+        {
+            await using var scope = _scopeFactory.CreateAsyncScope();
+            var exports = scope.ServiceProvider.GetRequiredService<IReservationExportService>();
+            var file = await exports.ExportAsync(staff.UserId, format);
+            if (file is null)
+            {
+                ErrorMessage = ExportUnavailableMessage;
+                return;
+            }
+
+            var (filter, extension) = format == ReservationExportFormat.Excel
+                ? ("Classeur Excel (*.xlsx)|*.xlsx", ".xlsx")
+                : ("Fichier CSV (*.csv)|*.csv", ".csv");
+
+            var path = _exportDialog.ChooseSavePath(file.FileName, filter, extension);
+            if (path is null)
+            {
+                return;
+            }
+
+            await File.WriteAllBytesAsync(path, file.Content);
+            StatusMessage = $"Export enregistré : {file.FileName}.";
+            _logger.LogInformation("Export {Format} des réservations enregistré par le compte {UserId}", format, staff.UserId);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Échec de l'export des réservations ({Format})", format);
+            ErrorMessage = ExportErrorMessage;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
     private static ReservationRow ToRow(ReservationListItemDto reservation) => new(
         reservation.Id,
         reservation.Reference,
@@ -319,5 +382,7 @@ public sealed class ReservationsViewModel : ObservableObject
         PreviousPageCommand.RaiseCanExecuteChanged();
         NextPageCommand.RaiseCanExecuteChanged();
         DownloadVoucherCommand.RaiseCanExecuteChanged();
+        ExportExcelCommand.RaiseCanExecuteChanged();
+        ExportCsvCommand.RaiseCanExecuteChanged();
     }
 }

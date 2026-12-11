@@ -19,6 +19,10 @@
         <!-- En-tête : actualiser, télécharger le bon -->
         <DockPanel Grid.Row="0" Margin="0,0,0,12">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Exporter en Excel" Command="{Binding ExportExcelCommand}"
+                        Padding="12,4" Margin="0,0,8,0" VerticalAlignment="Center" />
+                <Button Content="Exporter en CSV" Command="{Binding ExportCsvCommand}"
+                        Padding="12,4" Margin="0,0,8,0" VerticalAlignment="Center" />
                 <Button Content="Télécharger le bon (PDF)" Command="{Binding DownloadVoucherCommand}"
                         Padding="12,4" Margin="0,0,8,0" VerticalAlignment="Center" />
                 <Button Content="_Actualiser" Command="{Binding RefreshCommand}" Padding="12,4" VerticalAlignment="Center" />

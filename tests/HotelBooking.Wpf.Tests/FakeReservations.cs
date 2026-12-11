@@ -85,3 +85,49 @@ public sealed class FakeVoucherFileDialog : IVoucherFileDialog
         return PathToReturn;
     }
 }
+
+/// <summary>Exports en mémoire : un faux fichier, un refus (accès) ou une erreur simulée.</summary>
+public sealed class FakeReservationExports : HotelBooking.Application.Abstractions.IReservationExportService
+{
+    public List<(int StaffUserId, HotelBooking.Application.Exports.ReservationExportFormat Format)> Requests { get; } = new();
+
+    public bool Available { get; set; } = true;
+    public Exception? ThrowOnExport { get; set; }
+
+    public Task<HotelBooking.Application.Exports.ReservationExportFile?> ExportAsync(
+        int staffUserId,
+        HotelBooking.Application.Exports.ReservationExportFormat format,
+        CancellationToken cancellationToken = default)
+    {
+        Requests.Add((staffUserId, format));
+        if (ThrowOnExport is not null)
+        {
+            throw ThrowOnExport;
+        }
+
+        if (!Available)
+        {
+            return Task.FromResult<HotelBooking.Application.Exports.ReservationExportFile?>(null);
+        }
+
+        var isExcel = format == HotelBooking.Application.Exports.ReservationExportFormat.Excel;
+        var file = new HotelBooking.Application.Exports.ReservationExportFile(
+            isExcel ? "reservations-test.xlsx" : "reservations-test.csv",
+            isExcel ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "text/csv",
+            Encoding.ASCII.GetBytes("Reference;Client\r\n"));
+        return Task.FromResult<HotelBooking.Application.Exports.ReservationExportFile?>(file);
+    }
+}
+
+/// <summary>Boîte d'enregistrement des exports simulée : chemin imposé, ou null pour une annulation.</summary>
+public sealed class FakeFileSaveDialog : HotelBooking.Wpf.Dialogs.IFileSaveDialog
+{
+    public string? PathToReturn { get; set; }
+    public List<string> Extensions { get; } = new();
+
+    public string? ChooseSavePath(string suggestedFileName, string filter, string extension)
+    {
+        Extensions.Add(extension);
+        return PathToReturn;
+    }
+}

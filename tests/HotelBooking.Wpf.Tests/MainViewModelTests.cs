@@ -19,7 +19,7 @@ public sealed class MainViewModelTests : IDisposable
             () => new SpaRequestsViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<SpaRequestsViewModel>()),
             () => new RestaurantTablesViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<RestaurantTablesViewModel>()),
             () => new CustomersViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<CustomersViewModel>()),
-            () => new ReservationsViewModel(_host.ScopeFactory, _host.Session, _host.FileDialog, new RecordingLogger<ReservationsViewModel>()),
+            () => new ReservationsViewModel(_host.ScopeFactory, _host.Session, _host.FileDialog, _host.SaveDialog, new RecordingLogger<ReservationsViewModel>()),
             _host.Session,
             new RecordingLogger<MainViewModel>());
     }

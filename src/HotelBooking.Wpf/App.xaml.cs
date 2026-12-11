@@ -114,6 +114,7 @@ public partial class App : System.Windows.Application
 
         builder.Services.AddSingleton<IStaffSession, StaffSession>();
         builder.Services.AddSingleton<IVoucherFileDialog, SaveFileDialogService>();
+        builder.Services.AddSingleton<IFileSaveDialog, SaveFileDialogService>();
         builder.Services.AddTransient<LoginViewModel>();
         builder.Services.AddTransient<SpaRequestsViewModel>();
         builder.Services.AddTransient<RestaurantTablesViewModel>();

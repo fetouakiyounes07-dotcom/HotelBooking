@@ -11,11 +11,12 @@ public sealed class ReservationsViewModelTests : IDisposable
     private readonly RecordingLogger<ReservationsViewModel> _logger = new();
     private readonly ReservationsViewModel _viewModel;
     private readonly string _target = Path.Combine(Path.GetTempPath(), $"bon-test-{Guid.NewGuid():N}.pdf");
+    private readonly string _exportTarget = Path.Combine(Path.GetTempPath(), $"export-test-{Guid.NewGuid():N}");
 
     public ReservationsViewModelTests()
     {
         _host.SignInAdmin();
-        _viewModel = new ReservationsViewModel(_host.ScopeFactory, _host.Session, _host.FileDialog, _logger);
+        _viewModel = new ReservationsViewModel(_host.ScopeFactory, _host.Session, _host.FileDialog, _host.SaveDialog, _logger);
     }
 
     public void Dispose()
@@ -24,6 +25,14 @@ public sealed class ReservationsViewModelTests : IDisposable
         if (File.Exists(_target))
         {
             File.Delete(_target);
+        }
+
+        foreach (var path in new[] { _exportTarget + ".csv", _exportTarget + ".xlsx" })
+        {
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
         }
     }
 
@@ -145,7 +154,7 @@ public sealed class ReservationsViewModelTests : IDisposable
         _host.Reservations.Add("HB-2041-0001");
         _host.Session.SignOut();
         _host.SignInEmployee();
-        var screen = new ReservationsViewModel(_host.ScopeFactory, _host.Session, _host.FileDialog, _logger);
+        var screen = new ReservationsViewModel(_host.ScopeFactory, _host.Session, _host.FileDialog, _host.SaveDialog, _logger);
 
         await screen.LoadAsync(1);
 
@@ -165,5 +174,79 @@ public sealed class ReservationsViewModelTests : IDisposable
 
         _viewModel.ErrorMessage.Should().Be(ReservationsViewModel.LoadErrorMessage);
         _viewModel.IsBusy.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Csv_export_is_written_to_the_chosen_path()
+    {
+        _host.SaveDialog.PathToReturn = _exportTarget + ".csv";
+
+        await _viewModel.ExportCsvCommand.ExecuteAsync();
+
+        File.Exists(_exportTarget + ".csv").Should().BeTrue();
+        _host.SaveDialog.Extensions.Should().Equal(".csv");
+        _host.Exports.Requests.Should().Equal((1, HotelBooking.Application.Exports.ReservationExportFormat.Csv));
+        _viewModel.StatusMessage.Should().Contain("reservations-test.csv");
+        _viewModel.ErrorMessage.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Excel_export_uses_the_xlsx_extension()
+    {
+        _host.SaveDialog.PathToReturn = _exportTarget + ".xlsx";
+
+        await _viewModel.ExportExcelCommand.ExecuteAsync();
+
+        File.Exists(_exportTarget + ".xlsx").Should().BeTrue();
+        _host.SaveDialog.Extensions.Should().Equal(".xlsx");
+        _host.Exports.Requests.Should().Equal((1, HotelBooking.Application.Exports.ReservationExportFormat.Excel));
+    }
+
+    [Fact]
+    public async Task Cancelled_export_writes_nothing_and_shows_no_error()
+    {
+        _host.SaveDialog.PathToReturn = null;
+
+        await _viewModel.ExportCsvCommand.ExecuteAsync();
+
+        _viewModel.ErrorMessage.Should().BeNull();
+        _viewModel.StatusMessage.Should().BeNull();
+        _host.Exports.Requests.Should().HaveCount(1);
+    }
+
+    [Fact]
+    public async Task Unavailable_export_shows_the_access_message()
+    {
+        _host.Exports.Available = false;
+
+        await _viewModel.ExportCsvCommand.ExecuteAsync();
+
+        _viewModel.ErrorMessage.Should().Be(ReservationsViewModel.ExportUnavailableMessage);
+        _host.SaveDialog.Extensions.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Export_failure_shows_a_message_and_keeps_personal_details_out_of_the_logs()
+    {
+        _host.Reservations.Add("HB-2041-0001", customerName: "Alice Durand");
+        await _viewModel.LoadAsync(1);
+        _host.SaveDialog.PathToReturn = _exportTarget + ".csv";
+        _host.Exports.ThrowOnExport = new InvalidOperationException("erreur simulée");
+
+        await _viewModel.ExportCsvCommand.ExecuteAsync();
+
+        _viewModel.ErrorMessage.Should().Be(ReservationsViewModel.ExportErrorMessage);
+        _logger.AllText.Should().NotContain("Alice").And.NotContain("Durand");
+    }
+
+    [Fact]
+    public void Employee_cannot_run_an_export()
+    {
+        _host.Session.SignOut();
+        _host.SignInEmployee();
+        var screen = new ReservationsViewModel(_host.ScopeFactory, _host.Session, _host.FileDialog, _host.SaveDialog, _logger);
+
+        screen.ExportCsvCommand.CanExecute(null).Should().BeFalse();
+        screen.ExportExcelCommand.CanExecute(null).Should().BeFalse();
     }
 }

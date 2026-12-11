@@ -3,6 +3,7 @@ using HotelBooking.Domain.Entities;
 using HotelBooking.Infrastructure.Accounts;
 using HotelBooking.Infrastructure.Availability;
 using HotelBooking.Infrastructure.Customers;
+using HotelBooking.Infrastructure.Exports;
 using HotelBooking.Infrastructure.Email;
 using HotelBooking.Infrastructure.Persistence;
 using HotelBooking.Infrastructure.Reservations;
@@ -50,6 +51,7 @@ public static class DependencyInjection
         services.AddScoped<ICustomerBackOffice, CustomerBackOffice>();
         services.AddScoped<IReservationBackOffice, ReservationBackOffice>();
         services.AddScoped<IReservationVoucherService, ReservationVoucherService>();
+        services.AddScoped<IReservationExportService, ReservationExportService>();
 
         services.TryAddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
         services.AddScoped<IUserAccountService, UserAccountService>();
