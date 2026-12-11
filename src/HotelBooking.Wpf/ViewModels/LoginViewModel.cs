@@ -1,4 +1,5 @@
 using HotelBooking.Application.Abstractions;
+using HotelBooking.Domain.Enums;
 using HotelBooking.Domain.Rules;
 using HotelBooking.Wpf.Mvvm;
 using HotelBooking.Wpf.Session;
@@ -9,7 +10,7 @@ namespace HotelBooking.Wpf.ViewModels;
 
 /// <summary>
 /// Connexion du personnel. Le mot de passe est vérifié par IUserAccountService (PasswordHasher) ;
-/// seuls les comptes Admin et Employee (UserAccountRules.IsStaff) ouvrent le back-office.
+/// seuls les comptes Admin ouvrent le back-office (le back-office est réservé aux administrateurs).
 /// Journaux : identifiant du compte uniquement, jamais l'e-mail ni le nom.
 /// </summary>
 public sealed class LoginViewModel : ObservableObject
@@ -19,6 +20,9 @@ public sealed class LoginViewModel : ObservableObject
     public const string CustomerAccountMessage =
         "Ce compte est un compte client : le back-office est réservé au personnel de l'hôtel. " +
         "Pour vos réservations et vos demandes de soins, utilisez le site de l'hôtel.";
+
+    public const string EmployeeAccountMessage =
+        "Le back-office est réservé aux administrateurs. Si vous avez besoin d'un accès, demandez-le à l'administrateur.";
 
     public const string TechnicalErrorMessage =
         "Connexion impossible pour le moment (base de données injoignable). Réessayez ou prévenez l'administrateur.";
@@ -121,6 +125,15 @@ public sealed class LoginViewModel : ObservableObject
                     "Connexion au back-office refusée : le compte {UserId} n'est pas un compte du personnel ({Role})",
                     user.Id, user.Role);
                 ErrorMessage = CustomerAccountMessage;
+                return;
+            }
+
+            if (user.Role != UserRole.Admin)
+            {
+                _logger.LogWarning(
+                    "Connexion au back-office refusée : le compte {UserId} n'est pas administrateur ({Role})",
+                    user.Id, user.Role);
+                ErrorMessage = EmployeeAccountMessage;
                 return;
             }
 

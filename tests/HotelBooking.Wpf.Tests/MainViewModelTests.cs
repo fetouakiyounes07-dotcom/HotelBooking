@@ -43,17 +43,28 @@ public sealed class MainViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task Staff_sign_in_opens_the_spa_requests_screen_and_loads_the_first_page()
+    public async Task Administrator_sign_in_opens_the_spa_requests_screen_and_loads_the_first_page()
     {
         _host.SpaBackOffice.AddPending(1, new DateOnly(2026, 12, 15), new TimeOnly(10, 0));
 
-        await SignInAsync(UserRole.Employee);
+        await SignInAsync(UserRole.Admin);
 
         var screen = _viewModel.CurrentView.Should().BeOfType<SpaRequestsViewModel>().Subject;
         screen.Requests.Should().ContainSingle();
         _viewModel.IsSignedIn.Should().BeTrue();
         _viewModel.StaffDisplayName.Should().Be("Camille Martin");
         _viewModel.LogoutCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Employee_stays_on_the_login_screen_with_a_clear_message()
+    {
+        await SignInAsync(UserRole.Employee);
+
+        var login = _viewModel.CurrentView.Should().BeOfType<LoginViewModel>().Subject;
+        login.ErrorMessage.Should().Be(LoginViewModel.EmployeeAccountMessage);
+        _viewModel.IsSignedIn.Should().BeFalse();
+        _host.SpaBackOffice.PageRequests.Should().BeEmpty();
     }
 
     [Fact]
@@ -84,10 +95,10 @@ public sealed class MainViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task Employee_who_opens_the_restaurant_tables_screen_sees_a_clear_access_message()
+    public async Task Employee_session_who_opens_the_restaurant_tables_screen_sees_a_clear_access_message()
     {
         _host.RestaurantTables.AddTable("T1", 2);
-        await SignInAsync(UserRole.Employee);
+        _host.SignInEmployee();
 
         _viewModel.ShowRestaurantTablesCommand.Execute(null);
         await _viewModel.RestaurantTablesLoading;

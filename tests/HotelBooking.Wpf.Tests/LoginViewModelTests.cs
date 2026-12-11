@@ -64,8 +64,7 @@ public sealed class LoginViewModelTests : IDisposable
 
     [Theory]
     [InlineData(UserRole.Admin)]
-    [InlineData(UserRole.Employee)]
-    public async Task Staff_account_signs_in(UserRole role)
+    public async Task Admin_account_signs_in(UserRole role)
     {
         _host.Accounts.Add(Email, Password, role, id: 42);
 
@@ -111,6 +110,18 @@ public sealed class LoginViewModelTests : IDisposable
 
         _viewModel.ErrorMessage.Should().Be(LoginViewModel.CustomerAccountMessage);
         _viewModel.ErrorMessage.Should().NotBe(LoginViewModel.InvalidCredentialsMessage);
+        _host.Session.Current.Should().BeNull();
+        _signedInCount.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Employee_account_is_refused_with_a_clear_message()
+    {
+        _host.Accounts.Add(Email, Password, UserRole.Employee, id: 9);
+
+        await LoginAsync(Email, Password);
+
+        _viewModel.ErrorMessage.Should().Be(LoginViewModel.EmployeeAccountMessage);
         _host.Session.Current.Should().BeNull();
         _signedInCount.Should().Be(0);
     }
