@@ -148,6 +148,8 @@ public sealed class TestHost : IDisposable
         services.AddSingleton<ICustomerBackOffice>(Customers);
         services.AddSingleton<HotelBooking.Application.Abstractions.IRoomTypeManagement>(RoomTypes);
         services.AddSingleton<HotelBooking.Application.Abstractions.IRoomAvailabilityManagement>(RoomAvailability);
+        services.AddSingleton<HotelBooking.Application.Abstractions.IPaymentManagement>(Payments);
+        services.AddSingleton<HotelBooking.Application.Abstractions.IOperationalAlerts>(Payments);
         services.AddSingleton<IReservationBackOffice>(Reservations);
         services.AddSingleton<IReservationVoucherService>(Vouchers);
         services.AddSingleton<HotelBooking.Wpf.Dialogs.IVoucherFileDialog>(FileDialog);
@@ -162,6 +164,7 @@ public sealed class TestHost : IDisposable
     public FakeCustomers Customers { get; } = new();
     public FakeRoomTypes RoomTypes { get; } = new();
     public FakeRoomAvailability RoomAvailability { get; } = new();
+    public FakePayments Payments { get; } = new();
     public FakeReservationBackOffice Reservations { get; } = new();
     public FakeReservationVouchers Vouchers { get; } = new();
     public FakeVoucherFileDialog FileDialog { get; } = new();

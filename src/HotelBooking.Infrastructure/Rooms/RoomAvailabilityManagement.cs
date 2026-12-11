@@ -7,7 +7,6 @@ using HotelBooking.Domain.Enums;
 using HotelBooking.Domain.Rules;
 using HotelBooking.Infrastructure.Persistence;
 using HotelBooking.Infrastructure.Reservations;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -21,8 +20,6 @@ namespace HotelBooking.Infrastructure.Rooms;
 /// </summary>
 public sealed class RoomAvailabilityManagement : IRoomAvailabilityManagement
 {
-    public const int LockTimeoutMilliseconds = 5000;
-
     private readonly HotelDbContext _db;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<RoomAvailabilityManagement> _logger;
@@ -86,7 +83,7 @@ public sealed class RoomAvailabilityManagement : IRoomAvailabilityManagement
         }
 
         await using var transaction = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
-        await AcquireLockAsync(cancellationToken);
+        await BookingLock.AcquireAsync(_db, cancellationToken);
 
         var room = await _db.Rooms.FirstOrDefaultAsync(r => r.Id == roomId, cancellationToken);
         if (room is null)
@@ -132,7 +129,7 @@ public sealed class RoomAvailabilityManagement : IRoomAvailabilityManagement
         }
 
         await using var transaction = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
-        await AcquireLockAsync(cancellationToken);
+        await BookingLock.AcquireAsync(_db, cancellationToken);
 
         if (!await _db.Rooms.AnyAsync(r => r.Id == roomId, cancellationToken))
         {
@@ -206,29 +203,6 @@ public sealed class RoomAvailabilityManagement : IRoomAvailabilityManagement
             .Where(ReservationRules.IsCurrentOrUpcoming(today))
             .Where(r => ReservationRules.OccupyingStatuses.Contains(r.Status))
             .AnyAsync(cancellationToken);
-
-    /// <summary>Même verrou que la création de réservation : écritures sur la disponibilité sérialisées.</summary>
-    private async Task AcquireLockAsync(CancellationToken cancellationToken)
-    {
-        var result = new SqlParameter("@result", SqlDbType.Int) { Direction = ParameterDirection.Output };
-        await _db.Database.ExecuteSqlRawAsync(
-            "EXEC @result = sp_getapplock @Resource = @resource, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = @timeout;",
-            new object[]
-            {
-                result,
-                new SqlParameter("@resource", SqlDbType.NVarChar, 255) { Value = ReservationRepository.CreationLockResource },
-                new SqlParameter("@timeout", SqlDbType.Int) { Value = LockTimeoutMilliseconds }
-            },
-            cancellationToken);
-
-        // 0 ou 1 : verrou obtenu ; négatif : refusé ou délai dépassé.
-        var code = (int)result.Value!;
-        if (code < 0)
-        {
-            throw new InvalidOperationException(
-                $"sp_getapplock a renvoyé le code {code} pour le verrou {ReservationRepository.CreationLockResource}.");
-        }
-    }
 
     private async Task<bool> IsAdministratorAsync(int staffUserId, CancellationToken cancellationToken)
         => await _db.Users.AsNoTracking().AnyAsync(

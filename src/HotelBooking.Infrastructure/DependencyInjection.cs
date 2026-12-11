@@ -9,6 +9,8 @@ using HotelBooking.Infrastructure.Persistence;
 using HotelBooking.Infrastructure.Reservations;
 using HotelBooking.Infrastructure.Restaurant;
 using HotelBooking.Infrastructure.Rooms;
+using HotelBooking.Infrastructure.Payments;
+using HotelBooking.Infrastructure.Alerts;
 using HotelBooking.Infrastructure.Spa;
 using HotelBooking.Infrastructure.Vouchers;
 using Microsoft.AspNetCore.Identity;
@@ -46,6 +48,8 @@ public static class DependencyInjection
         services.AddScoped<IRoomCatalog, RoomCatalog>();
         services.AddScoped<IRoomTypeManagement, RoomTypeManagement>();
         services.AddScoped<IRoomAvailabilityManagement, RoomAvailabilityManagement>();
+        services.AddScoped<IPaymentManagement, PaymentManagement>();
+        services.AddScoped<IOperationalAlerts, OperationalAlerts>();
         services.AddScoped<ISpaCatalog, SpaCatalog>();
         services.AddScoped<ISpaBookingRequestRepository, SpaBookingRequestRepository>();
         services.AddScoped<ISpaRequestDecisionService, SpaRequestDecisionService>();

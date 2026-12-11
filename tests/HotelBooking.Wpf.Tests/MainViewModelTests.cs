@@ -22,6 +22,7 @@ public sealed class MainViewModelTests : IDisposable
             () => new ReservationsViewModel(_host.ScopeFactory, _host.Session, _host.FileDialog, _host.SaveDialog, new RecordingLogger<ReservationsViewModel>()),
             () => new RoomTypesViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<RoomTypesViewModel>()),
             () => new RoomAvailabilityViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<RoomAvailabilityViewModel>()),
+            () => new PaymentsViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<PaymentsViewModel>()),
             _host.Session,
             new RecordingLogger<MainViewModel>());
     }
@@ -165,5 +166,16 @@ public sealed class MainViewModelTests : IDisposable
         var login = _viewModel.CurrentView.Should().BeOfType<LoginViewModel>().Subject;
         login.Email.Should().BeEmpty();
         login.ErrorMessage.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Showing_payments_opens_the_screen_for_a_signed_in_staff_member()
+    {
+        _host.SignInAdmin();
+
+        _viewModel.ShowPayments();
+        await _viewModel.PaymentsLoading;
+
+        _viewModel.CurrentView.Should().BeOfType<PaymentsViewModel>();
     }
 }
