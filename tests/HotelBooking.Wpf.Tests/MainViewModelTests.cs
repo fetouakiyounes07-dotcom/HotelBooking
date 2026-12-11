@@ -25,6 +25,7 @@ public sealed class MainViewModelTests : IDisposable
             () => new PaymentsViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<PaymentsViewModel>()),
             () => new DashboardViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<DashboardViewModel>()),
             () => new StaffViewModel(_host.ScopeFactory, _host.Session, new RecordingLogger<StaffViewModel>()),
+            () => new ImportViewModel(_host.ScopeFactory, _host.Session, _host.FileOpenDialog, new RecordingLogger<ImportViewModel>()),
             _host.Session,
             new RecordingLogger<MainViewModel>());
     }
@@ -193,5 +194,15 @@ public sealed class MainViewModelTests : IDisposable
         _viewModel.ShowStaff();
         await _viewModel.StaffLoading;
         _viewModel.CurrentView.Should().BeOfType<StaffViewModel>();
+    }
+
+    [Fact]
+    public void Showing_import_opens_its_screen()
+    {
+        _host.SignInAdmin();
+
+        _viewModel.ShowImport();
+
+        _viewModel.CurrentView.Should().BeOfType<ImportViewModel>();
     }
 }

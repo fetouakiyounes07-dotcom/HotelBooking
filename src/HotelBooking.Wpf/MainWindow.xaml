@@ -40,6 +40,9 @@
         <DataTemplate DataType="{x:Type vm:StaffViewModel}">
             <views:StaffView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ImportViewModel}">
+            <views:ImportView />
+        </DataTemplate>
     </Window.Resources>
 
     <DockPanel>
@@ -55,6 +58,7 @@
                     <Button Content="Paiements et alertes" Command="{Binding ShowPaymentsCommand}" Padding="10,2" Margin="0,0,8,0" />
                     <Button Content="Tableau de bord" Command="{Binding ShowDashboardCommand}" Padding="10,2" Margin="0,0,8,0" />
                     <Button Content="Employés" Command="{Binding ShowStaffCommand}" Padding="10,2" Margin="0,0,8,0" />
+                    <Button Content="Import" Command="{Binding ShowImportCommand}" Padding="10,2" Margin="0,0,8,0" />
                     <Button Content="Types et tarifs" Command="{Binding ShowRoomTypesCommand}" Padding="10,2" Margin="0,0,8,0" />
                     <Button Content="Tables du restaurant" Command="{Binding ShowRestaurantTablesCommand}" Padding="10,2" Margin="0,0,16,0" />
                     <TextBlock Text="{Binding StaffDisplayName}" Foreground="White" VerticalAlignment="Center" Margin="0,0,12,0" />

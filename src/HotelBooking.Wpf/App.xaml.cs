@@ -115,6 +115,7 @@ public partial class App : System.Windows.Application
         builder.Services.AddSingleton<IStaffSession, StaffSession>();
         builder.Services.AddSingleton<IVoucherFileDialog, SaveFileDialogService>();
         builder.Services.AddSingleton<IFileSaveDialog, SaveFileDialogService>();
+        builder.Services.AddSingleton<IFileOpenDialog, OpenFileDialogService>();
         builder.Services.AddTransient<LoginViewModel>();
         builder.Services.AddTransient<SpaRequestsViewModel>();
         builder.Services.AddTransient<RestaurantTablesViewModel>();
@@ -125,6 +126,7 @@ public partial class App : System.Windows.Application
         builder.Services.AddTransient<PaymentsViewModel>();
         builder.Services.AddTransient<DashboardViewModel>();
         builder.Services.AddTransient<StaffViewModel>();
+        builder.Services.AddTransient<ImportViewModel>();
         builder.Services.AddSingleton<Func<LoginViewModel>>(sp => sp.GetRequiredService<LoginViewModel>);
         builder.Services.AddSingleton<Func<SpaRequestsViewModel>>(sp => sp.GetRequiredService<SpaRequestsViewModel>);
         builder.Services.AddSingleton<Func<RestaurantTablesViewModel>>(sp => sp.GetRequiredService<RestaurantTablesViewModel>);
@@ -135,6 +137,7 @@ public partial class App : System.Windows.Application
         builder.Services.AddSingleton<Func<PaymentsViewModel>>(sp => sp.GetRequiredService<PaymentsViewModel>);
         builder.Services.AddSingleton<Func<DashboardViewModel>>(sp => sp.GetRequiredService<DashboardViewModel>);
         builder.Services.AddSingleton<Func<StaffViewModel>>(sp => sp.GetRequiredService<StaffViewModel>);
+        builder.Services.AddSingleton<Func<ImportViewModel>>(sp => sp.GetRequiredService<ImportViewModel>);
         builder.Services.AddSingleton<MainViewModel>();
         builder.Services.AddSingleton<MainWindow>();
 

@@ -1,0 +1,16 @@
+<UserControl x:Class="HotelBooking.Wpf.Views.ImportView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Padding="16">
+    <StackPanel MaxWidth="820">
+        <TextBlock Text="Import de chambres" Style="{StaticResource HbPageTitle}" />
+        <TextBlock Text="{Binding AccessMessage}" Style="{StaticResource HbErrorText}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Instructions}" Style="{StaticResource HbMuted}" TextWrapping="Wrap" Margin="0,0,0,12" />
+        <Button Content="Choisir un fichier CSV ou Excel…" Command="{Binding ImportCommand}"
+                HorizontalAlignment="Left" Padding="12,4" />
+        <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource HbSuccessText}" TextWrapping="Wrap" Margin="0,12,0,0" />
+        <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource HbErrorText}" TextWrapping="Wrap" Margin="0,12,0,0" />
+        <TextBox Text="{Binding IssuesText, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"
+                 VerticalScrollBarVisibility="Auto" MaxHeight="300" Margin="0,8,0,0" />
+    </StackPanel>
+</UserControl>

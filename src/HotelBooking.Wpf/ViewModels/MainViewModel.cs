@@ -21,6 +21,7 @@ public sealed class MainViewModel : ObservableObject
     private readonly Func<PaymentsViewModel> _createPayments;
     private readonly Func<DashboardViewModel> _createDashboard;
     private readonly Func<StaffViewModel> _createStaff;
+    private readonly Func<ImportViewModel> _createImport;
     private readonly IStaffSession _session;
     private readonly ILogger<MainViewModel> _logger;
 
@@ -37,6 +38,7 @@ public sealed class MainViewModel : ObservableObject
         Func<PaymentsViewModel> createPayments,
         Func<DashboardViewModel> createDashboard,
         Func<StaffViewModel> createStaff,
+        Func<ImportViewModel> createImport,
         IStaffSession session,
         ILogger<MainViewModel> logger)
     {
@@ -50,6 +52,7 @@ public sealed class MainViewModel : ObservableObject
         _createPayments = createPayments;
         _createDashboard = createDashboard;
         _createStaff = createStaff;
+        _createImport = createImport;
         _session = session;
         _logger = logger;
 
@@ -63,6 +66,7 @@ public sealed class MainViewModel : ObservableObject
         ShowPaymentsCommand = new RelayCommand(ShowPayments, () => IsSignedIn);
         ShowDashboardCommand = new RelayCommand(ShowDashboard, () => IsSignedIn);
         ShowStaffCommand = new RelayCommand(ShowStaff, () => IsSignedIn);
+        ShowImportCommand = new RelayCommand(ShowImport, () => IsSignedIn);
         ShowLogin();
     }
 
@@ -76,6 +80,7 @@ public sealed class MainViewModel : ObservableObject
     public RelayCommand ShowPaymentsCommand { get; }
     public RelayCommand ShowDashboardCommand { get; }
     public RelayCommand ShowStaffCommand { get; }
+    public RelayCommand ShowImportCommand { get; }
 
     /// <summary>ViewModel de l'écran affiché.</summary>
     public ObservableObject CurrentView
@@ -223,6 +228,16 @@ public sealed class MainViewModel : ObservableObject
         StaffLoading = screen.LoadAsync();
     }
 
+    public void ShowImport()
+    {
+        if (!IsSignedIn)
+        {
+            return;
+        }
+
+        CurrentView = _createImport();
+    }
+
     private void ShowLogin()
     {
         if (_currentView is LoginViewModel previous)
@@ -269,5 +284,6 @@ public sealed class MainViewModel : ObservableObject
         ShowPaymentsCommand.RaiseCanExecuteChanged();
         ShowDashboardCommand.RaiseCanExecuteChanged();
         ShowStaffCommand.RaiseCanExecuteChanged();
+        ShowImportCommand.RaiseCanExecuteChanged();
     }
 }
