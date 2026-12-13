@@ -42,6 +42,9 @@
     <dt class="col-sm-5">Montant total</dt>
     <dd class="col-sm-7 fw-bold">@DisplayFormat.Euros(Model.TotalAmount)</dd>
 
+    <dt class="col-sm-5">Paiement</dt>
+    <dd class="col-sm-7">À régler à l'arrivée, à l'accueil (espèces ou carte bancaire).</dd>
+
     <dt class="col-sm-5">Réservée le</dt>
     <dd class="col-sm-7">@DisplayFormat.DateTimeUtc(Model.CreatedAtUtc)</dd>
 </dl>
