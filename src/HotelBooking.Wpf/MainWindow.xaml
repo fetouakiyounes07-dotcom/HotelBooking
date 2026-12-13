@@ -48,25 +48,40 @@
     <DockPanel>
         <!-- Barre supérieure : marque à gauche, navigation et session à droite (seulement connecté) -->
         <Border DockPanel.Dock="Top" Background="{StaticResource HbInkBrush}" Padding="24,10">
-            <DockPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Ligne 1 : marque à gauche, session à droite (seulement connecté) -->
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="HotelBooking · Back-office" Foreground="White" FontSize="16"
+                           FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,0" />
+                <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal"
                             Visibility="{Binding IsSignedIn, Converter={StaticResource BoolToVisibility}}">
-                    <Button Content="Clients" Command="{Binding ShowCustomersCommand}" Padding="10,2" Margin="0,0,8,0" />
-                    <Button Content="Réservations" Command="{Binding ShowReservationsCommand}" Padding="10,2" Margin="0,0,8,0" />
-                    <Button Content="Demandes de soins" Command="{Binding ShowSpaRequestsCommand}" Padding="10,2" Margin="0,0,8,0" />
-                    <Button Content="Chambres et disponibilités" Command="{Binding ShowRoomAvailabilityCommand}" Padding="10,2" Margin="0,0,8,0" />
-                    <Button Content="Paiements et alertes" Command="{Binding ShowPaymentsCommand}" Padding="10,2" Margin="0,0,8,0" />
-                    <Button Content="Tableau de bord" Command="{Binding ShowDashboardCommand}" Padding="10,2" Margin="0,0,8,0" />
-                    <Button Content="Employés" Command="{Binding ShowStaffCommand}" Padding="10,2" Margin="0,0,8,0" />
-                    <Button Content="Import" Command="{Binding ShowImportCommand}" Padding="10,2" Margin="0,0,8,0" />
-                    <Button Content="Types et tarifs" Command="{Binding ShowRoomTypesCommand}" Padding="10,2" Margin="0,0,8,0" />
-                    <Button Content="Tables du restaurant" Command="{Binding ShowRestaurantTablesCommand}" Padding="10,2" Margin="0,0,16,0" />
                     <TextBlock Text="{Binding StaffDisplayName}" Foreground="White" VerticalAlignment="Center" Margin="0,0,12,0" />
                     <Button Content="_Déconnexion" Command="{Binding LogoutCommand}" Padding="10,2" />
                 </StackPanel>
-                <TextBlock Text="HotelBooking · Back-office" Foreground="White" FontSize="16" FontWeight="SemiBold"
-                           VerticalAlignment="Center" />
-            </DockPanel>
+
+                <!-- Ligne 2 : navigation, passe à la ligne suivante si la fenêtre est étroite -->
+                <WrapPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,10,0,0"
+                           Visibility="{Binding IsSignedIn, Converter={StaticResource BoolToVisibility}}">
+                    <Button Content="Clients" Command="{Binding ShowCustomersCommand}" Padding="10,2" Margin="0,0,8,6" />
+                    <Button Content="Réservations" Command="{Binding ShowReservationsCommand}" Padding="10,2" Margin="0,0,8,6" />
+                    <Button Content="Demandes de soins" Command="{Binding ShowSpaRequestsCommand}" Padding="10,2" Margin="0,0,8,6" />
+                    <Button Content="Chambres et disponibilités" Command="{Binding ShowRoomAvailabilityCommand}" Padding="10,2" Margin="0,0,8,6" />
+                    <Button Content="Paiements et alertes" Command="{Binding ShowPaymentsCommand}" Padding="10,2" Margin="0,0,8,6" />
+                    <Button Content="Tableau de bord" Command="{Binding ShowDashboardCommand}" Padding="10,2" Margin="0,0,8,6" />
+                    <Button Content="Employés" Command="{Binding ShowStaffCommand}" Padding="10,2" Margin="0,0,8,6" />
+                    <Button Content="Import" Command="{Binding ShowImportCommand}" Padding="10,2" Margin="0,0,8,6" />
+                    <Button Content="Types et tarifs" Command="{Binding ShowRoomTypesCommand}" Padding="10,2" Margin="0,0,8,6" />
+                    <Button Content="Tables du restaurant" Command="{Binding ShowRestaurantTablesCommand}" Padding="10,2" Margin="0,0,8,6" />
+                </WrapPanel>
+            </Grid>
         </Border>
         <ContentControl Content="{Binding CurrentView}" Focusable="False" />
     </DockPanel>
